@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aberturas de Pacote | Rasgou</title>
+<link rel="icon" href="../../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../../nyzor/fonts/russo-one-latin.ttf) format("truetype"); }
+  @font-face { font-family: "Inter"; src: url(../../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; }
+  :root { --ink: #fff; --ink-2: #cfd8f2; --ink-3: #8f9bc4; --line: #ffffff26; --navy: #0a0d24; --paper: #f4f6fc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100svh;
+    background: radial-gradient(1200px 700px at 50% 0%, #243068 0%, #0d1233 55%, #060918 100%) fixed #060918; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: radial-gradient(#ffffff14 1.2px, #0000 1.6px) 0 0 / 11px 11px;
+    -webkit-mask: linear-gradient(160deg, #000, #0000 45%); mask: linear-gradient(160deg, #000, #0000 45%); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 56px; }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 8px; }
+  .demo { font: 800 11px Inter; letter-spacing: .3em; color: var(--ink-3); }
+  h1 { margin: 4px 0 0; white-space: nowrap; font: 400 clamp(26px, 4.6vw, 44px)/1.1 var(--font-kv); text-shadow: 0 4px 0 #0008; }
+  .lead { margin: 10px 0 0; max-width: 60ch; color: var(--ink-2); }
+  .back { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; color: #fff; text-decoration: none;
+    font: 700 14px Inter, sans-serif; letter-spacing: .02em; background: #ffffff10; box-shadow: inset 0 0 0 1.5px var(--line), 0 4px 0 #0006; border-radius: 4px; }
+  .back svg { width: 18px; height: 18px; }
+  h2 { margin: 36px 0 14px; font: 400 20px var(--font-kv); letter-spacing: .02em; display: flex; align-items: center; gap: 12px; }
+  h2 small { font: 600 13px Inter; color: var(--ink-3); letter-spacing: 0; }
+  h2::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .item a { display: grid; grid-template-rows: auto auto auto 1fr; gap: 10px; padding: 14px 12px 14px; height: 100%; color: inherit; text-decoration: none; border-radius: 6px;
+    background: #0a0d24b3; box-shadow: inset 0 0 0 1.5px var(--line), 0 5px 0 #0007; transition: translate .15s, box-shadow .15s; }
+  .item a:hover { translate: 0 -3px; box-shadow: inset 0 0 0 1.5px var(--glow, #fff), 0 8px 0 #0007, 0 0 28px color-mix(in srgb, var(--glow, #fff) 35%, transparent); }
+  .item a:focus-visible { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+  .thumb { position: relative; aspect-ratio: 2 / 3; display: grid; place-items: center; }
+  .thumb canvas { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 10px #000a); transition: rotate .2s, scale .2s; }
+  .item a:hover canvas { rotate: -2deg; scale: 1.03; }
+  .thumb .ph { position: absolute; inset: 8% 10%; border-radius: 6px; background: linear-gradient(110deg, #ffffff08 30%, #ffffff18 50%, #ffffff08 70%) 0 0 / 300% 100%;
+    animation: load 1.2s linear infinite; }
+  @keyframes load { to { background-position: -150% 0; } }
+  .name { font: 400 17px/1.2 var(--font-kv); white-space: nowrap; }
+  .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 700 11px Inter; letter-spacing: .12em; color: var(--ink-3); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 3px; color: var(--chip-ink); background: var(--chip); letter-spacing: .1em; }
+  .chip::before { content: ""; width: 7px; height: 7px; rotate: 45deg; background: var(--chip-ink); opacity: .7; }
+  .go { justify-self: start; align-self: end; font: 800 12px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #14183f; background: var(--paper);
+    padding: 7px 14px; clip-path: polygon(0 6%, 46% 0, 49% 12%, 52% 0, 100% 4%, 98% 100%, 54% 94%, 50% 84%, 47% 96%, 2% 100%); }
+  .note { margin-top: 40px; font-size: 13px; color: var(--ink-3); }
+  @media (prefers-reduced-motion: reduce) { .thumb .ph { animation: none; } .item a, .thumb canvas { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="demo">DEMONSTRAÇÃO · VFX</div>
+      <h1>Abertura de pacotes</h1>
+      <p class="lead">Todos os pacotes com a animação de abertura: arraste para rasgar, vire a carta e veja a faixa da raridade. As faíscas, os raios e a faixa seguem as cores de cada pacote.</p>
+    </div>
+    <a class="back" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Propostas</a>
+  </header>
+  <main id="groups"></main>
+  <p class="note">Por enquanto a carta revelada é sempre a carta prata, com a raridade do pacote. O ícone da carta prata é só para uso interno.</p>
+</div>
+
+<script type="module">
+import { ALL_PACKS, paletteOf } from './packs.js';
+import { loadKvFont, fitKv } from './fit.js';
+
+const GROUPS = [
+  ['Prata', 'Pacote prata com ícone'],
+  ['Pixel', '10 pacotes no traço pixel do KV'],
+  ['3D', '5 estilos de acabamento'],
+];
+const root = document.getElementById('groups');
+const jobs = [];
+for (const [g, sub] of GROUPS) {
+  const h = document.createElement('h2'); h.innerHTML = `${g} <small>${sub}</small>`;
+  const ul = document.createElement('ul'); ul.className = 'grid';
+  for (const p of ALL_PACKS.filter(x => x.group === g)) {
+    const pal = paletteOf(p), li = document.createElement('li'); li.className = 'item';
+    li.innerHTML = `<a href="../carta/abertura.html?pack=${encodeURIComponent(p.id)}" style="--glow:${p.glow}">
+      <div class="thumb"><span class="ph"></span><canvas width="240" height="360" aria-hidden="true"></canvas></div>
+      <span class="name"></span>
+      <span class="sub"><span class="ln"></span><span class="chip" style="--chip:${pal.band[2]};--chip-ink:${pal.ink}"></span></span>
+      <span class="go">Abrir</span></a>`;
+    li.querySelector('.name').textContent = p.title;
+    li.querySelector('.ln').textContent = p.line;
+    li.querySelector('.chip').textContent = pal.label.toUpperCase();
+    li.querySelector('a').setAttribute('aria-label', `Abrir ${p.title}, linha ${p.line}, raridade ${pal.label}`);
+    ul.append(li); jobs.push([p, li]);
+  }
+  root.append(h, ul);
+}
+
+await Promise.all([loadKvFont(), document.fonts.load('400 40px "Russo One"'), document.fonts.load('700 20px Inter'), document.fonts.load('800 20px Inter')]);
+// Fonte do KV: título e nomes encolhem para caber numa linha (nunca quebram).
+const fitAll = () => {
+  const h1 = document.querySelector('h1'); fitKv(h1, h1.parentElement.clientWidth, { min: 20 });
+  for (const n of document.querySelectorAll('.name')) fitKv(n, n.parentElement.clientWidth - 24, { min: 12 });
+};
+fitAll(); addEventListener('resize', fitAll);
+
+// Monta as miniaturas uma a uma, para a página não travar.
+for (const [p, li] of jobs) {
+  try {
+    const art = await p.build(), c = li.querySelector('canvas'), g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high'; g.drawImage(art, 0, 0, c.width, c.height);
+  } catch (e) { console.error('[vfx] miniatura falhou:', p.id, e); }
+  li.querySelector('.ph').remove();
+  await new Promise(r => requestAnimationFrame(r));
+}
+</script>
+</body>
+</html>

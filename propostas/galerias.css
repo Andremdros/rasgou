@@ -1,0 +1,360 @@
+/*
+ * Rasgou · moldura das galerias de propostas (front desktop)
+ * Fundo cobalto do site, cartões em bloco com sombra dura (sem vidro nem pílula),
+ * títulos na fonte do KV, barra de navegação comum e tela de carregamento com o
+ * Rasguinho em pixel. Carregue DEPOIS do <style> da página (fim do <head>) para
+ * valer por cima. Mesmo vocabulário do enhance/pixel-skin.css do site.
+ */
+
+:root {
+  --g-cobalt: #0a3fd0;
+  --g-cobalt-2: #1450e6;
+  --g-deep: #0a2a9a;
+  --g-ink: #06205f;
+  --g-ink-2: #041a52;
+  --g-white: #ffffff;
+  --g-line: #ffffff4d;
+  --g-mist: #cfe0ff;
+  --g-shadow-sm: 3px 3px 0 var(--g-ink);
+  --g-shadow: 4px 4px 0 var(--g-ink);
+  --g-shadow-lg: 6px 6px 0 var(--g-ink-2);
+  --g-step: 90ms steps(2, end);
+  --g-dither: conic-gradient(var(--g-ink) 25%, transparent 0 50%, var(--g-ink) 0 75%, transparent 0);
+}
+
+/* ---------- Fundo cobalto do site ---------- */
+html { background: var(--g-cobalt); }
+html body {
+  background: var(--g-cobalt) linear-gradient(180deg, var(--g-deep) 0, var(--g-cobalt) 520px) no-repeat;
+  background-color: var(--g-cobalt);
+}
+/* Faixa em dither no fim de toda galeria */
+html body::after {
+  content: "";
+  display: block;
+  height: 40px;
+  margin-top: 24px;
+  background: var(--g-dither) 0 0 / 8px 8px, linear-gradient(var(--g-cobalt-2), var(--g-deep));
+  image-rendering: pixelated;
+}
+
+/* ---------- Barra de navegação comum ---------- */
+.gnav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--g-deep);
+  border-bottom: 2px solid var(--g-line);
+}
+.gnav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 8px;
+  background: var(--g-dither) 0 0 / 8px 8px;
+  pointer-events: none;
+}
+.gnav-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.gnav-brand {
+  flex: none;
+  font: 400 18px/1 var(--font-kv, "Russo One", sans-serif);
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: .02em;
+  text-shadow: 2px 2px 0 var(--g-ink);
+}
+.gnav-brand small { font: 700 11px/1 Inter, sans-serif; letter-spacing: .12em; color: var(--g-mist); margin-left: 6px; text-shadow: none; }
+.gnav ul {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 4px 8px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gnav ul::-webkit-scrollbar { display: none; }
+.gnav a.gl {
+  display: block;
+  white-space: nowrap;
+  padding: 8px 12px;
+  font: 700 13px/1 Inter, sans-serif;
+  color: #fff;
+  text-decoration: none;
+  background: var(--g-ink-2);
+  box-shadow: inset 0 0 0 2px var(--g-line), var(--g-shadow-sm);
+  transition: translate var(--g-step), box-shadow var(--g-step), background .15s;
+}
+.gnav a.gl:hover { background: #1440c4; translate: 2px 2px; box-shadow: inset 0 0 0 2px var(--g-line), 1px 1px 0 var(--g-ink); }
+.gnav a.gl[aria-current="page"] { background: #fff; color: var(--g-deep); box-shadow: var(--g-shadow-sm); }
+.gnav a.gl.ext::after { content: " ↗"; opacity: .7; }
+.gnav li.sep { width: 2px; margin: 4px 4px; background: var(--g-line); flex: none; }
+.gnav a.gl:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---------- Títulos ---------- */
+html h1, html h2 { text-wrap: balance; }
+html h1 { text-shadow: 4px 4px 0 var(--g-ink); }
+
+/* ---------- Cartões em bloco ---------- */
+html .item {
+  border-radius: 0;
+  background: var(--g-deep);
+  box-shadow: inset 0 0 0 2px var(--g-line), var(--g-shadow-lg);
+}
+html .item:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: inset 0 0 0 2px var(--g-line), var(--g-shadow-lg); }
+html .item canvas,
+html .stage canvas { border-radius: 0; }
+html .chip { border-radius: 0; box-shadow: var(--g-shadow-sm); }
+html .swatch i { border-radius: 0; box-shadow: inset 0 0 0 2px #ffffff40, 2px 2px 0 var(--g-ink); }
+html .stage .missing { border-radius: 0; }
+
+/* Sombra embaixo do pacote/carta: dither duro no lugar do borrão */
+html .stage::after {
+  filter: none;
+  border-radius: 0;
+  opacity: .9;
+  background: var(--g-dither) 0 0 / 8px 8px;
+}
+
+/* ---------- Botões ---------- */
+html :is(.filters button, button.side, .flip, .btn, .dl, .nav button, .close) {
+  border-radius: 0;
+  background: #fff;
+  color: var(--g-deep);
+  box-shadow: var(--g-shadow-sm);
+  transition: translate var(--g-step), box-shadow var(--g-step), background .15s, color .15s;
+}
+/* variantes "fantasma": azul sólido com contorno */
+html :is(.filters button[aria-pressed="false"], .btn.ghost, .flip[aria-pressed="true"], .item.is-back button.side, .nav button + button, .close) {
+  background: var(--g-ink-2);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--g-line), var(--g-shadow-sm);
+}
+html :is(.filters button, button.side, .flip, .btn, .dl, .nav button, .close):hover {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--g-ink);
+}
+html :is(.filters button[aria-pressed="false"], .btn.ghost, .flip[aria-pressed="true"], .item.is-back button.side, .nav button + button, .close):hover {
+  background: #1440c4;
+  box-shadow: inset 0 0 0 2px var(--g-line), 1px 1px 0 var(--g-ink);
+}
+html :is(.filters button, button.side, .flip, .btn, .dl, .nav button, .close):active { translate: 3px 3px; box-shadow: none; }
+html :is(.filters button, button.side, .flip, .btn, .dl, .nav button, .close):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---------- Diálogo de ampliar (sem vidro) ---------- */
+html dialog {
+  border-radius: 0;
+  background: var(--g-deep);
+  border: 2px solid var(--g-line);
+  box-shadow: 8px 8px 0 var(--g-ink-2);
+}
+html dialog::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: #041a52d9; }
+html .zoom img { filter: drop-shadow(8px 8px 0 #06205f99); }
+
+/* ---------- Tela de carregamento: Rasguinho em pixel ---------- */
+.gal-loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: 240px;
+  color: var(--g-mist);
+  font: 700 13px/1.3 Inter, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.gal-loader.over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  min-height: 0;
+  background: var(--g-deep);
+  box-shadow: inset 0 0 0 2px var(--g-line);
+}
+.gal-rg {
+  position: relative;
+  width: 72px;
+  height: 84px;
+  filter: drop-shadow(6px 6px 0 var(--g-ink));
+  animation: gal-hop .8s steps(1, end) infinite;
+}
+.gal-rg::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 6px;
+  height: 6px;
+  box-shadow:
+    6px 6px 0 0 var(--g-white),
+    18px 6px 0 0 var(--g-white),
+    30px 6px 0 0 var(--g-white),
+    42px 6px 0 0 var(--g-white),
+    54px 6px 0 0 var(--g-white),
+    6px 12px 0 0 var(--g-white),
+    12px 12px 0 0 var(--g-white),
+    18px 12px 0 0 var(--g-white),
+    24px 12px 0 0 var(--g-white),
+    30px 12px 0 0 var(--g-white),
+    36px 12px 0 0 var(--g-white),
+    42px 12px 0 0 var(--g-white),
+    48px 12px 0 0 var(--g-white),
+    54px 12px 0 0 var(--g-white),
+    60px 12px 0 0 var(--g-white),
+    6px 18px 0 0 var(--g-white),
+    12px 18px 0 0 var(--g-white),
+    18px 18px 0 0 var(--g-white),
+    24px 18px 0 0 var(--g-white),
+    30px 18px 0 0 var(--g-white),
+    36px 18px 0 0 var(--g-white),
+    42px 18px 0 0 var(--g-white),
+    48px 18px 0 0 var(--g-white),
+    54px 18px 0 0 var(--g-white),
+    60px 18px 0 0 var(--g-white),
+    66px 18px 0 0 var(--g-white),
+    6px 24px 0 0 var(--g-white),
+    12px 24px 0 0 var(--g-white),
+    18px 24px 0 0 var(--g-white),
+    24px 24px 0 0 var(--g-white),
+    30px 24px 0 0 var(--g-white),
+    36px 24px 0 0 var(--g-white),
+    42px 24px 0 0 var(--g-white),
+    48px 24px 0 0 var(--g-white),
+    54px 24px 0 0 var(--g-white),
+    60px 24px 0 0 var(--g-white),
+    66px 24px 0 0 var(--g-white),
+    72px 24px 0 0 var(--g-white),
+    6px 30px 0 0 var(--g-white),
+    12px 30px 0 0 var(--g-white),
+    18px 30px 0 0 var(--g-white),
+    24px 30px 0 0 var(--g-white),
+    30px 30px 0 0 var(--g-white),
+    36px 30px 0 0 var(--g-white),
+    42px 30px 0 0 var(--g-white),
+    48px 30px 0 0 var(--g-white),
+    54px 30px 0 0 var(--g-white),
+    60px 30px 0 0 var(--g-white),
+    66px 30px 0 0 var(--g-white),
+    72px 30px 0 0 var(--g-white),
+    6px 36px 0 0 var(--g-white),
+    12px 36px 0 0 var(--g-white),
+    18px 36px 0 0 var(--g-white),
+    24px 36px 0 0 var(--g-white),
+    30px 36px 0 0 var(--g-white),
+    36px 36px 0 0 var(--g-white),
+    42px 36px 0 0 var(--g-white),
+    48px 36px 0 0 var(--g-white),
+    54px 36px 0 0 var(--g-white),
+    60px 36px 0 0 var(--g-white),
+    66px 36px 0 0 var(--g-white),
+    72px 36px 0 0 var(--g-white),
+    6px 42px 0 0 var(--g-white),
+    12px 42px 0 0 var(--g-white),
+    18px 42px 0 0 var(--g-white),
+    24px 42px 0 0 var(--g-white),
+    36px 42px 0 0 var(--g-white),
+    42px 42px 0 0 var(--g-white),
+    54px 42px 0 0 var(--g-white),
+    60px 42px 0 0 var(--g-white),
+    66px 42px 0 0 var(--g-white),
+    72px 42px 0 0 var(--g-white),
+    6px 48px 0 0 var(--g-white),
+    12px 48px 0 0 var(--g-white),
+    18px 48px 0 0 var(--g-white),
+    24px 48px 0 0 var(--g-white),
+    36px 48px 0 0 var(--g-white),
+    42px 48px 0 0 var(--g-white),
+    54px 48px 0 0 var(--g-white),
+    60px 48px 0 0 var(--g-white),
+    66px 48px 0 0 var(--g-white),
+    72px 48px 0 0 var(--g-white),
+    6px 54px 0 0 var(--g-white),
+    12px 54px 0 0 var(--g-white),
+    18px 54px 0 0 var(--g-white),
+    24px 54px 0 0 var(--g-white),
+    36px 54px 0 0 var(--g-white),
+    42px 54px 0 0 var(--g-white),
+    54px 54px 0 0 var(--g-white),
+    60px 54px 0 0 var(--g-white),
+    66px 54px 0 0 var(--g-white),
+    72px 54px 0 0 var(--g-white),
+    6px 60px 0 0 var(--g-white),
+    12px 60px 0 0 var(--g-white),
+    18px 60px 0 0 var(--g-white),
+    24px 60px 0 0 var(--g-white),
+    30px 60px 0 0 var(--g-white),
+    36px 60px 0 0 var(--g-white),
+    42px 60px 0 0 var(--g-white),
+    48px 60px 0 0 var(--g-white),
+    54px 60px 0 0 var(--g-white),
+    60px 60px 0 0 var(--g-white),
+    66px 60px 0 0 var(--g-white),
+    72px 60px 0 0 var(--g-white),
+    6px 66px 0 0 var(--g-white),
+    12px 66px 0 0 var(--g-white),
+    18px 66px 0 0 var(--g-white),
+    24px 66px 0 0 var(--g-white),
+    30px 66px 0 0 var(--g-white),
+    36px 66px 0 0 var(--g-white),
+    42px 66px 0 0 var(--g-white),
+    48px 66px 0 0 var(--g-white),
+    54px 66px 0 0 var(--g-white),
+    60px 66px 0 0 var(--g-white),
+    66px 66px 0 0 var(--g-white),
+    72px 66px 0 0 var(--g-white),
+    6px 72px 0 0 var(--g-white),
+    12px 72px 0 0 var(--g-white),
+    18px 72px 0 0 var(--g-white),
+    24px 72px 0 0 var(--g-white),
+    30px 72px 0 0 var(--g-white),
+    36px 72px 0 0 var(--g-white),
+    42px 72px 0 0 var(--g-white),
+    48px 72px 0 0 var(--g-white),
+    54px 72px 0 0 var(--g-white),
+    60px 72px 0 0 var(--g-white),
+    66px 72px 0 0 var(--g-white),
+    72px 72px 0 0 var(--g-white),
+    6px 78px 0 0 var(--g-white),
+    12px 78px 0 0 var(--g-white),
+    18px 78px 0 0 var(--g-white),
+    24px 78px 0 0 var(--g-white),
+    30px 78px 0 0 var(--g-white),
+    36px 78px 0 0 var(--g-white),
+    42px 78px 0 0 var(--g-white),
+    48px 78px 0 0 var(--g-white),
+    54px 78px 0 0 var(--g-white),
+    60px 78px 0 0 var(--g-white),
+    66px 78px 0 0 var(--g-white),
+    72px 78px 0 0 var(--g-white),
+    12px 84px 0 0 var(--g-white),
+    24px 84px 0 0 var(--g-white),
+    36px 84px 0 0 var(--g-white),
+    48px 84px 0 0 var(--g-white),
+    60px 84px 0 0 var(--g-white),
+    72px 84px 0 0 var(--g-white);
+}
+.gal-dots { display: flex; gap: 6px; }
+.gal-dots i { width: 8px; height: 8px; background: #fff; box-shadow: 2px 2px 0 var(--g-ink); animation: gal-blink 1.2s steps(1, end) infinite; }
+.gal-dots i:nth-child(2) { animation-delay: .4s; }
+.gal-dots i:nth-child(3) { animation-delay: .8s; }
+@keyframes gal-hop { 50% { translate: 0 -12px; } }
+@keyframes gal-blink { 0%, 66% { opacity: .25; } 33% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .gal-rg, .gal-dots i { animation: none; }
+  .gnav a.gl { transition: none; }
+}
+/* Imagem ainda sem src: nada de ícone de imagem quebrada nem texto alternativo. */
+img:not([src]), img[src=""] { visibility: hidden; }
+
+/* Barra de botões acima do chão pontilhado do palco (que fica posicionado). */
+html .bar { position: relative; z-index: 1; }

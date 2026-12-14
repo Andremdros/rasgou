@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta Holo | Rasgou</title>
+<link rel="icon" href="../../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../../nyzor/fonts/russo-one-latin.ttf) format("truetype"); }
+  @font-face { font-family: "Inter"; src: url(../../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; }
+  :root { --ink: #fff; --ink-2: #cfd8f2; --ink-3: #8f9bc4; --line: #ffffff1f; --pad: clamp(16px, 4vw, 56px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh;
+    background: #070a1f radial-gradient(900px 620px at 50% 30%, #2a3366 0%, transparent 70%);
+  }
+  header, main { max-width: 1100px; margin: 0 auto; padding-inline: var(--pad); }
+  header { padding-top: clamp(28px, 5vw, 56px); }
+  .kick { font: 700 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font: 400 clamp(30px, 4.4vw, 50px)/1 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase; }
+  .lead { max-width: 62ch; color: var(--ink-2); margin: 0; }
+  .lead a { color: #fff; font-weight: 700; }
+  main { display: grid; justify-items: center; gap: 22px; padding-top: 36px; padding-bottom: 72px; }
+
+  .stage { position: relative; width: min(380px, 82vw); aspect-ratio: 5 / 7; perspective: 1200px; isolation: isolate; }
+  .stage::after { content: ""; position: absolute; inset: auto 10% -7% 10%; height: 9%; z-index: -1; border-radius: 50%;
+    background: #000c; filter: blur(18px); transform: scale(var(--sh, 1)); transition: transform .3s; }
+  .card { position: absolute; inset: 0; transform-style: preserve-3d; cursor: pointer; outline: none;
+    transform: rotateY(calc(var(--flip, 0deg) + var(--ry, 0deg))) rotateX(var(--rx, 0deg));
+    transition: transform .9s cubic-bezier(.2,.8,.2,1); animation: float 6s ease-in-out infinite; }
+  .card.live { transition: transform .12s linear; animation: none; }
+  .card:focus-visible { box-shadow: 0 0 0 3px #fff; border-radius: 4.6%; }
+  .card.back { --flip: 180deg; }
+  @keyframes float { 50% { translate: 0 -10px; } }
+  .face { position: absolute; inset: 0; border-radius: 4.6% / 3.3%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face canvas { width: 100%; height: 100%; display: block; }
+  .face.b { transform: rotateY(180deg); }
+
+  /* Holo do foil "gelo rachado": faixas de cor com corte seco (nada de brilho difuso)
+     que correm com o mouse, mais uma listra de reflexo. Na frente, a máscara --holo-mask
+     (tirada da própria arte pelo carta.js) liga o brilho forte no foil e fraco no mascote. */
+  .holo, .glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .holo {
+    mix-blend-mode: color-dodge;
+    background: repeating-linear-gradient(115deg,
+      #ff5fa8 0 2.5%, #ffd84a 2.5% 5%, #4dffc1 5% 7.5%, #4cc3ff 7.5% 10%, #b65cff 10% 12.5%);
+    background-size: 400% 400%;
+    background-position: var(--mx, 50%) var(--my, 50%);
+  }
+  .glare {
+    mix-blend-mode: overlay;
+    background: linear-gradient(115deg,
+      transparent 0 calc(var(--mx, 50%) - 10%),
+      #ffffffd9 calc(var(--mx, 50%) - 10%) calc(var(--mx, 50%) - 7%),
+      transparent calc(var(--mx, 50%) - 7%) calc(var(--mx, 50%) - 3%),
+      #ffffff80 calc(var(--mx, 50%) - 3%) calc(var(--mx, 50%) - 1.5%),
+      transparent calc(var(--mx, 50%) - 1.5%));
+  }
+  .face.f :is(.holo, .glare) {
+    -webkit-mask: var(--holo-mask, none) 0 0 / 100% 100% no-repeat;
+            mask: var(--holo-mask, none) 0 0 / 100% 100% no-repeat;
+  }
+  .card.poke .face.f :is(.holo, .glare) { -webkit-mask: none; mask: none; }
+  .card.live .face.f .holo { opacity: .6; }
+  .card.poke.live .face.f .holo { opacity: .28; }
+  .card.poke.live .face.f .glare { opacity: .6; }
+  .hint a { color: #fff; font-weight: 700; }
+  .card.live .face.f .glare { opacity: .85; }
+  /* verso: sem foil, só um véu de cor e a listra, bem leves */
+  .face.b .holo { mix-blend-mode: soft-light; }
+  .card.live .face.b .holo { opacity: .3; }
+  .card.live .face.b .glare { opacity: .35; }
+
+  .sparks { position: absolute; inset: -8%; pointer-events: none; z-index: 2; }
+  .spark { position: absolute; width: 10px; height: 10px; opacity: 0;
+    background: radial-gradient(#fff 0 18%, #0000 20%), conic-gradient(from 45deg, #0000 0 22%, #fff 25%, #0000 28% 47%, #fff 50%, #0000 53% 72%, #fff 75%, #0000 78% 97%, #fff 100%);
+    animation: spark 1.1s ease-out forwards; }
+  @keyframes spark { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2) rotate(90deg); } }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { appearance: none; border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; font: 700 13.5px Inter;
+         color: #0b0f2a; background: linear-gradient(135deg, #fff, #c9d1ea); }
+  .btn.ghost { color: #fff; background: #ffffff14; box-shadow: inset 0 0 0 1px var(--line); }
+  .hint { font-size: 12.5px; color: var(--ink-3); margin: 0; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; transition: transform .2s; } .spark { display: none; } }
+</style>
+<link rel="stylesheet" href="../galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="../index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="../index.html">Embalagens</a></li>
+    <li><a class="gl" href="../pixel/index.html">Pixel</a></li>
+    <li><a class="gl" href="../3d/index.html">3D</a></li>
+    <li><a class="gl" href="../carta/index.html" aria-current="page">Carta prata</a></li>
+    <li><a class="gl" href="../carta/pacote.html">Pacote prata</a></li>
+    <li><a class="gl" href="../fonte-kv.html">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="../vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="../assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+<header>
+  <div class="kick" id="kick">Rasgou · Carta · Holo</div>
+  <h1 id="ttl">Carta Rasguinho holo</h1>
+  <p class="lead" id="lead">Carta física com o Rasguinho em foil holográfico "gelo rachado". Passe o mouse (ou o dedo) para inclinar e ver o holográfico;
+    clique para virar. <a href="pacote.html">Pacote com o ícone →</a> · <a href="../index.html">propostas de pacote</a></p>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <div class="card" id="card" tabindex="0" role="img" aria-label="Carta Rasguinho, holo gelo rachado. Clique ou Enter para virar.">
+      <div class="face f"><canvas id="front"></canvas><div class="holo"></div><div class="glare"></div></div>
+      <div class="face b"><canvas id="back"></canvas><div class="holo"></div><div class="glare"></div></div>
+    </div>
+    <div class="sparks" id="sparks"></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="flip" type="button" aria-pressed="false">Ver verso</button>
+    <button class="btn ghost" data-dl="front" type="button">Baixar frente</button>
+    <button class="btn ghost" data-dl="back" type="button">Baixar verso</button>
+  </div>
+  <p class="hint" id="modo"></p>
+  <p class="hint">Gerada em código (<code>carta.js</code>): nome, raridade, número e recorte da arte ficam no objeto <code>CARD</code>.</p>
+</main>
+<script type="module">
+import { CARD, renderFront, renderBack, renderHoloMask, loadCardArt, loadImage, loadKvFont } from './carta.js';
+import { pickPokemon, loadPokemon, renderPokemon } from '../vfx/cards.js';
+
+await Promise.all([loadKvFont(), document.fonts.load('800 20px Inter'),
+  document.fonts.load('700 20px Inter'), document.fonts.load('500 20px Inter')]);
+// Mockup interno: por padrão a frente mostra uma carta Pokémon real do site, sorteada pela
+// raridade da carta (como na abertura do VFX). ?carta=rasguinho volta para a arte Rasgou.
+// São cartas licenciadas: nunca usar estas telas em material público.
+const params = new URLSearchParams(location.search);
+const wantRasguinho = params.get('carta') === 'rasguinho';
+const [art, mascot] = await Promise.all([loadCardArt(CARD), loadImage('../../nyzor/mascote/rasguinho.svg').catch(() => null)]);
+let poke = null, pokeImg = null;
+if (!wantRasguinho) {
+  poke = pickPokemon(CARD.rarity);
+  pokeImg = await loadPokemon(poke).catch(err => { console.warn('[carta] sem carta do site, usando o Rasguinho.', err); return null; });
+}
+const cardEl = document.getElementById('card');
+let front;
+if (pokeImg) {
+  front = renderPokemon(document.getElementById('front'), pokeImg);
+  cardEl.classList.add('poke');               // holo na carta toda, sem a máscara do gelo rachado
+  cardEl.setAttribute('aria-label', `Carta ${poke.name} (exemplo do site). Clique ou Enter para virar.`);
+  document.getElementById('kick').textContent = 'Rasgou · Carta · Exemplo do site';
+  document.getElementById('ttl').textContent = 'Carta do site';
+  document.getElementById('lead').firstChild.textContent = 'Carta de exemplo do rasgou.com no lugar da arte, para ver como uma carta real fica no mockup. Passe o mouse (ou o dedo) para inclinar e ver o holográfico; clique para virar. ';
+  document.getElementById('modo').innerHTML = `Exemplo interno: <b>${poke.name}</b> (${CARD.rarity.toLowerCase()}, ${poke.price}), carta real do rasgou.com, licenciada e só para mockup. `
+    + `<a href="?carta=rasguinho">Ver a carta Rasgou (Rasguinho) →</a> · <a href="?">sortear outra</a>`;
+} else {
+  front = renderFront(document.getElementById('front'), art, CARD);
+  // máscara do holo: foil forte, mascote fraco (calculada da própria arte)
+  const mask = renderHoloMask(document.createElement('canvas'), art, CARD);
+  cardEl.style.setProperty('--holo-mask', `url(${mask.toDataURL('image/png')})`);
+  document.getElementById('modo').innerHTML = `Arte Rasgou. <a href="?">Ver com uma carta do site (mockup interno) →</a>`;
+}
+const back = renderBack(document.getElementById('back'), mascot);
+
+const card = document.getElementById('card'), stage = document.getElementById('stage');
+const sparks = document.getElementById('sparks'), flipBtn = document.getElementById('flip');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastSpark = 0;
+
+function tilt(e) {
+  const r = stage.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  card.classList.add('live');
+  card.style.setProperty('--ry', `${(x - .5) * 24}deg`);
+  card.style.setProperty('--rx', `${(.5 - y) * 20}deg`);
+  card.style.setProperty('--mx', `${x * 100}%`);
+  card.style.setProperty('--my', `${y * 100}%`);
+  stage.style.setProperty('--sh', .9);
+  const now = performance.now();
+  if (!reduced && now - lastSpark > 70) { lastSpark = now; spark(x, y); }
+}
+function reset() {
+  card.classList.remove('live');
+  for (const k of ['--rx', '--ry']) card.style.removeProperty(k);
+  stage.style.removeProperty('--sh');
+}
+function spark(x, y) {
+  const s = document.createElement('i'); s.className = 'spark';
+  const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50;
+  s.style.left = `${8 + x * 84}%`; s.style.top = `${8 + y * 84}%`;
+  s.style.setProperty('--dx', `${Math.cos(a) * d}px`); s.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+  s.style.scale = .6 + Math.random();
+  sparks.append(s); s.addEventListener('animationend', () => s.remove());
+}
+function flip() {
+  const b = card.classList.toggle('back');
+  flipBtn.textContent = b ? 'Ver frente' : 'Ver verso';
+  flipBtn.setAttribute('aria-pressed', String(b));
+}
+
+stage.addEventListener('pointermove', tilt);
+stage.addEventListener('pointerleave', reset);
+card.addEventListener('click', flip);
+card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+flipBtn.onclick = flip;
+document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+  const side = b.dataset.dl, cv = side === 'back' ? back : front;
+  cv.toBlob(blob => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `rasgou-carta-${pokeImg ? 'exemplo-site' : 'rasguinho'}${side === 'back' ? '-verso' : ''}.png` });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+});
+window.__cardReady = true;
+</script>
+</body>
+</html>

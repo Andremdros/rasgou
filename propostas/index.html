@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propostas de Embalagem | Rasgou</title>
+<link rel="icon" href="../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../nyzor/fonts/russo-one-latin.ttf) format("truetype"); font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #0b1a6b; --bg-2: #1e3fd8; --ink: #fff; --ink-2: #cfe0ff; --ink-3: #9fb6e8;
+    --line: #ffffff24; --card: #ffffff0f; --pad: clamp(16px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #3b63ff 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-2), var(--bg) 70%);
+    background-color: var(--bg); min-height: 100vh;
+  }
+  header { max-width: 1320px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) var(--pad) 8px; }
+  .kick { font: 600 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font: 400 clamp(30px, 4.2vw, 54px)/1 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase; }
+  .lead { max-width: 62ch; color: var(--ink-2); margin: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 26px 0 0; }
+  .filters button {
+    appearance: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px;
+    font: 600 13px/1 Inter; color: var(--ink-2); background: #ffffff14; box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .filters button[aria-pressed="true"] { background: #fff; color: #0a2a9a; }
+  main { max-width: 1320px; margin: 0 auto; padding: 24px var(--pad) 96px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .item {
+    position: relative; display: grid; gap: 10px; padding: 18px 16px 18px; border-radius: 22px;
+    background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-align: center;
+    perspective: 900px; cursor: zoom-in; outline: none;
+  }
+  .item:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+  .item[hidden] { display: none; }
+  .stage {
+    position: relative; aspect-ratio: 2 / 3; display: grid; place-items: center; perspective: 1100px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 45%, transparent), transparent 78%);
+  }
+  .flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .item.is-back .flipper { transform: rotateY(180deg); }
+  .flipper img + img { position: absolute; inset: 0; }
+  .stage img {
+    width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; backface-visibility: hidden;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  }
+  /* sombra num elemento à parte: filter no img achata o 3D e quebra a virada */
+  .stage::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 1%; height: 6%; border-radius: 50%;
+    background: #00103f; filter: blur(14px); opacity: .7; z-index: -1; }
+  .stage { isolation: isolate; }
+  .item:hover .stage img { transition-duration: .12s; }
+  .stage img.back { transform: rotateY(180deg) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .side { justify-self: center; appearance: none; border: 0; cursor: pointer; padding: 7px 14px; border-radius: 999px;
+    font: 700 12.5px Inter; color: #0a2a9a; background: #fff; }
+  .item.is-back .side { background: #ffffff1f; color: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .stage .missing {
+    width: 76%; aspect-ratio: 2 / 3; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c));
+    font: 400 16px var(--font-kv); color: #fff9; padding: 12px;
+  }
+  .num { position: absolute; top: 14px; left: 16px; font: 600 12px/1 Inter; color: var(--ink-3); }
+  .chip {
+    position: absolute; top: 12px; right: 14px; padding: 5px 9px; border-radius: 999px;
+    font: 700 11px/1 Inter; letter-spacing: .06em; color: #0a2a9a; background: #fff;
+  }
+  .item h2 { margin: 2px 0 0; font: 400 19px/1.1 var(--font-kv); text-transform: uppercase; }
+  .meta { font-size: 13px; color: var(--ink-3); }
+  .meta b { color: var(--ink-2); font-weight: 600; }
+  .item p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .swatch { display: flex; justify-content: center; gap: 6px; }
+  .swatch i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff40; }
+  dialog {
+    width: min(92vw, 980px); max-height: 92vh; border: 0; padding: 0; border-radius: 24px;
+    background: #0b1a6bf2; color: var(--ink); box-shadow: 0 30px 80px #000a;
+  }
+  dialog::backdrop { background: #02082bcc; backdrop-filter: blur(6px); }
+  .zoom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; padding: 24px; align-items: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .zoom img { width: 100%; max-height: 80vh; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 30px 30px #0009); }
+  .zoom h2 { font: 400 34px/1 var(--font-kv); margin: 6px 0 10px; text-transform: uppercase; }
+  .zoom p { color: var(--ink-2); }
+  .close {
+    position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: #ffffff1f; color: #fff; font-size: 22px; cursor: pointer;
+  }
+  .nav { display: flex; gap: 8px; margin-top: 16px; }
+  .nav button { appearance: none; border: 0; border-radius: 999px; padding: 10px 16px; font: 600 14px Inter; cursor: pointer; background: #fff; color: #0a2a9a; }
+  .nav button + button { background: #ffffff1f; color: #fff; }
+  footer { max-width: 1320px; margin: 0 auto; padding: 0 var(--pad) 48px; color: var(--ink-3); font-size: 13px; }
+  @media (max-width: 720px) { .zoom { grid-template-columns: 1fr; } .zoom img { max-height: 56vh; } }
+  @media (prefers-reduced-motion: reduce) { .stage img { transition: none; transform: none !important; } }
+</style>
+<link rel="stylesheet" href="galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="index.html" aria-current="page">Embalagens</a></li>
+    <li><a class="gl" href="pixel/index.html">Pixel</a></li>
+    <li><a class="gl" href="3d/index.html">3D</a></li>
+    <li><a class="gl" href="carta/index.html">Carta prata</a></li>
+    <li><a class="gl" href="carta/pacote.html">Pacote prata</a></li>
+    <li><a class="gl" href="fonte-kv.html">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+<header>
+  <div class="kick">Rasgou · Embalagens</div>
+  <h1>10 propostas de KV · frente e verso</h1>
+  <p class="lead">Em pixel art, no mesmo traço do site: degradê pontilhado, blocos que sobem, Rasguinho em pixel
+    e sombras duras. Mesma estrutura em todas (logo, assinatura, Rasguinho, linha e raridade); muda a paleta e a
+    cena. As cores seguem as 10 famílias já previstas no site. Passe o mouse para inclinar, use “Ver verso” para virar o pacote e clique para ampliar frente e verso.</p>
+  <p class="lead" style="margin-top:14px"><a href="3d/index.html" style="color:#fff;font-weight:700">Ver as 5 propostas em 3D →</a> · <a href="pixel/index.html" style="color:#cfe0ff">Versão editável em pixel (com download PNG)</a> · <a href="fonte-kv.html" style="color:#cfe0ff">Fonte do KV: Bungee</a></p>
+  <div class="filters" role="group" aria-label="Filtrar por linha">
+    <button type="button" data-f="" aria-pressed="true">Todas</button>
+    <button type="button" data-f="ECO" aria-pressed="false">Eco</button>
+    <button type="button" data-f="FLUXO" aria-pressed="false">Fluxo</button>
+    <button type="button" data-f="VETOR" aria-pressed="false">Vetor</button>
+    <button type="button" data-f="NOVA" aria-pressed="false">Nova</button>
+    <button type="button" data-f="NEXO" aria-pressed="false">Nexo</button>
+  </div>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer>Desenhadas em código (<code>pixel/kv.js</code>), sem IA: cores, cenas e textos ajustáveis. Versão editável e PNGs em <code>pixel/</code>.</footer>
+
+<dialog id="dlg" aria-label="Proposta ampliada">
+  <button class="close" type="button" aria-label="Fechar">×</button>
+  <div class="zoom">
+    <div class="pair"><img id="dImg" alt=""><img id="dBack" alt=""></div>
+    <div>
+      <div class="kick" id="dKick"></div>
+      <h2 id="dName"></h2>
+      <div class="swatch" id="dSw" style="justify-content:flex-start"></div>
+      <p id="dDesc"></p>
+      <div class="nav"><button type="button" id="dNext">Próxima →</button><button type="button" id="dPrev">← Anterior</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const packs = [
+  { file: '01-mare',       kv: 'Maré',       line: 'ECO',   rarity: 'Comum',   colors: ['#0A1F7A', '#0752E6', '#B9E2FF'], desc: 'O céu azul do site virando mar: ondas em degraus, espuma e bolhas subindo como os blocos do hero.' },
+  { file: '02-musgo',      kv: 'Musgo',      line: 'ECO',   rarity: 'Comum',   colors: ['#0B2412', '#2F8C3B', '#B6E36A'], desc: 'Mata fechada em pixel: samambaias em silhueta no rodapé e esporos brilhando no ar.' },
+  { file: '03-terracota',  kv: 'Terracota',  line: 'FLUXO', rarity: 'Incomum', colors: ['#3A140C', '#B4552C', '#F8D3A0'], desc: 'Fim de tarde no cânion: mesas em degraus, sol baixo pontilhado e uma faixa de grafismo geométrico.' },
+  { file: '04-abissal',    kv: 'Abissal',    line: 'FLUXO', rarity: 'Incomum', colors: ['#020F14', '#12706F', '#7DF9E8'], desc: 'Mergulho do raso ao fundo: feixes de luz, algas e pontinhos bioluminescentes.' },
+  { file: '05-tempestade', kv: 'Tempestade', line: 'VETOR', rarity: 'Raro',    colors: ['#0B0920', '#5233C4', '#B4A4FF'], desc: 'O tema roxo do site em tempestade: nuvens de ruído pixelado, raio em zigue-zague e chuva diagonal.' },
+  { file: '06-rubi',       kv: 'Rubi',       line: 'VETOR', rarity: 'Raro',    colors: ['#1E0308', '#A9182F', '#FF8A99'], desc: 'Rubis lapidados em pixel, com faces claras e escuras, e brilhos em cruz como as estrelas do site.' },
+  { file: '07-tesouro',    kv: 'Tesouro',    line: 'NOVA',  rarity: 'Épico',   colors: ['#2A1604', '#C27C18', '#FFE48F'], desc: 'Raios de sol saindo do medalhão, pilha de moedas em pixel e friso em degrau estilo art déco.' },
+  { file: '08-prisma',     kv: 'Prisma',     line: 'NOVA',  rarity: 'Épico',   colors: ['#3C4070', '#FF9EE8', '#9EF2FF'], desc: 'Holográfico em pixel: faixas de arco-íris pontilhadas na diagonal sobre prata, com estrelas de quatro pontas.' },
+  { file: '09-eclipse',    kv: 'Eclipse',    line: 'NEXO',  rarity: 'Mítico',  colors: ['#030306', '#30303F', '#FFFFFF'], desc: 'Eclipse total: o medalhão vira a lua e ganha uma coroa de luz pontilhada, num céu de estrelas.' },
+  { file: '10-solar',      kv: 'Solar',      line: 'NEXO',  rarity: 'Mítico',  colors: ['#8C2505', '#FB8A1F', '#FFEDB0'], desc: 'Sol em erupção: raios largos a partir do medalhão, arcos de chama nas bordas e brasas subindo.' },
+];
+
+const grid = document.getElementById('grid');
+const src = p => `pixel/png/${p.file}.png`;
+const srcBack = p => `pixel/png/${p.file}-verso.png`;
+grid.innerHTML = packs.map((p, i) => `
+  <article class="item" tabindex="0" data-i="${i}" data-line="${p.line}" style="--c:${p.colors[1]}"
+    aria-label="Proposta ${i + 1}: ${p.kv}, linha ${p.line}, ${p.rarity}">
+    <span class="num">${String(i + 1).padStart(2, '0')}</span>
+    <span class="chip">${p.line}</span>
+    <div class="stage"><div class="flipper"><img src="${src(p)}" alt="Frente da embalagem ${p.kv}" loading="lazy"><img class="back" src="${srcBack(p)}" alt="Verso da embalagem ${p.kv}" loading="lazy"></div></div>
+    <button class="side" type="button" aria-pressed="false">Ver verso</button>
+    <h2>${p.kv}</h2>
+    <div class="meta"><b>${p.line}</b> · ${p.rarity}</div>
+    <div class="swatch">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+    <p>${p.desc}</p>
+  </article>`).join('');
+
+// Imagem ainda não gerada: mostra um placeholder com a cor da família.
+grid.querySelectorAll('.stage img').forEach(img => img.addEventListener('error', () => {
+  const p = packs[img.closest('.item').dataset.i];
+  img.replaceWith(Object.assign(document.createElement('div'), { className: 'missing', textContent: `${p.kv} · em geração` }));
+}, { once: true }));
+
+// Inclinação 3D leve seguindo o mouse.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+grid.addEventListener('pointermove', e => {
+  const item = e.target.closest('.item'); if (!item || reduce) return;
+  const r = item.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  item.style.setProperty('--ry', `${x * 16}deg`); item.style.setProperty('--rx', `${-y * 12}deg`);
+});
+grid.addEventListener('pointerout', e => {
+  const item = e.target.closest('.item');
+  if (item && !item.contains(e.relatedTarget)) { item.style.removeProperty('--rx'); item.style.removeProperty('--ry'); }
+});
+
+// Filtro por linha.
+document.querySelector('.filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  grid.querySelectorAll('.item').forEach(it => { it.hidden = !!b.dataset.f && it.dataset.line !== b.dataset.f; });
+});
+
+// Ampliar.
+const dlg = document.getElementById('dlg');
+let cur = 0;
+function show(i) {
+  cur = (i + packs.length) % packs.length; const p = packs[cur];
+  dImg.src = src(p); dImg.alt = `Frente da embalagem ${p.kv}`;
+  dBack.src = srcBack(p); dBack.alt = `Verso da embalagem ${p.kv}`;
+  dKick.textContent = `Proposta ${String(cur + 1).padStart(2, '0')} · ${p.line} · ${p.rarity}`;
+  dName.textContent = p.kv; dDesc.textContent = p.desc;
+  dSw.innerHTML = p.colors.map(c => `<i style="background:${c}"></i>`).join('');
+  if (!dlg.open) dlg.showModal();
+}
+grid.addEventListener('click', e => {
+  const side = e.target.closest('.side');
+  if (side) {                                        // vira o card entre frente e verso
+    const it = side.closest('.item'), back = it.classList.toggle('is-back');
+    side.textContent = back ? 'Ver frente' : 'Ver verso'; side.setAttribute('aria-pressed', String(back));
+    return;
+  }
+  const it = e.target.closest('.item'); if (it) show(+it.dataset.i);
+});
+grid.addEventListener('keydown', e => { if (e.target.closest('.side')) return; const it = e.target.closest('.item'); if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(+it.dataset.i); } });
+dlg.querySelector('.close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dNext.onclick = () => show(cur + 1); dPrev.onclick = () => show(cur - 1);
+dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+</script>
+</body>
+</html>

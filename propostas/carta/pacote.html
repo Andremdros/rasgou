@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacote Prata | Rasgou</title>
+<link rel="icon" href="../../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../../nyzor/fonts/russo-one-latin.ttf) format("truetype"); }
+  @font-face { font-family: "Inter"; src: url(../../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; }
+  :root { --ink: #fff; --ink-2: #cfd8f2; --ink-3: #8f9bc4; --line: #ffffff1f; --pad: clamp(16px, 4vw, 56px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh;
+    background: #070a1f radial-gradient(900px 620px at 50% 30%, #2a3366 0%, transparent 70%); }
+  header, main { max-width: 1100px; margin: 0 auto; padding-inline: var(--pad); }
+  header { padding-top: clamp(28px, 5vw, 56px); }
+  .kick { font: 700 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font: 400 clamp(30px, 4.4vw, 50px)/1 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase; }
+  .lead { max-width: 62ch; color: var(--ink-2); margin: 0; }
+  .lead a { color: #fff; font-weight: 700; }
+  main { display: grid; gap: 28px; padding-top: 32px; padding-bottom: 72px; }
+  .show { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 36px); align-items: center; }
+  @media (max-width: 760px) { .show { grid-template-columns: 1fr; } }
+  .stage canvas { width: 100%; aspect-ratio: 3 / 4; display: block; cursor: pointer; border-radius: 18px; outline: none; touch-action: pan-y; }
+  .stage canvas:focus-visible { box-shadow: 0 0 0 2px #fff; }
+  .flats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .flats figure { margin: 0; display: grid; gap: 6px; }
+  .flats img { width: 100%; display: block; }
+  .flats figcaption { font-size: 12.5px; color: var(--ink-3); text-align: center; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { appearance: none; border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; font: 700 13.5px Inter;
+         color: #0b0f2a; background: linear-gradient(135deg, #fff, #c9d1ea); }
+  .btn.ghost { color: #fff; background: #ffffff14; box-shadow: inset 0 0 0 1px var(--line); }
+  .loading { display: grid; place-items: center; aspect-ratio: 3 / 4; color: var(--ink-3); }
+</style>
+<link rel="stylesheet" href="../galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="../index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="../index.html">Embalagens</a></li>
+    <li><a class="gl" href="../pixel/index.html">Pixel</a></li>
+    <li><a class="gl" href="../3d/index.html">3D</a></li>
+    <li><a class="gl" href="../carta/index.html">Carta prata</a></li>
+    <li><a class="gl" href="../carta/pacote.html" aria-current="page">Pacote prata</a></li>
+    <li><a class="gl" href="../fonte-kv.html">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="../vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="../assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+<header>
+  <div class="kick">Rasgou · Pacote · Prata</div>
+  <h1>Pacote com o ícone</h1>
+  <p class="lead">Mesmo acabamento da carta: prata espelhada, ícone num medalhão em alto-relevo. Passe o mouse para inclinar e acender
+    o brilho; clique para virar. <a href="abertura.html">Ver abertura →</a> · <a href="index.html">carta</a> · <a href="../3d/index.html">5 estilos 3D</a></p>
+</header>
+<main>
+  <section class="show">
+    <div class="stage"><div style="position:relative"><canvas id="pack" tabindex="0" role="img" aria-label="Pacote Ícone Prata em 3D. Clique ou Enter para virar."></canvas>
+      <div class="gal-loader over" id="ld" role="status" aria-live="polite"><div class="gal-rg" aria-hidden="true"></div><span>Montando o pacote</span><div class="gal-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+      <div class="bar" style="margin-top:14px">
+        <button class="btn" id="flip" type="button" aria-pressed="false">Ver verso</button>
+        <button class="btn ghost" data-dl="front" type="button">Baixar frente</button>
+        <button class="btn ghost" data-dl="back" type="button">Baixar verso</button>
+      </div>
+    </div>
+    <div class="flats">
+      <figure><img id="fFront" alt="Arte plana da frente do pacote"><figcaption>Frente (arte plana)</figcaption></figure>
+      <figure><img id="fBack" alt="Arte plana do verso do pacote"><figcaption>Verso (arte plana)</figcaption></figure>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { ICON_STYLE } from '../3d/textures.js';
+import { mountPack } from '../3d/packs3d.js';
+import { loadKvFont } from '../../nyzor/fonts/kv-font.js';
+
+await Promise.all([loadKvFont(), document.fonts.load('700 20px Inter'),
+  document.fonts.load('800 20px Inter'), document.fonts.load('italic 600 20px Inter')]);
+const art = await ICON_STYLE.build();
+const cv = document.getElementById('pack');
+const pack = mountPack(cv, ICON_STYLE, art);
+document.getElementById('fFront').src = art.front.toDataURL('image/png');
+document.getElementById('fBack').src = art.back.toDataURL('image/png');
+document.getElementById('ld')?.remove();
+
+const btn = document.getElementById('flip');
+const sync = () => { const b = cv.dataset.face === 'back'; btn.textContent = b ? 'Ver frente' : 'Ver verso'; btn.setAttribute('aria-pressed', String(b)); };
+btn.onclick = () => { pack.flip(); sync(); };
+cv.addEventListener('click', () => queueMicrotask(sync));
+cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') queueMicrotask(sync); });
+document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+  const side = b.dataset.dl;
+  art[side].toBlob(blob => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `rasgou-pacote-prata${side === 'back' ? '-verso' : ''}.png` });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+});
+window.__art = art;
+window.__packReady = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Segredos: nunca versionar
+.env
+.env.*
+*.pem
+*.key
+
+# Ambientes locais (ex.: Qwen3-TTS em tools/tts/)
+tools/tts/.venv/
+tools/tts/models/
+node_modules/
+__pycache__/
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
+
+# ---------------------------------------------------------------------------
+# Material de terceiros: fica só no disco local, FORA do repositório público
+# (cartas Pokémon / ícone licenciado / concorrente RIPS). Ver docs/CONTEXTO.md §10.
+# ---------------------------------------------------------------------------
+bulbasaur.jpeg
+propostas/carta/icone.webp
+propostas/carta/png/pacote-prata.png
+propostas/_ref/referencia-rips-*.png
+assets/rips-pack/
+assets/card-back.jpg
+# Avatares do site: desenhos de personagens Pokémon
+avatar/
+# Fonte Rouben: licença não confirmada para redistribuição
+livedrops/fonts/
+# Capturas de telas que mostram cartas Pokémon
+docs/interfaces/*/site-01-home.png
+docs/interfaces/*/site-03-pacote.png
+docs/interfaces/*/site-04-arena.png
+docs/interfaces/*/site-05-arena-mesa.png
+docs/interfaces/*/site-15-home-estatica.png
+# Imagens do histórico (muitas mostram cartas Pokémon, o ícone licenciado ou a RIPS)
+docs/historico/**/*.png
+docs/historico/**/*.jpg
+docs/historico/**/*.jpeg
+docs/historico/**/*.webp

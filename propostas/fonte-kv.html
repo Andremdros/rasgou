@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte do KV: Bungee | Rasgou</title>
+<link rel="icon" href="../nyzor/logo/favicon.svg">
+<!-- Candidatas carregadas do Google Fonts só para comparar. Nada foi salvo em nyzor/fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Dela+Gothic+One&display=swap">
+<!-- Bungee: fonte oficial, servida localmente (nyzor/fonts) com o token --font-kv. -->
+<link rel="stylesheet" href="../nyzor/fonts/kv.css">
+<style>
+  /* Base atual do site (arquivo local). */
+  @font-face { font-family: "Russo One"; src: url(../nyzor/fonts/russo-one-latin.ttf) format("truetype"); font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    --ink-0: #040b33;      /* sombra mais funda */
+    --ink-1: #08155a;      /* sombra */
+    --bg: #0a1a6e;
+    --cobalt: #1e3fd8;
+    --cobalt-2: #2f57f0;
+    --white: #ffffff;
+    --mist: #cfe0ff;
+    --mist-2: #9fb6e8;
+    --teal: #3fe0c5;       /* verde-água de destaque */
+    --teal-ink: #063b3a;
+    --pad: clamp(16px, 4vw, 56px);
+    --hard: 3px 3px 0 var(--ink-1), 6px 6px 0 var(--ink-0);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--white); font: 15px/1.5 Inter, system-ui, sans-serif;
+    background: linear-gradient(180deg, var(--cobalt) 0, var(--bg) 520px) no-repeat, var(--bg);
+    min-height: 100vh;
+  }
+
+  /* Faixa em dither 4x4, como o KV do site: degraus sem desfoque. */
+  .dither { height: 48px; display: grid; grid-template-rows: repeat(3, 1fr); }
+  .dither i {
+    display: block;
+    background-color: var(--c1);
+    background-image: conic-gradient(var(--c2) 25%, transparent 0 50%, var(--c2) 0 75%, transparent 0);
+    background-size: 8px 8px;
+    image-rendering: pixelated;
+  }
+  .dither i:nth-child(1) { --c1: #4f7bff; --c2: #2f57f0; }
+  .dither i:nth-child(2) { --c1: #2f57f0; --c2: #1e3fd8; }
+  .dither i:nth-child(3) { --c1: #1e3fd8; --c2: #0a1a6e; }
+  .dither.down { transform: scaleY(-1); }
+
+  header, main, .wrap, footer { max-width: 1240px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+  header { padding-top: clamp(28px, 5vw, 56px); padding-bottom: 20px; }
+  .kick { font: 600 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--mist-2); }
+  h1 { font: 400 clamp(30px, 4.4vw, 52px)/1.05 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase; text-shadow: var(--hard); }
+  .lead { max-width: 66ch; color: var(--mist); margin: 0 0 8px; }
+  .lead a, footer a { color: var(--white); font-weight: 700; }
+
+  /* Barra de teste: o mesmo texto em todas as fontes. */
+  .tester {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px;
+  }
+  .tester label { font: 600 13px Inter; color: var(--mist); }
+  .tester input {
+    flex: 1 1 280px; max-width: 520px; padding: 10px 12px; border: 2px solid var(--white);
+    background: var(--ink-1); color: var(--white); font: 600 15px Inter; border-radius: 0;
+    box-shadow: 4px 4px 0 var(--ink-0);
+  }
+  .tester input:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  /* Comparação lado a lado. */
+  .strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0 8px;
+  }
+  .strip > div {
+    background: var(--ink-1); border: 2px solid #ffffff30; padding: 16px 14px 12px;
+    box-shadow: 5px 5px 0 var(--ink-0); text-align: center; min-width: 0;
+  }
+  .strip b {
+    display: block; font-weight: 400; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.1;
+    text-shadow: var(--hard); overflow-wrap: anywhere;
+  }
+  .strip small { display: block; margin-top: 8px; font: 600 12px Inter; color: var(--mist-2); }
+
+  /* Um bloco por fonte. */
+  .font {
+    position: relative; margin: 44px 0; padding: 28px clamp(18px, 3vw, 36px) 30px;
+    background: #071255; border: 2px solid #ffffff30;
+    box-shadow: 8px 8px 0 var(--ink-0);
+  }
+  .font.is-base { background: #0a1747; }
+  .font-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+  .font-head h2 { margin: 0; font: 700 20px/1.2 Inter; }
+  .tag {
+    display: inline-block; padding: 4px 8px; font: 700 11px/1 Inter; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--teal); color: var(--teal-ink); box-shadow: 3px 3px 0 var(--ink-0);
+  }
+  .tag.base { background: var(--white); color: var(--bg); }
+  .tag.off { background: #ffffff26; color: var(--mist); box-shadow: none; }
+  .font.is-chosen { border-color: var(--teal); box-shadow: 8px 8px 0 var(--ink-0), inset 0 0 0 2px var(--teal); }
+  .strip > div.is-chosen { border-color: var(--teal); }
+  .strip > div.is-chosen small { color: var(--teal); }
+  .meta { margin: 6px 0 0; color: var(--mist-2); font-size: 13px; }
+  .meta a { color: var(--mist); }
+
+  .stage {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; margin-top: 24px; align-items: start;
+  }
+  .kv { font-family: var(--f); font-weight: 400; text-transform: uppercase; }
+  .kv .logo { font-size: clamp(54px, 8vw, 104px); line-height: .95; text-shadow: var(--hard); letter-spacing: .01em; }
+  .kv .tagline { margin-top: 12px; font-size: clamp(15px, 1.6vw, 20px); letter-spacing: .12em; color: var(--mist); text-shadow: 2px 2px 0 var(--ink-0); }
+  .kv .ad { margin-top: 22px; font-size: clamp(26px, 3.4vw, 42px); line-height: 1.05; text-shadow: var(--hard); }
+  .kv .ad em { font-style: normal; color: var(--teal); }
+  .kv .custom { margin-top: 18px; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; color: var(--teal); text-shadow: var(--hard); min-height: 1.1em; overflow-wrap: anywhere; }
+
+  .side { font-family: var(--f); font-weight: 400; text-transform: uppercase; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge {
+    display: inline-block; padding: 8px 12px 7px; font-size: 18px; line-height: 1;
+    background: var(--white); color: var(--bg); box-shadow: 4px 4px 0 var(--ink-0);
+  }
+  .badge.teal { background: var(--teal); color: var(--teal-ink); }
+  .price { margin: 18px 0 4px; font-size: clamp(34px, 4vw, 52px); line-height: 1; color: var(--teal); text-shadow: var(--hard); }
+  .lines { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 14px; }
+  .lines span { font-size: 22px; line-height: 1.15; text-shadow: 2px 2px 0 var(--ink-0); }
+  .lines span small { display: block; font: 600 11px/1.3 Inter; letter-spacing: .06em; color: var(--mist-2); text-shadow: none; }
+  .accents { margin-top: 16px; font-size: 26px; line-height: 1.1; color: var(--mist); text-shadow: 2px 2px 0 var(--ink-0); letter-spacing: .03em; }
+
+  .small-test { margin-top: 14px; font-size: 13px; letter-spacing: .14em; color: var(--mist); }
+  .small-test span { color: var(--mist-2); font: 600 11px Inter; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .verdict div { border-top: 2px solid #ffffff26; padding-top: 10px; }
+  .verdict h3 { margin: 0 0 6px; font: 700 12px/1 Inter; letter-spacing: .12em; text-transform: uppercase; }
+  .verdict .pro h3 { color: var(--teal); }
+  .verdict .con h3 { color: #ffb3a8; }
+  .verdict ul { margin: 0; padding-left: 18px; color: var(--mist); font-size: 14px; }
+  .verdict li + li { margin-top: 4px; }
+
+  .reco {
+    margin: 44px 0 0; padding: 22px 24px; background: var(--teal); color: var(--teal-ink);
+    box-shadow: 8px 8px 0 var(--ink-0);
+  }
+  .reco h2 { margin: 0 0 6px; font: 400 26px/1.1 var(--font-kv); text-transform: uppercase; }
+  .reco p { margin: 0; max-width: 80ch; font-weight: 500; }
+  .reco p + p { margin-top: 8px; }
+
+  footer { padding-top: 32px; padding-bottom: 40px; color: var(--mist-2); font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .strip { grid-template-columns: repeat(2, 1fr); }
+    .stage, .verdict { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="index.html">Embalagens</a></li>
+    <li><a class="gl" href="pixel/index.html">Pixel</a></li>
+    <li><a class="gl" href="3d/index.html">3D</a></li>
+    <li><a class="gl" href="carta/index.html">Carta prata</a></li>
+    <li><a class="gl" href="carta/pacote.html">Pacote prata</a></li>
+    <li><a class="gl" href="fonte-kv.html" aria-current="page">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+
+<header>
+  <div class="kick">Rasgou · Marca · Fonte do KV</div>
+  <h1>Fonte do KV: Bungee</h1>
+  <p class="lead"><b>Escolhida: Bungee</b> (decisão do usuário, 07/12/2026). Ela já está instalada em <code>nyzor/fonts/</code>
+    com a licença OFL e virou o token <code>--font-kv</code> (CSS) e <code>FONT_KV</code> (canvas). Abaixo fica a comparação
+    que levou à escolha, com a Russo One, que usávamos antes, e as outras duas candidatas.</p>
+  <p class="lead">Voltar para as <a href="./index.html">propostas de embalagem</a>.</p>
+
+  <div class="tester">
+    <label for="try">Teste um texto:</label>
+    <input id="try" type="text" value="Último Lacre · Ação já!" maxlength="40" autocomplete="off" spellcheck="false">
+  </div>
+
+  <div class="strip" aria-label="RASGOU nas quatro fontes">
+    <div><b style="font-family:'Russo One'">RASGOU</b><small>Russo One (anterior)</small></div>
+    <div><b style="font-family:'Black Ops One'">RASGOU</b><small>Black Ops One</small></div>
+    <div class="is-chosen"><b style="font-family:'Bungee'">RASGOU</b><small>Bungee · escolhida</small></div>
+    <div><b style="font-family:'Dela Gothic One'">RASGOU</b><small>Dela Gothic One</small></div>
+  </div>
+</header>
+
+<main id="fonts"></main>
+
+<div class="wrap">
+  <section class="reco" aria-labelledby="reco-t">
+    <h2 id="reco-t">Escolhida: Bungee</h2>
+    <p>Bem pesada, legível de longe e com todos os acentos do português. Licença SIL OFL 1.1, livre para uso comercial.</p>
+    <p><b>Como usar:</b> só em títulos e chamadas grandes (logo RASGOU, nome da linha, raridade em selo grande, preço, títulos).
+      Texto miúdo e "ABRA. COLECIONE. TROQUE." continuam em Inter. Como a Bungee é larga, nomes longos (TEMPESTADE) encolhem
+      para caber na largura: nunca quebram linha nem são espremidos. Em CSS use <code>var(--font-kv)</code> (nyzor/fonts/kv.css);
+      em canvas, <code>FONT_KV</code>, <code>loadKvFont()</code> e <code>fitKvSize()</code> (nyzor/fonts/kv-font.js).</p>
+  </section>
+</div>
+
+<footer>
+  Black Ops One e Dela Gothic One vêm do Google Fonts só para esta comparação. A Bungee é servida de
+  <code>nyzor/fonts/</code> (bungee-regular.woff2/.ttf + Bungee-OFL.txt).
+</footer>
+
+
+<script>
+const FONTS = [
+  {
+    name: 'Russo One', base: true, status: 'anterior',
+    license: 'SIL Open Font License 1.1 (nome reservado "Russo")',
+    by: 'Jovanny Lemonad, 2011',
+    src: 'https://fonts.google.com/specimen/Russo+One',
+    repo: 'https://github.com/google/fonts/tree/main/ofl/russoone',
+    pros: ['Já está no site e nos 10 KVs: trocar não custa nada.', 'Muito legível, inclusive pequena; acentos bem desenhados.'],
+    cons: ['Cantos arredondados e suaves, sem nada de lascado ou rasgado.', 'Cara de "esporte/tecnologia" genérica, usada em muitos sites.', 'O nome "Russo" é reservado: se a fonte for modificada, a versão nova precisa de outro nome.'],
+  },
+  {
+    name: 'Black Ops One',
+    license: 'SIL Open Font License 1.1',
+    by: 'James Grieshaber e Eben Sorkin',
+    src: 'https://fonts.google.com/specimen/Black+Ops+One',
+    repo: 'https://github.com/google/fonts/tree/main/ofl/blackopsone',
+    pros: ['Cantos lascados e recortados: a mais perto do "papel rasgado" da referência.', 'Muito pesada e compacta; a sombra dura em pixel fica ótima nela.'],
+    cons: ['Tem um ar de carimbo militar ou estêncil se usada demais.', 'Em texto pequeno (frase de efeito, raridade) os cortes quase somem; ali Inter funciona melhor.'],
+  },
+  {
+    name: 'Bungee', chosen: true, status: 'escolhida',
+    license: 'SIL Open Font License 1.1',
+    by: 'David Jonathan Ross',
+    src: 'https://fonts.google.com/specimen/Bungee',
+    repo: 'https://github.com/google/fonts/tree/main/ofl/bungee',
+    pros: ['Bem pesada e muito legível; ótima para preço e títulos curtos.', 'A família tem versões em camadas (Bungee Shade, Inline) para destaques em duas cores.'],
+    cons: ['Cantos retos e limpos: parece letreiro de rua, não papel rasgado.', 'Muito larga: "TEMPESTADE" e "REVIRAVOLTA" ocupam muito espaço.'],
+  },
+  {
+    name: 'Dela Gothic One',
+    license: 'SIL Open Font License 1.1',
+    by: 'artakana',
+    src: 'https://fonts.google.com/specimen/Dela+Gothic+One',
+    repo: 'https://github.com/google/fonts/tree/main/ofl/delagothicone',
+    pros: ['A mais pesada e "gordinha" das quatro: impacto máximo no logo.', 'Visual mais divertido, combina com o Rasguinho.'],
+    cons: ['Formas largas e arredondadas: parece mais "fofa" do que rasgada, sem cantos lascados.', 'Muito larga: "Seu primeiro pacote" e "Tempestade" quebram linha antes das outras.'],
+  },
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LINES = [['Eco', 'Maré · Comum'], ['Fluxo', 'Abissal · Incomum'], ['Vetor', 'Tempestade · Raro'], ['Nova', 'Prisma · Épico'], ['Nexo', 'Eclipse · Mítico']];
+
+document.getElementById('fonts').innerHTML = FONTS.map((f, i) => `
+  <section class="font${f.base ? ' is-base' : ''}${f.chosen ? ' is-chosen' : ''}" style="--f:'${f.name}', 'Russo One', sans-serif" aria-labelledby="f${i}">
+    <div class="font-head">
+      <div>
+        <h2 id="f${i}">${i + 1}. ${esc(f.name)} ${f.chosen ? '<span class="tag">escolhida</span>' : f.base ? '<span class="tag base">anterior</span>' : '<span class="tag off">não escolhida</span>'}</h2>
+        <p class="meta">${esc(f.by)} · ${esc(f.license)} ·
+          <a href="${f.src}" target="_blank" rel="noopener">Google Fonts</a> ·
+          <a href="${f.repo}" target="_blank" rel="noopener">fonte e licença</a></p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="kv">
+        <div class="logo">Rasgou</div>
+        <div class="tagline">Abra. Colecione. Troque.</div>
+        <div class="ad">Seu primeiro pacote<br>é <em>por nossa conta</em></div>
+        <div class="custom" data-try></div>
+      </div>
+      <div class="side">
+        <div class="badges">
+          <span class="badge">Mítico</span><span class="badge teal">Épico</span><span class="badge">Comum</span>
+        </div>
+        <div class="price">R$ 49,90</div>
+        <div class="lines">
+          ${LINES.map(([a, b]) => `<span>${a}<small>${b}</small></span>`).join('')}
+        </div>
+        <div class="accents">Maré · Tempestade · Eclipse<br>É Ã Ç Á Ó Ê Õ Ú</div>
+        <div class="small-test">Abra. Colecione. Troque. <span>(13 px)</span></div>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="pro"><h3>Prós</h3><ul>${f.pros.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+      <div class="con"><h3>Contras</h3><ul>${f.cons.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+    </div>
+  </section>`).join('');
+
+const input = document.getElementById('try');
+const sync = () => document.querySelectorAll('[data-try]').forEach(el => { el.textContent = input.value; });
+input.addEventListener('input', sync);
+sync();
+</script>
+</body>
+</html>

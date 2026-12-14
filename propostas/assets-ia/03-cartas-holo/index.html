@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lote 03 · Cartas holográficas</title>
+<link rel="stylesheet" href="/nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Inter"; src: url("/nyzor/fonts/inter-latin.ttf") format("truetype"); font-weight: 100 900; }
+  :root {
+    --bg: #0B0D1F; --panel: #14173A; --line: #2A2F63; --text: #EEF0FF; --muted: #9AA2D6;
+    --card: #12163A; --card-edge: #C9CEE6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  header, footer { max-width: 1240px; margin: 0 auto; padding: 32px 16px 8px; }
+  footer { padding: 0 16px 40px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--text); }
+  h1 { font-family: var(--font-kv); font-weight: 400; font-size: clamp(26px, 4vw, 40px); margin: 0 0 6px; }
+  header p { margin: 0 0 6px; color: var(--muted); max-width: 780px; }
+  .toggle { display: inline-flex; gap: 4px; margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .toggle button { border: 0; background: none; color: var(--muted); font: 600 13px Inter, sans-serif; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  main { max-width: 1240px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 20px;
+         grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .tile h2 { margin: 0; font: 700 16px Inter, sans-serif; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .tile h2 span { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .tile p { margin: 0; color: var(--muted); font-size: 13px; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .missing { aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 8px; }
+
+  /* ---- superfície holográfica (arte solta e janela da carta) ---- */
+  .holo { --mx: 50%; --my: 50%; --o: 0; position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 1; background: #000; }
+  .holo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .holo::before, .holo::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
+  /* arco-íris que desliza com o mouse */
+  .holo::before {
+    background: repeating-linear-gradient(115deg,
+      #ff7ad9 0%, #ffd36e 8%, #8dffb0 16%, #73e3ff 24%, #a98bff 32%, #ff7ad9 40%);
+    background-size: 300% 300%;
+    background-position: calc(var(--mx) * 1.2) calc(var(--my) * 1.2);
+    mix-blend-mode: color-dodge; opacity: calc(var(--o) * .45);
+  }
+  /* reflexo de luz: um ponto duro, não um "glow" espalhado */
+  .holo::after {
+    background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.55) 0, rgba(255,255,255,.12) 22%, transparent 45%);
+    mix-blend-mode: overlay; opacity: var(--o);
+  }
+  /* base neutra (#4): o arco-íris só no fundo, recortado pela máscara */
+  .holo.base::before { opacity: calc(var(--o) * .85); mix-blend-mode: color; }
+  /* o Codex coloriu a base; a página tira a cor para simular a base neutra pedida */
+  .holo.base img { filter: grayscale(1) contrast(1.05); }
+  .holo.base.has-mask::before { -webkit-mask: var(--mask) center / cover no-repeat; mask: var(--mask) center / cover no-repeat; mask-mode: luminance; }
+  body.sem-brilho .holo::before, body.sem-brilho .holo::after { opacity: 0 !important; }
+
+  /* ---- carta 5:7 ---- */
+  .card { aspect-ratio: 5 / 7; background: var(--card); border: 3px solid var(--card-edge); border-radius: 12px; padding: 7% 6% 5%;
+          display: flex; flex-direction: column; gap: 5%; box-shadow: 5px 5px 0 #000; container-type: inline-size;
+          transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .2s ease-out; }
+  .card .title { font-family: var(--font-kv); font-size: 10.5cqi; line-height: 1; color: #fff; text-shadow: .06em .06em 0 #000; white-space: nowrap; }
+  .card .holo { border: 2px solid var(--card-edge); border-radius: 6px; }
+  .card .meta { margin-top: auto; display: flex; justify-content: space-between; font: 700 4.6cqi Inter, sans-serif; color: var(--muted); letter-spacing: .04em; }
+  .card .meta b { font-family: var(--font-kv); font-weight: 400; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .card { transform: none !important; } }
+
+  .mask-row { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
+  .mask-row img { width: 64px; height: 64px; border-radius: 6px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cartas holográficas · 4 abordagens</h1>
+  <p>Mesma arte quadrada da carta, com o Rasguinho, agora em holográfico. Gerado pelo Codex CLI, sem texto nem moldura.</p>
+  <p>Passe o mouse (ou o dedo) por cima: um brilho simples em CSS imita a luz mudando no foil. Na nº 4, o arco-íris é todo de código e só pega o fundo.</p>
+  <div class="toggle" role="group" aria-label="Brilho">
+    <button data-mode="" aria-pressed="true">Com brilho</button>
+    <button data-mode="sem-brilho" aria-pressed="false">Imagem pura</button>
+  </div>
+</header>
+<main id="grid"></main>
+<footer>Prompts completos em <a href="PROMPTS.md">PROMPTS.md</a> · referência da forma: <a href="/propostas/_ref/mascote-rasguinho.png">mascote-rasguinho.png</a> · lote anterior: <a href="../02-cartas/">02-cartas</a></footer>
+<script>
+  const STYLES = [
+    ['1-holo-classico', 'Holo foil clássico', 'Prata/branco sobre foil arco-íris, estrelas holográficas discretas.'],
+    ['2-cracked-ice', 'Cracked ice', 'Foil de "gelo rachado" iridescente, mascote em relevo prateado chapado.'],
+    ['3-prisma-faixas', 'Prisma em faixas', 'Faixas diagonais de arco-íris pastel sobre prata, contorno forte.'],
+    ['4-base-holo', 'Base para holo em código', 'Fundo gravado e mascote liso. O arco-íris vem do CSS, só no fundo (pela máscara). O Codex coloriu a imagem apesar do pedido; aqui ela aparece em cinza.', true],
+  ];
+  const grid = document.getElementById('grid');
+  const holo = (src, base) => `<div class="holo${base ? ' base' : ''}"><img src="${src}" alt="" draggable="false"></div>`;
+
+  for (const [id, name, desc, base] of STYLES) {
+    const src = `${id}.png`;
+    const t = document.createElement('article');
+    t.className = 'tile';
+    t.innerHTML = `
+      <h2>${name} <span>${src}</span></h2>
+      <p>${desc}</p>
+      <div class="views">
+        ${holo(src, base)}
+        <div class="card" aria-label="Simulação da carta ${name}">
+          <div class="title">RASGUINHO</div>
+          ${holo(src, base)}
+          <div class="meta"><span>MÍTICO</span><b>001/100</b></div>
+        </div>
+      </div>
+      ${base ? '<div class="mask-row" hidden><img alt="Máscara do fundo"><span>Máscara do fundo (branco = recebe o arco-íris)</span></div>' : ''}`;
+    t.querySelectorAll('.holo img').forEach(img => img.addEventListener('error', () => {
+      const m = document.createElement('div'); m.className = 'missing'; m.textContent = `${src} ainda não foi gerada`;
+      img.closest('.holo').replaceWith(m);
+    }, { once: true }));
+    if (base) { // usa a máscara se ela existir
+      const maskSrc = `${id}-mascara.png`, probe = new Image();
+      probe.onload = () => {
+        t.querySelectorAll('.holo').forEach(h => { h.classList.add('has-mask'); h.style.setProperty('--mask', `url("${maskSrc}")`); });
+        const row = t.querySelector('.mask-row'); row.hidden = false; row.querySelector('img').src = maskSrc;
+      };
+      probe.src = maskSrc;
+    }
+    grid.append(t);
+  }
+
+  // brilho e inclinação acompanham o ponteiro
+  grid.addEventListener('pointermove', e => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    const area = e.target.closest('.card') || e.target.closest('.holo') || tile;
+    const r = area.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    tile.querySelectorAll('.holo').forEach(h => { h.style.setProperty('--mx', `${x * 100}%`); h.style.setProperty('--my', `${y * 100}%`); h.style.setProperty('--o', 1); });
+    const card = tile.querySelector('.card');
+    if (card && area === card) { card.style.setProperty('--rx', `${(0.5 - y) * 14}deg`); card.style.setProperty('--ry', `${(x - 0.5) * 14}deg`); }
+  });
+  grid.addEventListener('pointerout', e => {
+    const tile = e.target.closest('.tile'); if (!tile || tile.contains(e.relatedTarget)) return;
+    tile.querySelectorAll('.holo').forEach(h => h.style.setProperty('--o', 0));
+    const card = tile.querySelector('.card'); if (card) { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); }
+  });
+
+  document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
+    document.body.className = b.dataset.mode;
+    document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+/*
+ * Rasgou · pele pixel (front desktop)
+ * Botões, menu e controles com cantos de bloco e sombra dura, sem desfoque,
+ * seguindo o KV em pixel. Só CSS por cima do build: remova o <link> deste
+ * arquivo em index.html e rasgou-home-estatico.html para voltar ao visual antigo.
+ * Não toca em animação de pacote nem de abertura.
+ */
+
+html:root {
+  --pill: 0px;              /* tudo que era pílula vira bloco */
+  --px-ink: #06205f;        /* sombra dura */
+  --px-deep: #041a52;
+  --px-panel: #0a2a9a;      /* fundo sólido no lugar do vidro */
+  --px-line: #ffffff59;
+  --px-shadow: 4px 4px 0 var(--px-ink);
+  --px-shadow-sm: 3px 3px 0 var(--px-ink);
+  --px-step: 90ms steps(2, end);
+}
+
+/* ---------- Cabeçalho e menu: sem vidro fosco ---------- */
+.header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme=azul]:not(.at-top) .header { background: #0a3fd0; }
+/* Borda de baixo em dither 4x4 quando o cabeçalho descola do topo. */
+[data-theme=azul]:not(.at-top) .header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 8px;
+  pointer-events: none;
+  background-image: conic-gradient(var(--px-ink) 25%, transparent 0 50%, var(--px-ink) 0 75%, transparent 0);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+.nav {
+  background: var(--px-deep);
+  border: 2px solid var(--px-line);
+  box-shadow: var(--px-shadow);
+}
+.nav a { transition: color .15s, background .15s; }
+.nav a:hover { background: #ffffff1f; }
+.mobile-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-width: 2px;
+  border-radius: 0;
+  box-shadow: var(--px-shadow);
+}
+.mobile-nav a { border-radius: 0; }
+
+/* ---------- Botões: bloco + sombra dura que "afunda" ---------- */
+.btn,
+.me-btn,
+html .pd-more,
+.pa-sort,
+.hx-lp,
+.rx-stage-nav button {
+  transition: background .15s, color .15s, box-shadow var(--px-step), translate var(--px-step);
+}
+
+/* Primário (branco) */
+.btn.white,
+.btn.primary,
+.btn.cyan,
+[data-theme=azul] .btn.primary,
+[data-theme=azul] .btn.cyan,
+[data-theme=azul] .btn.white,
+[data-theme=azul] .cz .btn.white,
+[data-theme=azul] .cz .btn.primary {
+  box-shadow: var(--px-shadow);
+}
+
+/* Secundário: azul sólido com contorno, no lugar do translúcido */
+.btn:not(.white):not(.primary):not(.cyan),
+[data-theme=azul] .hx .btn:not(.primary) {
+  background: var(--px-panel);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--px-line), var(--px-shadow);
+}
+.btn:not(.white):not(.primary):not(.cyan):hover:not(:disabled),
+[data-theme=azul] .hx .btn:not(.primary):hover {
+  background: #1440c4;
+}
+.btn.ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--px-line), var(--px-shadow);
+}
+
+/* Afundar no hover, encostar no clique */
+.btn:hover:not(:disabled),
+.me-btn:hover:not(:disabled),
+html .pd-more:hover,
+.pa-sort:hover {
+  translate: 2px 2px;
+  scale: none;
+}
+.btn:hover:not(:disabled).white,
+.btn:hover:not(:disabled).primary,
+.btn:hover:not(:disabled).cyan,
+[data-theme=azul] .btn.primary:hover:not(:disabled),
+[data-theme=azul] .btn.cyan:hover:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+.btn:not(.white):not(.primary):not(.cyan):hover:not(:disabled),
+[data-theme=azul] .hx .btn:not(.primary):hover {
+  box-shadow: inset 0 0 0 2px var(--px-line), 2px 2px 0 var(--px-ink);
+}
+.btn:active:not(:disabled),
+.me-btn:active:not(:disabled),
+html .pd-more:active,
+.pa-sort:active {
+  transform: none;
+  translate: 4px 4px;
+  box-shadow: none;
+}
+.btn:not(.white):not(.primary):not(.cyan):active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--px-line);
+}
+
+/* Botões da área "me" (sorteio verificável, evento, pasta) */
+.me-btn.white,
+.me-btn.gold { box-shadow: var(--px-shadow); }
+.me-btn.line { box-shadow: inset 0 0 0 2px #fff6, var(--px-shadow); }
+.me-btn.white:hover:not(:disabled),
+.me-btn.gold:hover:not(:disabled) { box-shadow: 2px 2px 0 var(--px-ink); }
+.me-btn.line:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #fff6, 2px 2px 0 var(--px-ink); }
+/* "Entrar" do sorteio verificável no mesmo padrão branco do resto do site */
+html .vf-login .me-btn.gold { background: #fff; color: #0a2a9a; }
+
+/* "Ver todas as cartas" e afins */
+html .pd-more {
+  background: var(--px-panel);
+  box-shadow: inset 0 0 0 2px var(--px-line), var(--px-shadow);
+}
+html .pd-more:hover { background: #1440c4; box-shadow: inset 0 0 0 2px var(--px-line), 2px 2px 0 var(--px-ink); }
+.pa-sort { box-shadow: inset 0 0 0 2px #fff3, var(--px-shadow); }
+
+/* ---------- Abas, quantidade, preços e selos ---------- */
+.tabs {
+  background: var(--px-deep);
+  border: 2px solid var(--px-line);
+  box-shadow: var(--px-shadow-sm);
+}
+html .pd-qty button[aria-checked=true] { box-shadow: var(--px-shadow-sm); }
+.ps-price {
+  border-radius: 0;
+  border-width: 2px;
+  box-shadow: var(--px-shadow-sm);
+}
+.hw-opts span { box-shadow: var(--px-shadow-sm); }
+
+/* Rótulo e setas do hero, sem vidro */
+.hx-label,
+[data-theme=azul] .hx-label {
+  background: var(--px-deep);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 2px solid var(--px-line);
+  box-shadow: var(--px-shadow);
+}
+.hx-nav,
+[data-theme=azul] .hx-nav {
+  border-radius: 0;
+  background: var(--px-panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 2px var(--px-line), var(--px-shadow);
+}
+
+/* Botões "Pacotes · Cartas · Slab" do hero 3D (enhance/packs.css) */
+.rx-stage-nav {
+  border-radius: 0;
+  background: var(--px-deep);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 2px var(--px-line), var(--px-shadow);
+}
+.rx-stage-nav button { border-radius: 0; }
+.rx-stage-nav button[aria-pressed="true"] { box-shadow: 2px 2px 0 var(--px-ink); }
+
+/* ---------- Foco pelo teclado: contorno em bloco ---------- */
+:is(.btn, .me-btn, .nav a, .tabs button, .pd-qty button, .pd-more, .pa-sort, .hx-lp,
+    .icon-btn, .balance, .rx-stage-nav button, .footer a, .pd-faq summary):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- Layout ---------- */
+
+/* Grade de pacotes: a última linha fica centralizada, sem buraco à direita.
+   Mesmo espaçamento da grade original (5/4/3/2 colunas). */
+.ps-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: calc((100% - 5 * var(--cw)) / 4 - 1px);
+}
+@media (max-width: 1180px) {
+  .ps-grid { column-gap: calc((100% - 4 * var(--cw)) / 3 - 1px); }
+}
+@media (max-width: 940px) {
+  .ps-grid { column-gap: calc((100% - 3 * var(--cw)) / 2 - 1px); }
+}
+@media (max-width: 760px) {
+  .ps-grid { column-gap: calc(100% - 2 * var(--cw) - 1px); }
+}
+
+/* Rodapé: colunas na mesma margem do conteúdo das seções. */
+@media (min-width: 761px) {
+  .footer .footer-grid,
+  .footer .footer-bottom {
+    max-width: calc(1320px - 2 * var(--pad));
+  }
+  .footer .footer-grid {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+}
+
+/* Dúvidas do pacote: duas colunas em vez de meia largura vazia. */
+@media (min-width: 900px) {
+  html .pd-faqs {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    align-items: start;
+  }
+  html .pd-faqs > :not(.pd-faq) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .me-btn, html .pd-more, .pa-sort, .hx-lp, .rx-stage-nav button { transition: none; }
+}
+
+/* "Maior em 24h" sem dado (classe posta por enhance/packs.js) */
+.live-drops__online-value.rx-empty { font-size: 0; }
+.live-drops__online-value.rx-empty::after { content: "Seja o 1º"; font-size: 12px; }
+@media (min-width: 761px) {
+  .live-drops__online-value.rx-empty::after { font-size: 13px; }
+}
+
+/* ---------- Divisórias em dither entre seções (item 4) ----------
+   Faixa de blocos que "descem" de uma seção para a outra, no lugar do azul
+   chapado. Só CSS + SVG de 8x5 px usado como máscara. */
+.rp { overflow-x: clip; }            /* a faixa ocupa 100vw sem criar rolagem lateral */
+.hm > section:not(.hx),
+html .pd > .pd-sec,
+html .ar > :is(.ar-tables, .ar-sec) { position: relative; }
+.hm > section:not(.hx)::before,
+html .pd > .pd-sec::before,
+html .ar > :is(.ar-tables, .ar-sec)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--rx-div-top, 0px);
+  width: 100vw;
+  height: 25px;
+  translate: -50% 0;
+  background: var(--rx-div-c, #3a6ff4);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='5' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='7' y='0' width='1' height='1'/%3E%3Crect x='0' y='1' width='1' height='1'/%3E%3Crect x='2' y='1' width='1' height='1'/%3E%3Crect x='4' y='1' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3C/svg%3E") repeat-x 0 0 / 40px 25px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='5' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='7' y='0' width='1' height='1'/%3E%3Crect x='0' y='1' width='1' height='1'/%3E%3Crect x='2' y='1' width='1' height='1'/%3E%3Crect x='4' y='1' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3C/svg%3E") repeat-x 0 0 / 40px 25px;
+  pointer-events: none;
+}
+/* posição: no meio do respiro entre as seções */
+.hm > .sec { --rx-div-top: calc(clamp(72px, 9vw, 128px) / 2 - 12px); }
+.hm > .fc { --rx-div-top: 24px; }
+/* faixa escura da Arena: o azul da página "pinga" dentro dela, e ela pinga na seguinte */
+.hm > .cz { --rx-div-top: 0px; --rx-div-c: #0a3fd0; }
+.hm > .cz + section { --rx-div-top: 0px; --rx-div-c: #062a9e; }
+html .pd > .pd-sec { --rx-div-top: calc(clamp(72px, 8vw, 112px) / -2 - 12px); }
+html .ar > .ar-tables { --rx-div-top: calc(clamp(40px, 5vw, 72px) / -2 - 12px); }
+html .ar > .ar-sec { --rx-div-top: calc(clamp(72px, 8vw, 112px) / -2 - 12px); }
+
+/* "Guardar · Revender · Enviar" do Como funciona: blocos, não pílulas */
+.hw-opts span,
+.tf-from { border-radius: 0; }
+.tf-from { box-shadow: 3px 3px 0 #06205f; }
