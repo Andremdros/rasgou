@@ -1,0 +1,31 @@
+/* =====================================================================
+   Rasgou · marca v2 (vale para computador e celular)
+   - Cabeçalho: o rótulo "RASGOU" em pixel (pacote azul com textura clara e o Rasguinho)
+     no lugar do Rasguinho + nome separados. Arte em nyzor/logo/rasgou-logo-rotulo.png.
+   - Título da página inicial ("ABRA SEU / PACOTE AGORA") na fonte Totem Pixel.
+     A quebra de linha "ABRA SEU" / "PACOTE AGORA" vem de enhance/marca-v2.js.
+   Para voltar ao que era: remova o <link> deste arquivo e o <script> do marca-v2.js no index.html.
+   ===================================================================== */
+@font-face {
+  font-family: "Totem Pixel"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(/nyzor/fonts/TotemPixel-Regular.ttf) format("truetype");
+}
+
+/* ---------- Logo do cabeçalho ---------- */
+html:not(#_) .header .brand {
+  display: block; flex: none;
+  height: 52px; aspect-ratio: 356 / 172; width: auto;
+  background: url(/nyzor/logo/rasgou-logo-rotulo.png) left center / contain no-repeat;
+}
+html:not(#_) .header .brand > :is(.mascot, .wordmark) { display: none; }
+
+/* ---------- Título da página inicial ---------- */
+html:not(#_) .hx-title,
+html:not(#_) .hx-title span {
+  font-family: "Totem Pixel", var(--display, "Russo One"), sans-serif;
+  font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none;
+}
+
+@media (max-width: 639px) {
+  html:not(#_) .header .brand { height: 40px; }
+}
