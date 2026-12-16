@@ -1,0 +1,508 @@
+/* Página do pacote: fundo na cor do pacote, troca suave, esteira de cartas e visualizador (enhance/pack-page.js). */
+
+/* ---------- fundo na cor do pacote (cores registradas para poderem animar) */
+@property --rx-pd-a { syntax: '<color>'; inherits: true; initial-value: #0A2A9A; }
+@property --rx-pd-b { syntax: '<color>'; inherits: true; initial-value: #0A3FD0; }
+html.rx-pd { transition: --rx-pd-a .8s ease, --rx-pd-b .8s ease; }
+html.rx-pd body { background-color: color-mix(in oklab, var(--rx-pd-b) 70%, #050716); transition: background-color .8s ease; }
+html.rx-pd .rp {
+  background-image: linear-gradient(color-mix(in oklab, var(--rx-pd-a) 55%, #04061a) 0px, color-mix(in oklab, var(--rx-pd-b) 78%, #04061a) 900px);
+}
+
+/* céu em pixel do topo e do rodapé (canvas azul do build): recolorido na cor do pacote, mantendo o pontilhado */
+html.rx-pd :is(.pg-sky, .ft-sky) { isolation: isolate; }
+html.rx-pd :is(.pg-sky, .ft-sky)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--rx-pd-b); mix-blend-mode: color;
+}
+/* divisórias pontilhadas entre as seções na mesma cor */
+html.rx-pd .pd > .pd-sec { --rx-div-c: color-mix(in oklab, var(--rx-pd-b) 78%, #fff); }
+
+/* ---------- seleção de pacote: fileira própria por cima do palco do site (que fica invisível, só para medir) */
+html.rx-car-on .pd-stage > * { visibility: hidden; }
+html.rx-swapping .pd-buy { visibility: hidden; }
+html.rx-swapping .pd-sec { opacity: 0; }
+html.rx-swapping .pd-skel { min-height: 100vh; }
+.rx-car { position: absolute; z-index: 4; pointer-events: none; touch-action: pan-y; overflow: hidden; }
+html.rx-car-on .pd-buy { position: relative; z-index: 5; }   /* o painel fica na frente dos pacotes que entram/saem pelas laterais */
+.rx-car[hidden] { display: none; }
+.rx-car-item { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: auto; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.rx-car-item img { display: block; width: 100%; height: 100%; pointer-events: none;
+  filter: drop-shadow(6px 8px 0 #00000059); transition: translate .25s cubic-bezier(.2,.8,.2,1); }
+.rx-car-item:not(.is-main):hover img { translate: 0 -6px; filter: drop-shadow(6px 8px 0 #00000059) brightness(1.2); }
+.rx-car-item.is-main { cursor: default; }
+.rx-car-item:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.rx-buy-ghost { position: absolute; z-index: 5; pointer-events: none; margin: 0; }
+
+/* ---------- esteira "O que pode vir" */
+html.rx-reel-on .pd-sec .pd-grid, html.rx-reel-on .pd-sec .pd-more { display: none; }
+.rx-reel {
+  --rx-cw: 112px; --rx-gap: 52px; --rx-rad: 7px;
+  /* largura da tela: o loop só corta na borda da janela. Em cima e embaixo nada é cortado (clip só no eixo x) */
+  position: relative; overflow-x: clip; overflow-y: visible; margin-inline: calc(50% - 50vw); padding: 64px 0 40px;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
+}
+.rx-reel.dragging { cursor: grabbing; }
+.rx-reel-track { display: flex; gap: var(--rx-gap); width: max-content; padding: 0 var(--rx-gap); will-change: transform; }
+.rx-reel-card {
+  --s: 1; --f: 1; --lab: 0;
+  flex: 0 0 var(--rx-cw); display: grid; gap: 4px; justify-items: center; text-align: center;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  transform: scale(var(--s)); transform-origin: 50% 70%; filter: brightness(var(--f));
+}
+/* área da carta em 5:7; a imagem fica inteira dentro (nunca recortada), encostada embaixo, com o canto arredondado padrão */
+.rx-reel-art {
+  position: relative; display: flex; align-items: flex-end; justify-content: center;
+  width: 100%; aspect-ratio: 5 / 7; margin-bottom: 10px;
+  transition: translate .25s cubic-bezier(.2,.8,.2,1);
+}
+.rx-reel-art img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: var(--rx-rad);
+  pointer-events: none; -webkit-user-drag: none;
+  box-shadow: 4px 5px 0 rgb(0 0 0 / .2); }   /* sombra dura preta 20%, com o mesmo canto arredondado da carta */
+.rx-reel-card b { max-width: calc(var(--rx-cw) + var(--rx-gap) * .35); font: 600 13px/1.3 var(--sans, Inter, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx-reel-card .money { font: 700 14px/1 var(--sans, Inter, sans-serif); color: var(--text-2, #c9d3ff); }
+.rx-reel-card b, .rx-reel-card .money { opacity: var(--lab); }   /* nome e preço só nas cartas do meio */
+.rx-reel-card:hover .rx-reel-art { translate: 0 -6px; }
+.rx-reel-card:focus-visible { outline: none; }
+.rx-reel-card:focus-visible .rx-reel-art img { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+.rx-reel-card.r-legendary .rx-reel-art img { box-shadow: 0 0 8px #FFC83D99, 4px 5px 0 rgb(0 0 0 / .2); }
+.rx-reel-card.r-epic .rx-reel-art img { box-shadow: 0 0 8px #B884FF99, 4px 5px 0 rgb(0 0 0 / .2); }
+@media (max-width: 720px) {
+  .rx-reel { --rx-cw: 78px; --rx-gap: 30px; --rx-rad: 5px; padding: 48px 0 34px; }
+  .rx-reel-card b { max-width: var(--rx-cw); font-size: 11px; }
+  .rx-reel-card .money { font-size: 12px; }
+}
+
+/* ---------- visualizador da carta */
+.rx-viewer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px;
+  border: 0; background: rgba(3, 5, 18, .9); color: #fff;
+  display: none; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center; gap: 18px;
+  overscroll-behavior: contain;
+}
+.rx-viewer[open] { display: grid; }
+.rx-viewer::backdrop { background: transparent; }
+.rx-v-stage { position: relative; z-index: 1; perspective: 1600px; display: grid; place-items: center; min-height: 0; height: 100%; }
+.rx-v-card {
+  position: relative; height: min(68vh, 640px); aspect-ratio: 5 / 7; max-width: 82vw; max-height: calc(82vw * 7 / 5);
+  transform-style: preserve-3d; cursor: pointer;
+  transform: rotateY(calc(var(--flip, 0deg) + var(--ry, 0deg))) rotateX(var(--rx, 0deg));
+  transition: transform .7s cubic-bezier(.45,0,.2,1);
+}
+.rx-v-card.flipped { --flip: 180deg; }
+.rx-v-face {
+  position: absolute; inset: 0; border-radius: 4.5% / 3.2%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 10px 10px 0 #000a; background: #0b1440;
+}
+.rx-v-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rx-v-back { transform: rotateY(180deg); }
+.rx-v-back-fallback { display: none; }
+/* clone público sem o verso oficial: verso Rasgou (Rasguinho sobre padrão pontilhado) */
+.rx-viewer.no-back .rx-v-back > img { display: none; }
+.rx-viewer.no-back .rx-v-back-fallback {
+  display: grid; place-items: center; position: absolute; inset: 0;
+  background: radial-gradient(circle, #ffffff22 1.2px, #0000 1.7px) 0 0 / 8px 8px, linear-gradient(160deg, #1b2a8a, #0a0f3a);
+  box-shadow: inset 0 0 0 10px #0a0f3a, inset 0 0 0 13px #c9d3ff;
+}
+.rx-viewer.no-back .rx-v-back-fallback img { width: 38%; height: auto; image-rendering: pixelated; }
+.rx-v-info { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.rx-v-name { font: 700 18px/1.2 var(--sans, Inter, sans-serif); }
+.rx-v-price { font: 700 16px/1 var(--sans, Inter, sans-serif); color: var(--text-2, #c9d3ff); }
+.rx-v-flip { flex: none; min-width: 170px; }
+.rx-v-x {
+  position: absolute; top: 18px; right: 18px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: #fff; color: #0a0d24; cursor: pointer; box-shadow: 4px 4px 0 #0008;
+}
+.rx-v-x svg { width: 22px; height: 22px; }
+.rx-v-x:hover { translate: 0 -2px; }
+.rx-v-x:focus-visible, .rx-v-flip:focus-visible { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+@media (max-width: 720px) { .rx-viewer { padding: 16px; gap: 14px; } .rx-v-card { height: min(60vh, 520px); } .rx-v-x { top: 12px; right: 12px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.rx-pd, html.rx-pd body { transition: none; }
+  .rx-v-card { transition: none; }
+  .rx-reel { cursor: default; }
+}
+/* frente sem moldura própria: a carta aparece inteira, do tamanho dela */
+.rx-v-front { background: none; box-shadow: none; overflow: visible; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+.rx-v-front img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 14px; filter: drop-shadow(10px 10px 0 #000a); }
+
+/* ===========================================================================
+   Painel do pacote em blocos (design "Rebote — painel em blocos").
+   Só CSS por cima do painel do site (mesmos elementos, nada é movido), então
+   quantidade, "Abrir" e "Testar grátis" continuam sendo os botões do site.
+   Cores tiradas do pacote (--rx-pd-b = cor principal, --rx-pd-a = cor escura).
+   ========================================================================= */
+html.rx-pd .pd-buy {
+  --pk: var(--rx-pd-b); --pk2: var(--rx-pd-a);
+  --blk: color-mix(in oklab, var(--pk) 52%, var(--pk2));          /* bloco */
+  --blk-lo: color-mix(in oklab, var(--pk) 38%, var(--pk2));       /* borda de baixo do bloco */
+  --blk-hi: color-mix(in oklab, var(--pk) 78%, var(--pk2));       /* bloco em destaque */
+  --well: color-mix(in oklab, var(--pk) 30%, var(--pk2));         /* fundo do painel / trilho da barra */
+  --soft: color-mix(in oklab, var(--pk) 18%, #fff);               /* texto secundário */
+  --px-font: 'Press Start 2P', 'Russo One', monospace;
+  --tx-font: 'Press Start 2P', 'Russo One', monospace;   /* toda a fonte pixel é a Press Start 2P */
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start;
+  padding: 16px; font-family: var(--tx-font);
+  background-color: var(--well); background-image: radial-gradient(color-mix(in oklab, var(--pk) 45%, var(--pk2)) 1px, transparent 1px); background-size: 8px 8px;
+}
+/* cantos em escada de pixel */
+html.rx-pd .pd-buy, html.rx-pd .pd-buy :is(h1, .pd-range, .pd-odd, .pd-qty, .btn.white, .pd-demo, .pd-note) {
+  --c: 8px; --h: 4px;
+  clip-path: polygon(0 var(--c), var(--h) var(--c), var(--h) var(--h), var(--c) var(--h), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--h), calc(100% - var(--h)) var(--h), calc(100% - var(--h)) var(--c), 100% var(--c),
+    100% calc(100% - var(--c)), calc(100% - var(--h)) calc(100% - var(--c)), calc(100% - var(--h)) calc(100% - var(--h)), calc(100% - var(--c)) calc(100% - var(--h)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--h)), var(--h) calc(100% - var(--h)), var(--h) calc(100% - var(--c)), 0 calc(100% - var(--c)));
+}
+html.rx-pd .pd-buy :is(.pd-qty button, .btn.white .money, .pd-odd.rx-top .pd-odd-range::after, h1::after) {
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
+/* 1. cabeçalho: nome + selo + faixa de valores, num bloco só (h1 em cima, frase embaixo, sem espaço entre) */
+html.rx-pd .pd-buy h1 {
+  grid-column: 1 / -1; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px 0; background: var(--blk); clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% 100%, 0 100%);
+  font: 400 clamp(22px, 2.3vw, 32px)/1 var(--px-font); text-transform: uppercase; text-shadow: 3px 3px 0 var(--pk2);
+}
+html.rx-pd .pd-buy h1::after {
+  content: "1 CARTA FÍSICA"; flex: none; padding: 7px 9px; background: #FFD25A; color: var(--pk2);
+  font: 400 8px/1 var(--px-font); text-shadow: none; letter-spacing: 0;
+}
+html.rx-pd .pd-buy .pd-range {
+  grid-column: 1 / -1; margin: -8px 0 0; padding: 8px 16px 16px; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  font: 400 11px/1.6 var(--tx-font); color: var(--soft);    /* mesmo tamanho e entrelinha dos outros blocos */
+}
+html.rx-pd .pd-buy .pd-range b { color: #fff; font-weight: 700; }
+html.rx-pd .pd-buy .pd-range b:last-child { color: #FFD25A; }
+
+/* 2. chances: cada faixa vira um bloco (2 por linha); a mais provável ocupa a linha inteira */
+html.rx-pd .pd-buy .pd-odds { display: contents; }
+html.rx-pd .pd-buy .pd-odd {
+  grid-column: span 2; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; text-align: left;
+  height: auto; min-height: 92px; padding: 36px 12px 14px; border: 0; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo);
+}
+html.rx-pd .pd-buy .pd-odd .pd-gem { position: absolute; top: 12px; left: 13px; width: 11px; height: 11px; border-radius: 0; }
+html.rx-pd .pd-buy .pd-odd-range { display: block; font: 400 11px/1.4 var(--tx-font); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rx-pd .pd-buy .pd-odd b { position: absolute; top: 11px; right: 12px; font: 400 16px/1 var(--px-font); color: var(--r, #fff); text-align: right; }
+html.rx-pd .pd-buy .pd-odd.r-common b { color: #fff; }
+html.rx-pd .pd-buy .pd-odd-meter { display: block; height: 8px; border-radius: 0; background: var(--well); }
+html.rx-pd .pd-buy .pd-odd-meter i { border-radius: 0; background: var(--r, #fff); box-shadow: none; }
+html.rx-pd .pd-buy .pd-odd.r-legendary {
+  background: color-mix(in oklab, var(--blk) 55%, #6A4A18); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--blk-lo) 55%, #4A3210), inset 0 4px 0 #7A6230;
+}
+html.rx-pd .pd-buy .pd-odd.r-legendary .pd-odd-range { color: #F3E3B8; }
+/* a mais provável: linha inteira, cor mais forte, selo "MAIS PROVÁVEL" e número maior */
+html.rx-pd .pd-buy .pd-odd.rx-top {
+  grid-column: 1 / -1; min-height: 0; padding: 14px 14px 16px; gap: 12px;
+  background: var(--blk-hi); box-shadow: inset 0 -4px 0 var(--blk), inset 0 4px 0 color-mix(in oklab, var(--blk-hi) 70%, #fff);
+}
+html.rx-pd .pd-buy .pd-odd.rx-top .pd-gem { top: 17px; left: 18px; width: 14px; height: 14px; }
+html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { display: flex; align-items: center; font: 400 11px/1.4 var(--tx-font); color: #fff; padding: 0 110px 0 40px; overflow: visible; }
+html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range::after {
+  content: "MAIS PROVÁVEL"; flex: none; margin-left: 10px; padding: 6px 7px; background: #fff; color: var(--pk2); font: 400 7px/1 var(--px-font);
+}
+html.rx-pd .pd-buy .pd-odd.rx-top b { top: 13px; right: 14px; font-size: 20px; color: color-mix(in oklab, var(--r, #fff) 40%, #fff); text-shadow: 2px 2px 0 var(--pk2); }
+
+/* 3. quantidade: 5 botões iguais dentro de um bloco */
+html.rx-pd .pd-buy .pd-qty { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; background: var(--blk); }
+html.rx-pd .pd-buy .pd-qty button { height: 40px; border-radius: 0; background: var(--well); color: var(--soft); font: 400 12px/1 var(--px-font); box-shadow: none; translate: none; }
+html.rx-pd .pd-buy .pd-qty button:hover { background: color-mix(in oklab, var(--well) 70%, #fff); color: #fff; }
+html.rx-pd .pd-buy .pd-qty button[aria-checked=true] { background: #fff; color: var(--pk2); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--pk) 25%, #fff); }
+
+/* 4. ação: "Abrir" largo (com o total num selo escuro) + "Testar grátis" */
+html.rx-pd .pd-buy .btn.white {
+  grid-column: 1 / span 3; height: 56px; margin: 0; padding: 0 10px 4px 18px; border: 0; border-radius: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fff; color: var(--pk2); box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--pk) 25%, #fff); translate: none;
+  font: 400 14px/1 var(--tx-font);
+}
+html.rx-pd .pd-buy .btn.white .money { padding: 9px 10px; background: var(--pk2); color: #fff; font: 400 11px/1 var(--px-font); }
+html.rx-pd .pd-buy .btn.white:hover { background: color-mix(in oklab, #fff 92%, var(--pk)); }
+html.rx-pd .pd-buy .pd-sub { grid-column: span 1; display: flex; margin: 0; }
+html.rx-pd .pd-buy .pd-demo {
+  flex: 1; height: 56px; margin: 0; padding: 0 8px 4px; border: 0; border-radius: 0;
+  background: var(--blk); box-shadow: inset 0 -5px 0 var(--blk-lo); color: #fff; font: 400 11px/1.4 var(--tx-font); cursor: pointer; text-decoration: none;
+}
+html.rx-pd .pd-buy .pd-demo:hover { background: var(--blk-hi); }
+
+/* 5. garantias: a frase da revenda e o link do sorteio viram dois blocos lado a lado */
+html.rx-pd .pd-buy .pd-note {
+  grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center;
+  clip-path: none; background: none; font: 400 9px/1.7 var(--tx-font); color: color-mix(in oklab, var(--pk) 10%, #fff);
+}
+html.rx-pd .pd-buy .pd-note::before {   /* fundo dos dois blocos, atrás do texto */
+  content: ""; grid-area: 1 / 1 / 2 / 3; align-self: stretch; z-index: -1;
+  background: linear-gradient(90deg, var(--blk) 0 calc(50% - 4px), transparent 0 calc(50% + 4px), var(--blk) 0);
+}
+html.rx-pd .pd-buy .pd-note { position: relative; isolation: isolate; padding: 10px 0; }
+html.rx-pd .pd-buy .pd-note::before { position: absolute; inset: 0; }
+html.rx-pd .pd-buy .pd-note { padding-left: 12px; }
+html.rx-pd .pd-buy .pd-note a { padding-left: 20px; color: #fff; font-weight: 600; }
+html.rx-pd .pd-buy .pd-note a:hover { color: #FFD25A; }
+
+@media (max-width: 720px) {
+  html.rx-pd .pd-buy { padding: 12px; }
+  html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { padding-right: 80px; font-size: 15px; }
+  html.rx-pd .pd-buy .pd-odd.rx-top b { font-size: 17px; }
+  html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range::after { display: none; }
+  html.rx-pd .pd-buy .btn.white { grid-column: 1 / -1; }
+  html.rx-pd .pd-buy .pd-sub { grid-column: 1 / -1; }
+  html.rx-pd .pd-buy .pd-note { grid-template-columns: 1fr; padding: 10px 12px; gap: 10px; background: var(--blk); }
+  html.rx-pd .pd-buy .pd-note::before { display: none; }
+  html.rx-pd .pd-buy .pd-note a { display: block; padding: 0; }
+}
+
+/* ordem dos blocos: cabeçalho, 2 faixas, a mais provável, as outras faixas, quantidade, ação, garantias */
+html.rx-pd .pd-buy h1 { order: 1; }
+html.rx-pd .pd-buy .pd-range { order: 2; }
+html.rx-pd .pd-buy .pd-odd { order: 5; }
+html.rx-pd .pd-buy .pd-odd.rx-before { order: 3; }
+html.rx-pd .pd-buy .pd-odd.rx-top { order: 4; }
+html.rx-pd .pd-buy .pd-odd.rx-wide { grid-column: 1 / -1; }      /* faixa que sobraria sozinha na linha */
+html.rx-pd .pd-buy .pd-qty { order: 6; }
+html.rx-pd .pd-buy .btn.white, html.rx-pd .pd-buy .pd-sub { order: 7; }
+html.rx-pd .pd-buy .pd-note { order: 8; }
+
+/* nomes e valores das cartas da esteira na fonte pixel (as mesmas do painel) */
+.rx-reel-card b { font-family: 'Press Start 2P', 'Russo One', monospace; font-weight: 400; font-size: 9px; line-height: 1.5; }
+.rx-reel-card .money { font-family: 'Press Start 2P', 'Russo One', monospace; font-weight: 400; font-size: 10px; line-height: 1.2; }
+@media (max-width: 720px) {
+  .rx-reel-card b { font-size: 7px; }
+  .rx-reel-card .money { font-size: 8px; }
+}
+
+/* painel mais largo no computador (o palco dos pacotes se ajusta; a fileira mede o palco) */
+@media (min-width: 961px) {
+  html.rx-pd .pd-top { grid-template-columns: minmax(0, 1fr) minmax(360px, min(540px, 42vw)); gap: clamp(24px, 3.5vw, 56px); }
+}
+
+/* todos os números do painel na Press Start 2P: faixas de valores (blocos e cabeçalho).
+   Ela é larga, então vai um tamanho menor que o texto ao redor. */
+html.rx-pd .pd-buy .pd-odd-range { font: 400 11px/1.4 var(--px-font); }
+html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { font: 400 11px/1.4 var(--px-font); flex-wrap: wrap; row-gap: 8px; padding-right: 120px; }
+html.rx-pd .pd-buy .pd-range b { font: 400 12px/1 var(--px-font); }
+@media (max-width: 720px) {
+  html.rx-pd .pd-buy .pd-odd-range { font-size: 9px; }
+  html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { font-size: 9px; padding-right: 90px; }
+  html.rx-pd .pd-buy .pd-range b { font-size: 10px; }
+}
+
+/* ===========================================================================
+   "Ver todas as cartas": botão embaixo da esteira + modal com a grade e os dados de cada carta.
+   Mesma estética pixel do painel: blocos com canto em escada, borda de baixo mais escura,
+   Press Start 2P em todo o texto (tamanhos menores no texto corrido); cores do pacote.
+   ========================================================================= */
+:root { --rx-step: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+  100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  --rx-step-s: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+
+.rx-all-btn {
+  display: flex; align-items: center; gap: 12px; margin: 4px auto 0; height: 52px; padding: 0 20px 4px; border: 0; cursor: pointer;
+  background: #fff; color: #0A0D24; box-shadow: inset 0 -5px 0 #C9C9D3; clip-path: var(--rx-step);
+  font: 400 12px/1 'Press Start 2P', 'Russo One', monospace; letter-spacing: 0;
+}
+.rx-all-btn svg { width: 14px; height: 14px; }
+.rx-all-btn:hover { background: #F0F0F4; }
+.rx-all-btn:active { translate: 0 2px; box-shadow: inset 0 -3px 0 #C9C9D3; }
+.rx-all-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+.rx-all {
+  --pk: #0A3FD0; --pk2: #0A1440;
+  --blk: color-mix(in oklab, var(--pk) 52%, var(--pk2)); --blk-lo: color-mix(in oklab, var(--pk) 36%, var(--pk2));
+  --blk-hi: color-mix(in oklab, var(--pk) 72%, var(--pk2)); --well: color-mix(in oklab, var(--pk) 28%, var(--pk2));
+  --soft: color-mix(in oklab, var(--pk) 16%, #fff);
+  --px: 'Press Start 2P', 'Russo One', monospace; --tx: 'Press Start 2P', 'Russo One', monospace;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0;
+  background: rgb(3 5 18 / .82); color: #fff; font-family: var(--tx); overscroll-behavior: contain;
+}
+.rx-all[open] { display: grid; place-items: center; }
+.rx-all::backdrop { background: transparent; }
+.rx-all-panel {
+  position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr); width: min(1120px, 100%); height: min(88vh, 900px);
+  padding: 20px; gap: 14px; clip-path: var(--rx-step);
+  background-color: var(--well); background-image: radial-gradient(color-mix(in oklab, var(--pk) 42%, var(--pk2)) 1px, transparent 1px); background-size: 8px 8px;
+}
+.rx-all-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px 18px; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step); }
+.rx-all-kick { margin: 0 0 10px; font: 400 10px/1.4 var(--tx); color: var(--soft); }
+.rx-all-head h2 { margin: 0; font: 400 clamp(14px, 2vw, 20px)/1.3 var(--px); text-shadow: 3px 3px 0 var(--pk2); }
+.rx-all-x { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; cursor: pointer; background: #fff; color: var(--pk2); box-shadow: inset 0 -4px 0 #C9C9D3; clip-path: var(--rx-step-s); }
+.rx-all-x svg { width: 20px; height: 20px; }
+.rx-all-x:hover { background: #F0F0F4; }
+
+.rx-all-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rx-all-tools[hidden] { display: none; }
+.rx-all-panel:has(.rx-all-tools[hidden]) { grid-template-rows: auto 0 minmax(0, 1fr); row-gap: 7px; }   /* no detalhe a linha dos filtros fica vazia */
+.rx-all-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rx-all-chip, .rx-all-sort {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 3px; border: 0; cursor: pointer;
+  background: var(--blk); color: var(--soft); box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step-s);
+  font: 400 10px/1 var(--tx);
+}
+.rx-all-chip small { font: 400 9px/1 var(--px); opacity: .8; }
+.rx-gem { --rc: #D5DAEA; display: inline-block; flex: none; width: 10px; height: 10px; background: var(--rc);
+  clip-path: polygon(40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%, 0 40%, 20% 40%, 20% 20%, 40% 20%); }  /* losango em pixel */
+.r-uncommon .rx-gem, .rx-gem.r-uncommon { --rc: #5FD38D; }
+.r-rare .rx-gem { --rc: #9B8CFF; }
+.r-epic .rx-gem { --rc: #B884FF; }
+.r-legendary .rx-gem { --rc: #C98A00; }
+.r-mythic .rx-gem { --rc: #E0479E; }
+.rx-all-chip.r-legendary .rx-gem { --rc: #FFD25A; } .rx-all-chip.r-mythic .rx-gem { --rc: #FF8ACB; }
+.rx-all-chip[aria-pressed=true] .rx-gem { filter: brightness(.75); }
+.rx-all-chip:hover, .rx-all-sort:hover { background: var(--blk-hi); color: #fff; }
+.rx-all-chip[aria-pressed=true] { background: #fff; color: var(--pk2); box-shadow: inset 0 -4px 0 #C9C9D3; }
+.rx-all-sort b { font: 400 9px/1 var(--px); }
+
+.rx-all-body { grid-row: 3; overflow: auto; min-height: 0; margin: 0 -6px; padding: 2px 6px 8px; scrollbar-color: var(--blk-hi) transparent; }
+.rx-all-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.rx-all-grid[hidden] { display: none; }
+.rx-all-tile {
+  width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto 1fr auto; justify-items: start; gap: 6px; text-align: left;
+  padding: 12px 12px 16px; border: 0; cursor: pointer; color: #fff; font: inherit;
+  background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step);
+}
+.rx-all-tile:hover { background: var(--blk-hi); }
+.rx-all-tile:hover .rx-all-art img { translate: 0 -4px; }
+.rx-all-tile:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #fff, inset 0 -4px 0 var(--blk-lo); }
+.rx-all-art { width: 100%; aspect-ratio: 5 / 7; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+.rx-all-art img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 6px; box-shadow: 4px 5px 0 rgb(0 0 0 / .2); transition: translate .2s cubic-bezier(.2,.8,.2,1); }
+.rx-all-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 7px 6px; background: var(--well); color: var(--soft); font: 400 8px/1 var(--px); text-transform: uppercase; clip-path: var(--rx-step-s); }
+.rx-all-tile.r-legendary .rx-all-tag, .rx-all-detail.r-legendary .rx-all-tag { background: #FFD25A; color: #2A1A00; }
+.rx-all-tile.r-mythic .rx-all-tag, .rx-all-detail.r-mythic .rx-all-tag { background: #FF8ACB; color: #2A0018; }
+.rx-all-tile.r-epic .rx-all-tag, .rx-all-detail.r-epic .rx-all-tag { background: #B3A8FF; color: #140A3A; }
+.rx-all-name { font: 400 10px/1.5 var(--tx); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rx-all-sub { font: 400 8px/1.6 var(--tx); color: var(--soft); opacity: .85; }
+.rx-all-sub:empty { display: none; }
+.rx-all-val { align-self: end; padding: 7px 8px; background: var(--pk2); font: 400 10px/1 var(--px); clip-path: var(--rx-step-s); }
+
+/* detalhe de uma carta */
+.rx-all-detail[hidden] { display: none; }
+.rx-all-back { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 3px; margin-bottom: 12px; border: 0; cursor: pointer;
+  background: var(--blk); color: #fff; box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step-s); font: 400 10px/1 var(--tx); }
+.rx-all-back svg { width: 14px; height: 14px; }
+.rx-all-back:hover { background: var(--blk-hi); }
+.rx-all-d { display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); gap: 14px; align-items: stretch; }   /* imagem e dados com a mesma altura */
+.rx-all-dcard { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 22px 18px 18px; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step); }
+.rx-all-flip { position: relative; width: 100%; aspect-ratio: 5 / 7; perspective: 1400px; cursor: pointer; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.45,0,.2,1); }
+.rx-all-flip.on { transform: rotateY(180deg); }
+.rx-all-flip > .f, .rx-all-flip > .b { position: absolute; inset: 0; margin: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rx-all-flip > .f { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 10px; box-shadow: 6px 7px 0 rgb(0 0 0 / .2); }
+.rx-all-flip > .b { transform: rotateY(180deg); border-radius: 10px; overflow: hidden; box-shadow: 6px 7px 0 rgb(0 0 0 / .2); }
+.rx-all-flip > .b img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rx-all-backfb { display: block; width: 100%; height: 100%; background: radial-gradient(circle, #ffffff22 1.2px, #0000 1.7px) 0 0 / 8px 8px, linear-gradient(160deg, #1b2a8a, #0a0f3a); }
+.rx-all-flipbtn { height: 44px; padding: 0 16px 4px; border: 0; cursor: pointer; background: #fff; color: var(--pk2); box-shadow: inset 0 -4px 0 #C9C9D3; clip-path: var(--rx-step-s); font: 400 11px/1 var(--tx); }
+.rx-all-dinfo { display: grid; gap: 10px; align-content: start; padding: 18px; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo); clip-path: var(--rx-step); }
+.rx-all-tag.big { justify-self: start; font-size: 10px; padding: 7px 9px 8px; }
+.rx-all-dname { margin: 2px 0 0; font: 400 clamp(16px, 2.2vw, 24px)/1.3 var(--px); text-shadow: 3px 3px 0 var(--pk2); }
+.rx-all-dsub { margin: 0; font: 400 11px/1.6 var(--tx); color: var(--soft); }
+.rx-all-dsub:empty { display: none; }
+.rx-all-price { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; background: var(--blk-hi);
+  box-shadow: inset 0 -4px 0 var(--blk), inset 0 4px 0 color-mix(in oklab, var(--blk-hi) 70%, #fff); clip-path: var(--rx-step); }
+.rx-all-price span { font: 400 11px/1.4 var(--tx); }
+.rx-all-price b { padding: 10px 12px; background: #fff; color: var(--pk2); font: 400 clamp(13px, 1.6vw, 18px)/1 var(--px); clip-path: var(--rx-step-s); }
+.rx-all-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rx-all-fact { padding: 10px 12px 13px; background: var(--well); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--well) 70%, #000); clip-path: var(--rx-step-s); }
+.rx-all-fact dt { margin: 0 0 8px; font: 400 9px/1.4 var(--tx); color: var(--soft); }
+.rx-all-fact dd { margin: 0; font: 400 12px/1.5 var(--tx); }
+
+@media (max-width: 720px) {
+  .rx-all { padding: 8px; }
+  .rx-all-panel { height: 94vh; padding: 12px; gap: 10px; }
+  .rx-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rx-all-d { grid-template-columns: 1fr; }
+  .rx-all-dcard { padding: 16px; } .rx-all-flip { width: min(260px, 70vw); }
+  .rx-all-chip { height: 34px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .rx-all-flip { transition: none; } }
+
+/* detalhe da carta inteiro na tela, sem rolagem, em telas de computador (a partir de 900 x 620):
+   a carta encolhe para caber na altura que sobra; os dados ficam em 3 colunas e mais compactos.
+   Em telas menores o detalhe empilha e a rolagem do modal continua disponível. */
+@media (min-width: 900px) and (min-height: 620px) {
+  .rx-all-body:has(.rx-all-detail:not([hidden])) { overflow: hidden; display: flex; flex-direction: column; }
+  .rx-all-detail:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .rx-all-back { flex: none; align-self: flex-start; margin-bottom: 10px; }
+  .rx-all-d { flex: 1; min-height: 0; grid-template-columns: minmax(200px, 34%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .rx-all-dcard { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; padding: 16px; align-content: stretch; }
+  .rx-all-flip { width: auto; height: 100%; max-width: 100%; min-height: 0; justify-self: center; }
+  .rx-all-dinfo { min-height: 0; overflow: auto; gap: 8px; padding: 14px 16px; align-content: start; }
+  .rx-all-dname { font-size: clamp(14px, 1.7vw, 20px); }
+  .rx-all-price { padding: 10px 12px; }
+  .rx-all-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .rx-all-fact { padding: 8px 10px 11px; }
+  .rx-all-fact dt { margin-bottom: 6px; }
+  .rx-all-fact dd { font-size: 11px; }
+}
+@media (min-width: 900px) and (min-height: 620px) and (max-width: 980px) {
+  .rx-all-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* setas da esteira (pixel art), uma em cada borda, na altura das cartas */
+.rx-reel-arrow {
+  position: absolute; z-index: 20; top: calc(64px + var(--rx-cw) * .7 * 1.13); translate: 0 -50%;
+  width: 52px; height: 56px; display: grid; place-items: center; padding: 0 0 4px; border: 0; cursor: pointer;
+  background: #fff; color: #0A0D24; box-shadow: inset 0 -5px 0 #C9C9D3; clip-path: var(--rx-step);
+}
+.rx-reel-arrow.l { left: max(16px, 3vw); }
+.rx-reel-arrow.r { right: max(16px, 3vw); }
+.rx-reel-arrow svg { width: 20px; height: 20px; }
+.rx-reel-arrow:hover { background: #F0F0F4; }
+.rx-reel-arrow:active { translate: 0 calc(-50% + 2px); box-shadow: inset 0 -3px 0 #C9C9D3; }
+.rx-reel-arrow:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .rx-reel-arrow { top: calc(48px + var(--rx-cw) * .7 * 1.13); width: 40px; height: 44px; }
+  .rx-reel-arrow svg { width: 16px; height: 16px; }
+}
+
+/* ---------- Painel de infos com sombra em volta ----------
+   O fundo pontilhado e o recorte em escada passam para um ::before; assim o drop-shadow do
+   painel segue o formato em escada (o clip-path direto no painel cortaria a sombra). */
+html.rx-pd .pd-buy {
+  position: relative; isolation: isolate;
+  clip-path: none; background: none;
+  filter: drop-shadow(0 14px 28px rgb(0 0 0 / .45)) drop-shadow(0 0 2px rgb(0 0 0 / .35)) drop-shadow(6px 6px 0 rgb(0 0 0 / .28));
+}
+html.rx-pd .pd-buy::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--well); background-image: radial-gradient(color-mix(in oklab, var(--pk) 45%, var(--pk2)) 1px, transparent 1px); background-size: 8px 8px;
+  --c: 8px; --h: 4px;
+  clip-path: polygon(0 var(--c), var(--h) var(--c), var(--h) var(--h), var(--c) var(--h), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--h), calc(100% - var(--h)) var(--h), calc(100% - var(--h)) var(--c), 100% var(--c),
+    100% calc(100% - var(--c)), calc(100% - var(--h)) calc(100% - var(--c)), calc(100% - var(--h)) calc(100% - var(--h)), calc(100% - var(--c)) calc(100% - var(--h)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--h)), var(--h) calc(100% - var(--h)), var(--h) calc(100% - var(--c)), 0 calc(100% - var(--c)));
+}
+
+/* ---------- "Abrir por" mais visível, com o valor grande num selo amarelo ---------- */
+html.rx-pd .pd-buy .btn.white {
+  height: 68px; padding: 0 10px 5px 18px; font-size: 15px;
+}
+html.rx-pd .pd-buy .pd-demo { height: 68px; }
+html.rx-pd .pd-buy .btn.white .money {
+  padding: 12px 14px 14px;
+  background: #FFD25A; color: #1A1206;
+  box-shadow: inset 0 -4px 0 #D9A21E;
+  font: 400 20px/1 var(--px-font); letter-spacing: 0;
+  text-shadow: none;
+}
+html.rx-pd .pd-buy .btn.white:hover .money { background: #FFDC78; }
+@media (max-width: 520px) {
+  html.rx-pd .pd-buy .btn.white { height: 62px; font-size: 12px; padding-left: 12px; }
+  html.rx-pd .pd-buy .pd-demo { height: 62px; }
+  html.rx-pd .pd-buy .btn.white .money { font-size: 16px; padding: 10px 10px 12px; }
+}
+
+/* ---------- Modal "O que pode vir": blocos um pouco mais claros que o fundo, para ler melhor ----------
+   (o fundo do modal continua o mesmo; só os blocos por cima dele clareiam) */
+.rx-all.rx-all {
+  --blk: color-mix(in oklab, color-mix(in oklab, var(--pk) 58%, var(--pk2)) 88%, #fff);
+  --blk-lo: color-mix(in oklab, color-mix(in oklab, var(--pk) 40%, var(--pk2)) 92%, #fff);
+  --blk-hi: color-mix(in oklab, color-mix(in oklab, var(--pk) 78%, var(--pk2)) 86%, #fff);
+}
+.rx-all .rx-all-fact {
+  --fact: color-mix(in oklab, var(--pk) 44%, var(--pk2));
+  background: var(--fact); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--fact) 70%, #000);
+}
+
+/* ---------- Valores que não cabem: o selo do preço não encolhe nem quebra (o texto é ajustado em pack-page.js) ---------- */
+html.rx-pd .pd-buy .btn.white { min-width: 0; overflow: hidden; white-space: nowrap; }
+html.rx-pd .pd-buy .btn.white .money { flex: none; white-space: nowrap; }
+
+/* na faixa mais provável, deixa espaço para a porcentagem grande (no celular ela encostava no valor) */
+@media (max-width: 720px) { html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { padding-right: 128px; } }

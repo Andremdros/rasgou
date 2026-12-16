@@ -9,15 +9,21 @@
 // Para desligar: RX_KV_ON = false (o site volta ao pacote "rasgou" do build).
 // ---------------------------------------------------------------------------
 const RX_KV_ON = true;
-const RX_KV = {
+export const RX_KV = {
   'Picote':       { file: 'picote',       kv: '01-mare',       priceMinor: 300, fc: '#0752E6', fc2: '#0A1F7A' },
   'Faísca':       { file: 'faisca',       kv: '02-musgo',      priceMinor: 500, fc: '#2F8C3B', fc2: '#0B2412' },
+  'Vinco':        { file: 'vinco',        kv: '01-mare',       priceMinor: 849, fc: '#1E7BFF', fc2: '#0A1F7A' },
   'Estalo':       { file: 'estalo',       kv: '03-terracota',  priceMinor: 1000, fc: '#B4552C', fc2: '#3A140C' },
+  'Pique':        { file: 'pique',        kv: '02-musgo',      priceMinor: 1590, fc: '#4FAE45', fc2: '#0B2412' },
   'Rasante':      { file: 'rasante',      kv: '04-abissal',    priceMinor: 1800, fc: '#12706F', fc2: '#020F14' },
   'Rebote':       { file: 'rebote',       kv: '05-tempestade', priceMinor: 2500, fc: '#5233C4', fc2: '#0B0920' },
+  'Tranco':       { file: 'tranco',       kv: '04-abissal',    priceMinor: null, fc: '#12706F', fc2: '#020F14' },
   'Reviravolta':  { file: 'reviravolta',  kv: '06-rubi',       priceMinor: 5000, fc: '#A9182F', fc2: '#1E0308' },
+  'Atalho':       { file: 'atalho',       kv: '08-prisma',     priceMinor: null, fc: '#FF9EE8', fc2: '#3C4070' },
   'Alvoroço':     { file: 'alvoroco',     kv: '07-tesouro',    priceMinor: 10000, fc: '#C27C18', fc2: '#2A1604' },
+  'Vertigem':     { file: 'vertigem',     kv: '06-rubi',       priceMinor: 14990, fc: '#CF233D', fc2: '#1E0308' },
   'Estouro':      { file: 'estouro',      kv: '08-prisma',     priceMinor: 50000, fc: '#FF9EE8', fc2: '#3C4070' },
+  'Racha':        { file: 'racha',        kv: '07-tesouro',    priceMinor: 62990, fc: '#E3A027', fc2: '#2A1604' },
   'Último Lacre': { file: 'ultimo-lacre', kv: '10-solar',      priceMinor: 500000, fc: '#FB8A1F', fc2: '#8C2505' },
 };
 
@@ -383,59 +389,130 @@ function pixelSkinTweaks(app) {
   queue();
 }
 
+/* ---------------------------------------------------------------------------
+ * Catálogo de KVs: todos os pacotes do site, cada um com uma embalagem pixel.
+ * Pacotes do RX_KV usam o PNG pronto (enhance/packs-kv/). Pacote novo, que ainda
+ * não está no RX_KV, ganha um KV desenhado na hora com propostas/pixel/kv.js e o
+ * nome dele, num dos 10 desenhos escolhido pela posição de preço (sem repetir o
+ * desenho dos vizinhos). Assim nenhum pacote fica sem arte nem "pega" a do outro.
+ * ------------------------------------------------------------------------- */
+const KV_PNG = new URL('./packs-kv/', import.meta.url).href;
+const kvNorm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const lumOf = hex => { const n = parseInt(hex.slice(1, 7), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
+
+export const KV = {
+  byName: new Map(),        // nome normalizado → { id, name, url, fc, fc2, design, generated }
+  byId: new Map(),          // id da oferta → mesma entrada
+  order: [],                // do mais barato ao mais caro
+  /** Acha o pacote citado num texto ("Anterior: Tranco", "Pacote Tranco"…), o nome mais longo primeiro. */
+  find(text) {
+    const t = kvNorm(text); if (!t) return null;
+    let best = null;
+    for (const [n, e] of this.byName) if (t.includes(n) && (!best || n.length > kvNorm(best.name).length)) best = e;
+    return best;
+  },
+  ready: null,
+};
+
+KV.ready = (async () => {
+  let items = [];
+  try { const r = await fetch('/v1/offers'); if (r.ok) items = (await r.json())?.items || []; } catch {}
+  items = items.slice().sort((a, b) => a.priceMinor - b.priceMinor);
+  const designs = items.length ? await import('../propostas/pixel/kv.js').then(m => m.PACKS.filter(p => p.id !== '09-eclipse')).catch(() => null) : null;
+  const designOf = id => designs?.find(d => d.id === id);
+  const colorsOf = d => { const r = [...d.ramp].sort((a, b) => lumOf(a) - lumOf(b)); return { fc: r[r.length - 3], fc2: r[0] }; };
+
+  // 1) os que já têm PNG
+  const entries = items.map(o => {
+    const k = RX_KV_ON && RX_KV[o.name];
+    return k ? { id: o.id, name: o.name, url: `${KV_PNG}${k.file}.png`, fc: k.fc, fc2: k.fc2, design: k.kv, generated: false }
+             : { id: o.id, name: o.name, url: null, design: null, generated: true };
+  });
+  // 2) os novos: desenho pela posição de preço, diferente dos vizinhos
+  if (designs) entries.forEach((e, i) => {
+    if (e.design) return;
+    const want = entries.length > 1 ? Math.round(i * (designs.length - 1) / (entries.length - 1)) : 0;
+    const near = new Set([entries[i - 1]?.design, entries[i + 1]?.design].filter(Boolean));
+    const order = designs.map((d, j) => [d, Math.abs(j - want)]).sort((a, b) => a[1] - b[1]).map(([d]) => d);
+    const d = order.find(x => !near.has(x.id)) || order[0];
+    e.design = d.id; Object.assign(e, colorsOf(d));
+  });
+  for (const e of entries) { KV.byName.set(kvNorm(e.name), e); KV.byId.set(e.id, e); }
+  KV.order = entries;
+
+  // 3) desenha os KVs que faltam (fonte Bungee + pokébola), recortados como os PNGs
+  const missing = entries.filter(e => !e.url && e.design);
+  if (missing.length) {
+    try {
+      const [{ renderPack, pokeballMask }, { loadKvFont }] = await Promise.all([import('../propostas/pixel/kv.js'), import('../nyzor/fonts/kv-font.js')]);
+      await loadKvFont();
+      await Promise.all([document.fonts.load('700 22px Inter'), document.fonts.load('800 26px Inter')]).catch(() => {});
+      const mascot = pokeballMask();     // mesma pokébola dos PNGs novos
+      for (const e of missing) {
+        const d = designOf(e.design);
+        const c = document.createElement('canvas');
+        renderPack(c, { ...d, line: e.name.toUpperCase() }, mascot);
+        e.url = await cropToBlob(c);
+      }
+    } catch (err) { console.warn('[packs] não deu para desenhar KV dos pacotes novos', err); }
+  }
+  return KV;
+})();
+
+// recorta a área desenhada (sem a margem transparente), igual aos PNGs prontos
+async function cropToBlob(c) {
+  const ctx = c.getContext('2d'), { width: w, height: h } = c, px = ctx.getImageData(0, 0, w, h).data;
+  let l = w, t = h, r = -1, b = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3]) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+  const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext('2d').drawImage(c, -l, -t);
+  const blob = await new Promise(res => o.toBlob(res, 'image/png'));
+  return URL.createObjectURL(blob);
+}
+
 if (app && RX_KV_ON) kvSkins(app);
 
 function kvSkins(app) {
-  const base = new URL('./packs-kv/', import.meta.url).href;
-  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const names = Object.keys(RX_KV).sort((a, b) => b.length - a.length);   // "Último Lacre" antes de nomes curtos
-  const findName = text => { const t = norm(text); return names.find(n => t.includes(norm(n))); };
-  const byId = new Map();                                                   // uuid do pacote → nome
-  const byPrice = text => {
-    const cents = Math.round(Number(String(text).replace(/[^\d,]/g, '').replace(',', '.')) * 100);
-    return names.find(n => RX_KV[n].priceMinor === cents);
-  };
   let frame = 0;
 
-  function nameFor(pouch) {
+  // qual pacote é esta embalagem? Pelo link (id) ou pelo rótulo; o pacote do centro, pelo título da página.
+  function entryFor(pouch) {
     const link = pouch.closest('a[href*="/packs/"]');
     const id = link?.getAttribute('href').split('/packs/')[1]?.split(/[?#/]/)[0];
-    if (id && byId.has(id)) return byId.get(id);
+    if (id && KV.byId.has(id)) return KV.byId.get(id);
     const host = pouch.closest('.ps-item, .pd-nb, .cz-row, .ar-row, .at-head, .hx-slide');
-    const fromHost = host && findName(host.getAttribute('aria-label') || host.textContent);
+    const fromHost = host && KV.find(host.getAttribute('aria-label') || host.textContent);
     if (fromHost) return fromHost;
-    if (pouch.closest('.pd-stage')) return findName(document.querySelector('.pd-buy h1')?.textContent);
-    if (pouch.closest('.at')) return findName(document.querySelector('.at-head')?.textContent);
+    if (host?.classList.contains('pd-nb')) return null;        // vizinho sem nome conhecido: nunca usa o do centro
+    if (pouch.closest('.pd-main')) return KV.find(document.querySelector('.pd-buy h1')?.textContent);
+    if (pouch.closest('.at')) return KV.find(document.querySelector('.at-head')?.textContent);
     const price = pouch.querySelector('.pouch-foot.r')?.textContent;
-    return price ? byPrice(price) : undefined;
+    if (price) {
+      const cents = Math.round(Number(String(price).replace(/[^\d,]/g, '').replace(',', '.')) * 100);
+      return KV.order.find(e => RX_KV[e.name]?.priceMinor === cents) || null;
+    }
+    return null;
   }
 
   function apply() {
     frame = 0;
     for (const pouch of app.querySelectorAll('.pouch')) {
-      const name = nameFor(pouch);
-      const file = name && RX_KV[name]?.file;
-      if (!file) continue;
-      const url = `url("${base}${file}.png")`;
+      const e = entryFor(pouch);
+      if (!e?.url) {                                            // sem KV: volta ao desenho do site
+        if (pouch.classList.contains('rx-kv')) { pouch.classList.remove('rx-kv'); pouch.style.removeProperty('--rx-kv'); delete pouch.dataset.rxKv; }
+        continue;
+      }
       // cor do cartão (preço, base) na paleta do KV; reaplica se o build redesenhar o estilo
       const item = pouch.closest('.ps-item');
-      if (item && item.style.getPropertyValue('--fc') !== RX_KV[name].fc) {
-        item.style.setProperty('--fc', RX_KV[name].fc); item.style.setProperty('--fc2', RX_KV[name].fc2);
-      }
-      if (pouch.dataset.rxKv === file && pouch.classList.contains('rx-kv')) continue;
-      pouch.dataset.rxKv = file;
+      if (item && item.style.getPropertyValue('--fc') !== e.fc) { item.style.setProperty('--fc', e.fc); item.style.setProperty('--fc2', e.fc2); }
+      if (pouch.dataset.rxKv === e.url && pouch.classList.contains('rx-kv')) continue;
+      pouch.dataset.rxKv = e.url;
       pouch.classList.add('rx-kv');
-      pouch.style.setProperty('--rx-kv', url);
+      pouch.style.setProperty('--rx-kv', `url("${e.url}")`);
     }
   }
   const queue = () => { if (!frame) frame = requestAnimationFrame(apply); };
-
-  // Nomes por id (para links /packs/<id>, como na faixa de drops ao vivo).
-  fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).then(j => {
-    for (const o of j?.items || []) if (RX_KV[o.name]) byId.set(o.id, o.name);
-    queue();
-  }).catch(() => {});
-
+  KV.ready.then(queue);
   new MutationObserver(queue).observe(app, { subtree: true, childList: true, characterData: true,
     attributes: true, attributeFilter: ['href', 'aria-label'] });
   window.addEventListener('popstate', queue);

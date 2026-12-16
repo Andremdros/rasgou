@@ -9,15 +9,24 @@ export function createSound(isOn = () => true) {
     return actx;
   }
 
-  function noise(dur, { f0 = 800, f1 = 3000, q = 1, type = 'bandpass', gain = .4 } = {}) {
+  function noise(dur, { f0 = 800, f1 = 3000, q = 1, type = 'bandpass', gain = .4, delay = 0 } = {}) {
     if (!isOn()) return;
-    const a = ac(), n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    const a = ac(), t = a.currentTime + delay, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sqrt(1 - i / n) * (Math.random() < .3 ? 1 : .45);
     const src = a.createBufferSource(); src.buffer = buf;
-    const f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, a.currentTime);
-    f.frequency.exponentialRampToValueAtTime(f1, a.currentTime + dur);
-    const g = a.createGain(); g.gain.setValueAtTime(gain, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
-    src.connect(f).connect(g).connect(a.destination); src.start();
+    const f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = a.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start(t);
+  }
+
+  // Tom que escorrega de uma nota para outra (o "fwip" / "power-up" dos jogos 8-bit).
+  function sweep(fA, fB, dur, { type = 'square', gain = .05, delay = 0 } = {}) {
+    if (!isOn()) return;
+    const a = ac(), t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(fA, t); o.frequency.exponentialRampToValueAtTime(fB, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
   }
 
   // Estalos de fibra: ruído em rajadas curtas (o "rrrip" do papel), passando por um filtro que sobe.
@@ -53,17 +62,34 @@ export function createSound(isOn = () => true) {
     unlock() { if (isOn()) ac(); },
     blip: () => tones([880], { len: .15, gain: .1 }),
     /** Pedacinho do rasgo durante o arraste; fica mais agudo conforme avança (p 0..1). */
-    grain: (p = 0) => crackle(.08, { f0: 1600 + p * 1800, f1: 2600 + p * 2600, gain: .3, rate: 380 }),
+    grain(p = 0) {
+      crackle(.08, { f0: 1600 + p * 1800, f1: 2600 + p * 2600, gain: .3, rate: 380 });
+      tones([520 + p * 900], { len: .045, gain: .03, type: 'square' });       // tique 8-bit que sobe com o rasgo
+    },
     /** O "rrrip" final quando a tira solta. */
-    tear() { crackle(.42, { f0: 1100, f1: 5200, gain: .6, rate: 520 }); noise(.35, { f0: 1400, f1: 5200, q: .7, gain: .22 }); },
+    tear() {
+      crackle(.42, { f0: 1100, f1: 5200, gain: .6, rate: 520 }); noise(.35, { f0: 1400, f1: 5200, q: .7, gain: .22 });
+      tones([523.25, 783.99, 1046.5], { step: .045, len: .14, type: 'square', gain: .04, delay: .06 });   // "pop" da tira soltando
+    },
     whoosh: () => noise(.55, { f0: 260, f1: 1600, type: 'lowpass', gain: .32 }),
-    flip: () => noise(.16, { f0: 2200, f1: 700, gain: .25 }),
+    /** Carta virando: duas batidas de ar ("fwip-fwip") e um tom que escorrega. */
+    flip() {
+      noise(.1, { f0: 3200, f1: 900, gain: .34 });
+      noise(.1, { f0: 2600, f1: 800, gain: .28, delay: .13 });
+      sweep(1100, 330, .13, { type: 'triangle', gain: .07 });
+      sweep(330, 1300, .14, { type: 'triangle', gain: .06, delay: .13 });
+    },
     reveal(tier = 4) {
       tones(CHORD.slice(0, 2 + Math.ceil(tier / 2)), { step: tier >= 3 ? .07 : .09 });
       noise(.5 + tier * .075, { f0: 300, f1: 3000, type: 'lowpass', gain: .1 + tier * .02 });
     },
     /** Brilho curto subindo enquanto a carta sai do pacote. */
-    rise: () => { tones([523.25, 783.99, 1046.5, 1567.98], { step: .045, len: .4, gain: .055, type: 'sine' }); noise(.4, { f0: 500, f1: 3600, type: 'bandpass', q: .6, gain: .14 }); },
+    rise() {
+      sweep(196, 784, .7, { type: 'square', gain: .035 });                                            // "power-up" subindo com a carta
+      tones([523.25, 659.25, 783.99, 1046.5, 1318.5], { step: .085, len: .22, gain: .045, type: 'square', delay: .08 });
+      tones([1046.5, 1567.98, 2093], { step: .06, len: .5, gain: .04, type: 'sine', delay: .55 });    // brilho no alto
+      noise(.8, { f0: 500, f1: 4200, type: 'bandpass', q: .6, gain: .14 });
+    },
     /** Carga antes de revelar (raridades altas): tom que sobe e ruído crescendo. */
     charge(dur = .8, tier = 3) {
       if (!isOn()) return; const a = ac(), t = a.currentTime;

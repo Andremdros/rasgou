@@ -6,8 +6,9 @@
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 const BLOCK = 3;                                  // px de tela por "pixel" de luz
-// área do canvas de luz, em frações do pacote (x: -45%..145%, y: -100%..35%)
-const AX = -.45, AW = 1.9, AY = -1, AH = 1.35;
+// área do canvas de luz, em frações do pacote (x: -110%..210%, y: -160%..35%): larga o bastante
+// para os feixes não serem cortados nas laterais nem em cima
+const AX = -1.1, AW = 3.2, AY = -1.6, AH = 1.95;
 
 const CSS = `
 canvas.vfx-light.vfx-light { position: absolute; inset: auto; left: ${AX * 100}%; top: ${AY * 100}%; width: ${AW * 100}%; height: ${AH * 100}%;

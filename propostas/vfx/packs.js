@@ -3,7 +3,7 @@
 // e o pacote prata (ICON_STYLE), cada um com raridade, cores de faísca e brilho.
 // Só importa dos arquivos compartilhados; não altera nenhum deles.
 
-import { PACKS as PIXEL_PACKS, renderPack, loadMascot } from '../pixel/kv.js';
+import { PACKS as PIXEL_PACKS, renderPack, pokeballMask } from '../pixel/kv.js';
 import { STYLES, ICON_STYLE } from '../3d/textures.js';
 
 const MASCOT_URL = new URL('../../nyzor/mascote/rasguinho.svg', import.meta.url).href;
@@ -31,7 +31,8 @@ function fromPixel(p) {
   return {
     id: p.id, kind: 'pixel', group: 'Pixel', name: p.kv, title: `Pacote ${p.kv}`, line: p.line, rarity: p.rarity, desc: p.desc,
     sparks: ['#FFFFFF', p.accent, byLight[0], byLight[1]], glow, shape: 'pixel', edge: p.accent, shadow: p.shadow,
-    async build() { const m = await loadMascot(MASCOT_URL, 46); const c = blank(); renderPack(c, p, m); return c; },
+    // pokébola no medalhão (igual aos KVs do site); a linha pode vir trocada pelo nome do pacote (?nome=)
+    async build() { const c = blank(); renderPack(c, { ...p, line: this.line || p.line }, pokeballMask()); return c; },
   };
 }
 

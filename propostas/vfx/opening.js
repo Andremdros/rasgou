@@ -17,9 +17,15 @@ const asked = new URLSearchParams(location.search).get('pack');
 const PACK = getPack(asked || DEFAULT_PACK) || getPack(DEFAULT_PACK);
 if (asked && PACK.id !== asked && PACK.id !== `3d-${asked}`) console.warn(`[abertura] pacote "${asked}" não existe; abrindo o prata.`);
 const PAL = paletteOf(PACK);
+// ?nome=<pacote do site>: o KV é um dos desenhos, mas o título mostra o nome do pacote que abriu o "Testar grátis".
+const nomeSite = new URLSearchParams(location.search).get('nome');
+if (nomeSite && nomeSite.length < 40) Object.assign(PACK, { name: nomeSite, title: `Pacote ${nomeSite}`, ...(PACK.kind === 'pixel' ? { line: nomeSite.toUpperCase() } : {}) });
 
 // Sem ?pack o fluxo continua o do prata (voltar para pacote.html); com ?pack volta para a lista do VFX.
 if (asked) for (const a of [$('back'), $('back2')]) a.href = '../vfx/index.html';
+// ?volta=/packs/<id>: veio do "Testar grátis" do site; os botões de voltar levam de volta ao pacote.
+const volta = new URLSearchParams(location.search).get('volta');
+if (volta && /^\/[^/]/.test(volta)) for (const a of [$('back'), $('back2')]) a.href = volta;
 
 // Carta revelada: por padrão, uma carta Pokémon real do site sorteada na raridade do pacote (muda a cada abertura).
 // ?carta=rasguinho (ou falha ao baixar a imagem) volta para a carta Rasguinho com a raridade do pacote.
@@ -49,6 +55,13 @@ try {
 }
 const cFront = $('cFront');
 renderBack($('cBack'), mascot);
+// Verso oficial (assets/card-back.jpg, só na cópia local, fora do repositório público). Sem ele, fica o verso Rasgou.
+loadImage(ASSET('../../assets/card-back.jpg')).then(img => {
+  const cv = $('cBack'), ctx = cv.getContext('2d'), w = cv.width, h = cv.height, r = w * .045;
+  ctx.clearRect(0, 0, w, h);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, w, h, r); ctx.clip();
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, w, h); ctx.restore();
+}).catch(() => {});
 $('rar').textContent = rarityLabel;
 
 const stage = $('stage');
@@ -89,6 +102,9 @@ turboBtn.onclick = () => { turbo = !turbo; savePref('turbo', turbo); syncTools()
 function sat(hex) { const n = parseInt(hex.slice(1, 7), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// O canvas dos brilhinhos cobre a tela toda (fica no <body>, fora do palco): as partículas
+// voam para longe da carta sem serem cortadas na borda de uma área em volta dela.
+document.body.append($('fx')); $('fx').classList.add('fx-full');
 const fx = createParticles($('fx'), stage, { colors: PACK.sparks, shape: PACK.shape, reduced });
 // Luz de dentro do pacote: nasce no trecho rasgado e se projeta para cima, na cor do pacote.
 // Força do VFX por raridade (0 Comum … 4 Mítico). Comum é discreto; Mítico vira um evento.
@@ -161,65 +177,97 @@ function onCard(fx, fy) {
   const s = stage.getBoundingClientRect(), c = cw.getBoundingClientRect();
   return [(c.left - s.left + fx * c.width) / s.width, (c.top - s.top + fy * c.height) / s.height];
 }
-const TRAIL = [PACK.glow, '#FFFFFF', ...PACK.sparks.slice(1, 3)];
+// Cor do brilho da carta virada = cor do pacote aberto. Se o "glow" do pacote for escuro (Eclipse), usa a cor mais viva dele.
+const lum = hex => { const n = parseInt(hex.slice(1, 7), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
+const PACK_GLOW = lum(PACK.glow) > .45 ? PACK.glow : lightEdge;
+const TRAIL = [PACK_GLOW, '#FFFFFF', ...PACK.sparks.slice(1, 3)];
+// Carta virada esperando o toque: flutua e brilha na cor do pacote, com força pela raridade da carta (escala do TCG).
+//   0 = Comum, Incomum                                           → sem brilho
+//   1 = Rara, Rara Dupla                                         → pouco brilho
+//   2 = Ultra Rara, Ilustração Rara, Ilustração Especial Rara    → bastante brilho, com brilhinhos
+//   3 = Hiper Rara, Secreta Rara                                 → muito brilho: luz pulsando e feixes passando em volta
+const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-_]+/g, ' ').trim();
+const TCG_GLOW = { 'comum': 0, 'incomum': 0, 'rara': 1, 'rara dupla': 1, 'ultra rara': 2, 'ilustracao rara': 2,
+  'ilustracao especial rara': 2, 'hiper rara': 3, 'secreta rara': 3 };
+// A carta pode trazer a raridade do TCG (campo `tcg`); ?raridade=hiper-rara força uma para testar.
+// Sem isso, usa a raridade do pacote: Comum/Incomum → 0, Raro → 1, Épico → 2, Mítico → 3.
+const forcedTcg = new URLSearchParams(location.search).get('raridade');
+if (forcedTcg && !(norm(forcedTcg) in TCG_GLOW)) console.warn(`[abertura] raridade "${forcedTcg}" desconhecida; usando a do pacote.`);
+function glowLevel() {
+  for (const t of [forcedTcg, pokemon?.c?.tcg]) if (t && norm(t) in TCG_GLOW) return TCG_GLOW[norm(t)];
+  return [0, 0, 1, 2, 3][TIER];
+}
+const GLOW = [
+  null,
+  { rim: 3, aura: 20, halo: .45, breathe: 3.4, twinkle: 0 },
+  { rim: 5, aura: 42, halo: 1,   breathe: 2.1, twinkle: 95 },
+  { rim: 6, aura: 52, halo: 1,   breathe: 1.5, twinkle: 65 },
+];
+let LV = 0, IDLE = GLOW[0];
 async function emerge(id) {
-  const tilt = side * 4;
-  cw.classList.add('glow');
-  cw.style.setProperty('--rim', `${FXR.rim}px`); cw.style.setProperty('--aura', `${FXR.auraPx}px`); cw.style.setProperty('--halo', FXR.halo);
-  // 1) espia: a carta aparece na boca do pacote, tremendo de leve, e a luz cresce
-  light.burst(700 * T(), FXR.burst);
-  await play(cw, [
-    { transform: 'translateY(0) rotateZ(0deg)' },
-    { transform: `translateY(-10%) rotateZ(${-tilt * .5}deg)`, offset: .45 },
-    { transform: `translateY(-8%) rotateZ(${tilt * .5}deg)`, offset: .7 },
-    { transform: 'translateY(-13%) rotateZ(0deg)' },
-  ], 420, { delay: 120, easing: 'ease-in-out' });
-  if (!alive(id)) return;
-  // 2) disparo: sobe rápido, inclinando para trás, com rastro de luz e lascas caindo
-  sfx.whoosh(); sfx.rise();
-  const trail = setInterval(() => {
+  const lean = side * 2;
+  LV = glowLevel(); IDLE = GLOW[LV];
+  cw.style.setProperty('--cglow', PACK_GLOW);
+  if (IDLE) { cw.classList.add('glow');
+    cw.style.setProperty('--rim', `${IDLE.rim}px`); cw.style.setProperty('--aura', `${IDLE.aura}px`); cw.style.setProperty('--halo', IDLE.halo); }
+  // 1) a luz cresce e a carta sobe de dentro do pacote, num movimento só, sem tranco
+  light.burst(1100 * T(), FXR.burst);
+  sfx.rise();
+  const trail = setInterval(() => {                    // poeira de luz saindo da boca do pacote
     if (!alive(id)) return clearInterval(trail);
-    const [x, y] = onCard(.5, 1);
-    emit(x, y, 1 + FXR.trail, { shape: 'chip', colors: TRAIL, dir: Math.PI / 2, spread: 1.1, speed: 2.4, size: [2, 5], life: [18, 36], grav: .05 });
-    emit(x + (Math.random() - .5) * .3, y, Math.ceil(FXR.trail / 2), { colors: TRAIL, dir: Math.PI / 2, spread: .4, speed: 3, size: [2, 4], life: [20, 34], grav: 0 });
-  }, 34);
+    const [x, y] = onCard(.5, .98);
+    emit(x + (Math.random() - .5) * .35, y, 1 + (LV >= 2 ? 1 : 0), { colors: TRAIL, dir: -Math.PI / 2, spread: .5, speed: 1.4, size: [2, 4], life: [24, 44], grav: -.02 });
+  }, 55);
   await play(cw, [
-    { transform: 'translateY(-13%) rotateX(0deg) rotateZ(0deg) scale(1)' },
-    { transform: `translateY(-84%) rotateX(22deg) rotateZ(${-tilt}deg) scale(1.05)` },
-  ], 460, { easing: 'cubic-bezier(.12,.9,.3,1)' }).finally(() => clearInterval(trail));
+    { transform: 'translateY(0) rotateZ(0deg) scale(.97)' },
+    { transform: `translateY(-44%) rotateZ(${-lean}deg) scale(1)` },
+  ], 900, { delay: 60, easing: 'cubic-bezier(.35,0,.15,1)' }).finally(() => clearInterval(trail));
   if (!alive(id)) return;
-  // 3) paira no alto um instante; o pacote cai e a luz apaga
+  // 2) a carta passa para a frente; o pacote recua para baixo e some, e a luz apaga junto
   cw.style.zIndex = 5;
-  light.fade(650 * T());
-  play(pack, [{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(70%) rotate(9deg)', opacity: 0 }], 800, { easing: 'cubic-bezier(.5,0,.8,.4)' });
-  play(shadow, [{ opacity: 1 }, { opacity: .5 }], 800);
-  { const [x, y] = onCard(.5, .5); emit(x, y, 8 + FXR.trail * 6, { colors: TRAIL, speed: 2.2, size: [2, 6], life: [30, 60], grav: .02 }); }
+  sfx.whoosh();
+  light.fade(800 * T());
+  play(pack, [{ transform: 'translateY(0) scale(1)', opacity: 1 }, { transform: 'translateY(16%) scale(.9)', opacity: 0 }], 750, { easing: 'cubic-bezier(.4,0,.7,1)' });
+  play(shadow, [{ opacity: 1 }, { opacity: .55 }], 750);
+  { const [x, y] = onCard(.5, .5); emit(x, y, 6 + LV * 6, { colors: TRAIL, speed: 1.6, size: [2, 5], life: [30, 60], grav: -.01 }); }
+  // 3) desce suave até o centro, chegando um pouco maior, e assenta sem baque
   await play(cw, [
-    { transform: `translateY(-84%) rotateX(22deg) rotateZ(${-tilt}deg) scale(1.05)` },
-    { transform: `translateY(-88%) rotateX(8deg) rotateZ(${tilt * .4}deg) scale(1.06)` },
-  ], FXR.hang, { easing: 'ease-out' });
+    { transform: `translateY(-44%) rotateZ(${-lean}deg) scale(1)` },
+    { transform: `translateY(-3%) rotateZ(${lean * .25}deg) scale(1.1)`, offset: .78 },
+    { transform: 'translateY(0) rotateZ(0deg) scale(1.1)' },
+  ], 950, { easing: 'cubic-bezier(.45,0,.2,1)' });
   if (!alive(id)) return;
-  // 4) pousa no centro acelerando, amassa um pouco e assenta
-  await play(cw, [
-    { transform: `translateY(-88%) rotateX(8deg) rotateZ(${tilt * .4}deg) scale(1.06)` },
-    { transform: 'translateY(0) rotateX(-6deg) rotateZ(0deg) scale(1.1)' },
-  ], 420, { easing: 'cubic-bezier(.55,0,.85,.35)' });
-  if (!alive(id)) return;
-  sfx.land();
-  { const [x, y] = onCard(.5, 1), w = stage.getBoundingClientRect().width;
-    for (let i = 0; i < FXR.rings; i++)                 // mais raridade, mais ondas (e maiores)
-      setTimeout(() => alive(id) && fx.ring(x, y, { color: i % 2 ? '#FFFFFF' : PAL.tier >= 2 ? PAL.glow : PACK.glow,
-        r0: 6, r1: w * (.45 + i * .28), life: 26 + i * 6, block: i % 2 ? 2 : 3 }), i * 90 * T());
-    emit(x - .2, y, 10, { shape: 'chip', colors: CHIPS, dir: Math.PI, spread: .8, speed: 3.2, up: 1.2, size: [2, 5], life: [24, 44], grav: .18 });
-    emit(x + .2, y, 10, { shape: 'chip', colors: CHIPS, dir: 0, spread: .8, speed: 3.2, up: 1.2, size: [2, 5], life: [24, 44], grav: .18 }); }
-  if (!reduced && FXR.shake) { const k = FXR.shake;
-    play(scene, [{ translate: '0 0' }, { translate: `${k * .3}px ${k}px` }, { translate: `${-k * .4}px ${-k * .4}px` }, { translate: `${k * .2}px ${k * .2}px` }, { translate: '0 0' }], 260 + k * 12, { fill: 'none', easing: 'ease-out' }); }
-  await play(cw, [
-    { transform: 'translateY(0) rotateX(-6deg) scale(1.1, 1.1)' },
-    { transform: 'translateY(1.5%) rotateX(0deg) scale(1.15, 1.04)', offset: .3 },
-    { transform: 'translateY(-1%) rotateX(2deg) scale(1.08, 1.13)', offset: .65 },
-    { transform: 'translateY(0) rotateX(0deg) scale(1.1)' },
-  ], 380, { easing: 'ease-out' });
+  if (LV >= 2) {                                        // um anel discreto ao assentar (Ultra Rara para cima)
+    const [x, y] = onCard(.5, .5);
+    fx.ring(x, y, { color: PACK_GLOW, r0: 20, r1: stage.getBoundingClientRect().width * .55, life: 34, flat: .9, block: 2 });
+  }
+}
+
+// brilho da carta virada: classes de CSS por nível + brilhinhos (nível 2+) + feixes girando em volta (nível 3)
+let twinkleTimer = 0;
+const sweep = document.createElement('div'); sweep.className = 'sweep'; sweep.setAttribute('aria-hidden', 'true');
+cw.prepend(sweep);
+function idleGlow(on) {
+  clearInterval(twinkleTimer);
+  cw.classList.remove('idle', 'lv1', 'lv2', 'lv3');
+  if (!on) { if (state !== 'revealed' && state !== 'revealing') rays.classList.remove('on', 'double'); return; }
+  if (!IDLE) return;
+  cw.classList.add('idle', `lv${LV}`);
+  cw.style.setProperty('--aura-t', `${IDLE.breathe}s`);
+  if (LV >= 3) {                                        // leque de raios lento atrás da carta
+    rays.style.setProperty('--ray', PACK_GLOW); rays.style.setProperty('--ray-a', '26%'); rays.style.setProperty('--ray-spin', '60s');
+    rays.classList.add('on', 'double');
+    play(rays, [{ opacity: 0, scale: .4 }, { opacity: 1, scale: .85 }], 900);
+  }
+  if (!IDLE.twinkle) return;
+  const every = reduced ? IDLE.twinkle * 3 : IDLE.twinkle;
+  twinkleTimer = setInterval(() => {
+    if (state !== 'ready') return;
+    // um ponto na moldura, um pouco para fora da carta
+    const a = Math.random() * Math.PI * 2, fx_ = .5 + Math.cos(a) * (.55 + Math.random() * .12), fy_ = .5 + Math.sin(a) * (.56 + Math.random() * .1);
+    const [x, y] = onCard(Math.min(1.12, Math.max(-.12, fx_)), Math.min(1.1, Math.max(-.1, fy_)));
+    emit(x, y, 1, { shape: 'stars', colors: [PACK_GLOW, '#FFFFFF', '#FFFFFF', PACK_GLOW], speed: .25, size: [4, 6 + LV * 2], life: [40, 70], grav: -.008 });
+  }, every);
 }
 
 async function open() {
@@ -244,7 +292,7 @@ async function open() {
   } catch { return; }                       // animação cancelada por "Abrir novamente"
   if (!alive(id)) return;
   // carta virada, esperando o toque
-  state = 'ready'; card.classList.add('ready');
+  state = 'ready'; card.classList.add('ready'); idleGlow(true);
   card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Carta virada para baixo. Toque para revelar.');
   if (turbo) return reveal();
   say('Toque na carta para revelar.'); flipBtn.hidden = false;
@@ -252,7 +300,7 @@ async function open() {
 
 async function reveal() {
   if (state !== 'ready') return;
-  const id = run; state = 'revealing'; flipBtn.hidden = true; say(''); card.classList.remove('ready'); hoverOff();
+  const id = run; state = 'revealing'; flipBtn.hidden = true; say(''); card.classList.remove('ready'); hoverOff(); idleGlow(false);
   card.removeAttribute('tabindex'); card.setAttribute('role', 'img'); card.setAttribute('aria-label', `${C.title}, raridade ${rarityLabel}`);
   try {
     // carga antes de virar (Raro para cima): a carta treme, a aura cresce, a luz é sugada para ela e a tela escurece
@@ -324,7 +372,7 @@ function rain(id, n) {
 }
 
 function reset() {
-  run++; hoverOff(); cw.classList.remove('glow', 'aura'); clearInterval(rainTimer);
+  run++; hoverOff(); idleGlow(false); cw.classList.remove('glow', 'aura'); clearInterval(rainTimer);
   cw.style.removeProperty('--cglow'); rays.classList.remove('double');
   anims.forEach(a => a.cancel()); anims = []; clearInterval(sparkTimer); fx.clear();
   card.classList.remove('revealed', 'live', 'ready'); card.removeAttribute('tabindex'); card.setAttribute('role', 'img');

@@ -455,7 +455,10 @@ function buildScene(THREE, { root, canvas, wrapper, interaction, userPaused, pau
       cardsGroup.updateMatrixWorld(true);
       cards.forEach(({ pivot }, i) => {
         pivot.getWorldPosition(project).project(camera);
-        const distance = Math.hypot((project.x - pointer.x) * camera.aspect, project.y - pointer.y);
+        // o ponteiro está nas coordenadas do palco; a projeção, nas do canvas (maior)
+        const px = (((pointer.x + 1) / 2) * root.clientWidth - wrapper.offsetLeft) / (width || 1) * 2 - 1;
+        const py = 1 - (((1 - pointer.y) / 2) * root.clientHeight - wrapper.offsetTop) / (height || 1) * 2;
+        const distance = Math.hypot((project.x - px) * (width / (height || 1)), project.y - py);
         if (distance >= closest) return;
         closest = distance;
         index = i;
@@ -510,9 +513,13 @@ function buildScene(THREE, { root, canvas, wrapper, interaction, userPaused, pau
         resizePending = false;
         width = wrapper.clientWidth;
         height = wrapper.clientHeight;
+        // O canvas é maior que o palco (para pacotes/cartas/slab não serem cortados na borda).
+        // A câmera continua enquadrada no palco e o view offset só "abre" a área desenhada em volta.
+        const baseW = root.clientWidth || width, baseH = root.clientHeight || height;
         if (width && height) {
-          camera.aspect = width / height;
+          camera.aspect = baseW / baseH;
           camera.position.z = Math.max(7.1, 6 / camera.aspect + .8, 8.7 - camera.aspect);
+          camera.setViewOffset(baseW, baseH, wrapper.offsetLeft, wrapper.offsetTop, width, height);
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();
           renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));

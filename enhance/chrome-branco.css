@@ -1,0 +1,149 @@
+/*
+ * Rasgou · cabeçalho, rodapé e menus em branco
+ * Cabeçalho e rodapé com fundo branco; o que fica na frente deles (logo, mascote,
+ * botões, textos, links) passa para cores escuras. Os dois menus (o de cima no
+ * computador e a barra de baixo no celular) ficam brancos, em bloco com sombra
+ * dura como o resto da pele pixel: item escolhido com 15% de preto e letra preta,
+ * os outros com letra cinza.
+ * Só CSS por cima do build: remova o <link> deste arquivo para voltar ao azul.
+ * "html:not(#_)" só aumenta a força da regra (vale como um id) para passar na frente
+ * das regras do tema azul do build, sem precisar de !important.
+ */
+
+html:root {
+  --cb-ink: #000;                    /* texto principal no branco */
+  --cb-gray: #55555F;                /* texto secundário / item não escolhido */
+  --cb-sel: rgb(0 0 0 / .15);        /* fundo do item escolhido */
+  --cb-hover: rgb(0 0 0 / .06);
+  --cb-line: rgb(0 0 0 / .15);       /* borda dos menus */
+  --cb-shadow: 4px 4px 0 rgb(0 0 0 / .15);
+}
+
+/* ---------- Cabeçalho ---------- */
+html:not(#_) .header { background: #fff; }
+/* borda de baixo em dither 4x4 branco: o branco "desmancha" em pixel sobre a página */
+html:not(#_) .header::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none;
+  background-image: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0);
+  background-size: 8px 8px; image-rendering: pixelated;
+}
+html:not(#_) .header .wordmark { color: var(--cb-ink); }
+/* mascote (desenhado em branco): contorno escuro de 1 pixel para aparecer no branco */
+html:not(#_) .header .mascot canvas,
+html:not(#_) .footer .mascot canvas {
+  filter: drop-shadow(1px 0 0 var(--cb-ink)) drop-shadow(-1px 0 0 var(--cb-ink)) drop-shadow(0 1px 0 var(--cb-ink)) drop-shadow(0 -1px 0 var(--cb-ink));
+}
+/* botões "Entrar" (azul) e "Criar conta" (preto): bloco com cantos em escada de pixel e a borda de
+   baixo mais escura, igual ao botão "Abrir" do painel do pacote. Ao apertar, o bloco "afunda". */
+html:not(#_) .header .actions .btn {
+  --b: #0A3FD0; --b-lo: #062A94;
+  border: 0; border-radius: 0; background: var(--b); color: #fff; box-shadow: inset 0 -4px 0 var(--b-lo);
+  padding-bottom: 4px; translate: none; transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+}
+html:not(#_) .header .actions .btn:is(.cyan, .white) { --b: #16161C; --b-lo: #000; }
+html:not(#_) .header .actions .btn:hover { background: color-mix(in oklab, var(--b) 85%, #fff); }
+html:not(#_) .header .actions .btn:active { translate: 0 2px; box-shadow: inset 0 -2px 0 var(--b-lo); }
+html:not(#_) .header :is(.icon-btn, .balance) { color: var(--cb-ink); box-shadow: inset 0 0 0 2px var(--cb-line), var(--cb-shadow); background: #fff; }
+
+/* ---------- Menus (o de cima no computador e a barra de baixo no celular) ----------
+   Bloco branco com cantos em escada de pixel, igual aos blocos do painel do pacote.
+   ::before = moldura no cinza da letra (2px em cima/esquerda, 6px embaixo/direita, que faz a sombra dura)
+   ::after  = miolo branco. Os dois recortados em escada; os links ficam por cima. */
+html:not(#_) :is(.header .nav, .mobile-nav) {
+  --st: 4px;                                   /* tamanho do degrau */
+  isolation: isolate;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 6px 10px 10px 6px; gap: 2px;
+}
+html:not(#_) .header .nav { position: relative; }
+html:not(#_) :is(.header .nav, .mobile-nav)::before,
+html:not(#_) :is(.header .nav, .mobile-nav)::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  clip-path: polygon(0 calc(var(--st) * 2), var(--st) calc(var(--st) * 2), var(--st) var(--st), calc(var(--st) * 2) var(--st), calc(var(--st) * 2) 0,
+    calc(100% - var(--st) * 2) 0, calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st)) var(--st), calc(100% - var(--st)) calc(var(--st) * 2), 100% calc(var(--st) * 2),
+    100% calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st)), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 2) 100%,
+    calc(var(--st) * 2) 100%, calc(var(--st) * 2) calc(100% - var(--st)), var(--st) calc(100% - var(--st)), var(--st) calc(100% - var(--st) * 2), 0 calc(100% - var(--st) * 2));
+}
+html:not(#_) :is(.header .nav, .mobile-nav)::before { inset: 0; background: var(--cb-gray); }      /* moldura + sombra, no cinza da letra não escolhida */
+html:not(#_) :is(.header .nav, .mobile-nav)::after { inset: 2px 6px 6px 2px; background: #fff; }    /* miolo */
+/* itens: cinza; o escolhido com 15% de preto, letra preta e o mesmo canto em escada (degrau menor) */
+html:not(#_) :is(.header .nav, .mobile-nav) a {
+  border-radius: 0; color: var(--cb-gray); background: transparent; box-shadow: none; font-weight: 600;
+  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+}
+html:not(#_) :is(.header .nav, .mobile-nav) a:hover { background: var(--cb-hover); color: var(--cb-ink); }
+html:not(#_) :is(.header .nav, .mobile-nav) :is(a.on, a[aria-current=page]) { background: var(--cb-sel); color: var(--cb-ink); }
+
+/* ---------- Faixa "Maior em 24h" (as cartinhas do topo) ----------
+   Fundo branco descendo para um cinza claro; os blocos de cada carta ficam claros com a cor da
+   raridade numa faixa embaixo e num brilho no canto, para as cartas e os textos terem contraste. */
+html:not(#_) .header__live-drops { color: #3C3C46; }
+html:not(#_) .live-drops {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F1F4 55%, #E2E2E8 100%);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / .08);
+}
+html:not(#_) .live-drops__online { background: linear-gradient(135deg, #FFFFFF 0%, #E4E4EA 100%); }
+html:not(#_) .live-drops__online-title { color: var(--cb-gray); }
+html:not(#_) .live-drops__online-value { color: var(--cb-ink); }
+/* bloco de cada carta: no lugar do PNG azul, um degradê claro + cor da raridade */
+html:not(#_) .live-drop__overlay {
+  --rc: #B9BCC8;
+  background-image: linear-gradient(0deg, var(--rc) 0 3px, transparent 3px),
+    radial-gradient(120% 90% at 88% 70%, color-mix(in srgb, var(--rc) 45%, transparent), transparent 62%),
+    linear-gradient(135deg, #FFFFFF 0%, #E7E7ED 100%);
+  background-size: 100% 100%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06);
+}
+html:not(#_) .live-drop__overlay.uncommon { --rc: #3FCB93; }
+html:not(#_) .live-drop__overlay.epic { --rc: #8C7BFF; }
+html:not(#_) .live-drop__overlay.mythic { --rc: #EC6BC1; }
+html:not(#_) .live-drop__overlay.legendary { --rc: #F2A93B; }
+/* no celular o recorte inclinado vinha do PNG: aqui ele vem do clip-path */
+@media (max-width: 1099px) {
+  html:not(#_) .live-drop__overlay { clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%); }
+}
+html:not(#_) .live-drops__item_ghost .live-drop__overlay { opacity: .7; }
+html:not(#_) .live-drop__ghost .pouch-skin { background: rgb(0 0 0 / .08); }
+html:not(#_) .live-drop__img { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .28)); }
+html:not(#_) .live-drop > .rx-card { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+html:not(#_) .live-drops__hovered { color: var(--cb-ink); }
+
+/* ---------- Rodapé ---------- */
+html:not(#_) .footer { background: #fff; color: var(--cb-gray); border-top: 0; }
+/* borda de cima em dither branco, como a do cabeçalho */
+html:not(#_) .footer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 8px; pointer-events: none;
+  background-image: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0);
+  background-size: 8px 8px; background-position: 0 4px; image-rendering: pixelated;
+}
+html:not(#_) .footer .ft-hero { background: #fff; }
+/* céu pixel do rodapé (canvas azul do build) em tons de cinza: invertido para clarear embaixo,
+   sem cor, e puxado para cinzas claros, para o texto preto ter contraste */
+html:not(#_) .footer .ft-sky { display: block; filter: invert(1) grayscale(1) contrast(.3) brightness(1.75); }
+html:not(#_).rx-pd .footer .ft-sky::after { display: none; }   /* sem o tingido da página do pacote */
+html:not(#_) .footer .ft-mascot { filter: drop-shadow(6px 6px 0 rgb(0 0 0 / .15)); }
+html:not(#_) .footer .mascot canvas {
+  filter: drop-shadow(3px 0 0 var(--cb-ink)) drop-shadow(-3px 0 0 var(--cb-ink)) drop-shadow(0 3px 0 var(--cb-ink)) drop-shadow(0 -3px 0 var(--cb-ink));
+}
+html:not(#_) .footer :is(.ft-word, .wordmark) { color: var(--cb-ink); text-shadow: none; }
+html:not(#_) .footer .ft-line { color: var(--cb-gray); }
+html:not(#_) .footer h4 { color: var(--cb-ink); }
+html:not(#_) .footer a { color: var(--cb-gray); }
+html:not(#_) .footer a:hover { color: var(--cb-ink); }
+html:not(#_) .footer .footer-bottom { color: var(--cb-gray); border-top-color: var(--cb-line); }
+html:not(#_) .footer .age { background: var(--cb-sel); color: var(--cb-ink); }
+
+/* ---------- Fonte pixel (Press Start 2P) na tabbar, em Entrar / Criar conta e no botão "← Pacotes" ----------
+   A Press Start é bem larga, então o tamanho fica menor que o da Inter para caber no mesmo espaço. */
+html:not(#_) :is(.header .nav a, .header .actions .btn, .pd-back) {
+  font-family: "Press Start 2P", monospace; font-weight: 400; letter-spacing: 0; line-height: 1.2;
+  -webkit-font-smoothing: none; font-smooth: never;
+}
+html:not(#_) .header .nav a { font-size: 10px; padding-inline: 14px; }
+html:not(#_) .header .actions .btn { font-size: 10px; }
+html:not(#_) .pd-back { font-size: 10px; gap: 8px; }
+html:not(#_) .mobile-nav a { font-family: "Press Start 2P", monospace; font-weight: 400; font-size: 7px; letter-spacing: 0; line-height: 1.3; -webkit-font-smoothing: none; }
+@media (max-width: 600px) { html:not(#_) .header .actions .btn { font-size: 8px; } }
