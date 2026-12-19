@@ -1,0 +1,87 @@
+/* =====================================================================
+   Rasgou · "O Rasgou agora" (enhance/home-info.js): números ao vivo depois do topo da home.
+   Blocos chapados com sombra dura, número grande em Totem Pixel, texto miúdo em Inter.
+   Celular: 2 por linha. Computador: 4 em linha.
+   ===================================================================== */
+/* o título começa abaixo da faixa de pixels do topo da seção (pixel-skin.css, ::before):
+   a faixa fica presa em 24 a 49 px e o título entra a 80 px (70 px no celular) */
+html:not(#_) .sec.rx-info { padding-top: 80px; --rx-div-top: 24px; }
+html:not(#_) .rx-info .sx-head h2 { font-family: "Totem Pixel", var(--display, "Russo One"), sans-serif; font-weight: 400; letter-spacing: 0; }
+html:not(#_) .rx-info .sx-head p { font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4; color: #E4ECFF; }
+
+.rx-info-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;   /* 1 + 1 + achado (2) */
+  margin-top: 22px;
+}
+.rx-tile {
+  position: relative; display: grid; align-content: start; gap: 4px; min-width: 0;
+  padding: 16px 16px 18px;
+  background: #0B35BB; color: #fff; text-decoration: none;
+  box-shadow: inset 0 0 0 3px #041A52, 4px 4px 0 #041A52;
+  transition: translate .12s steps(2, jump-none), box-shadow .12s steps(2, jump-none);
+}
+.rx-tile b {
+  font-family: "Totem Pixel", "Press Start 2P", monospace; font-weight: 400;
+  font-size: calc(300px / 7); line-height: 1; color: #FFD25A;
+  text-shadow: 3px 3px 0 #041A52;
+  overflow-wrap: anywhere;
+}
+.rx-tile .rx-unit {                     /* Inter: a Totem Pixel não tem acento (FÍSICA, ÚLTIMO) */
+  font: 800 15px/1.15 Inter, Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em;
+  -webkit-font-smoothing: antialiased;
+}
+.rx-tile .rx-text {
+  font: 600 14px/1.35 Inter, Arial, sans-serif; color: #CFE0FF;
+  -webkit-font-smoothing: antialiased; overflow-wrap: anywhere;
+}
+.rx-tile-card { grid-column: span 2; padding-right: 76px; }
+.rx-tile-card img {
+  position: absolute; right: 14px; top: 14px; width: 52px; aspect-ratio: 63 / 88; object-fit: cover;
+  box-shadow: 3px 3px 0 #041A52; rotate: 4deg;
+}
+a.rx-tile:hover { background: #0A3FD0; }
+a.rx-tile:active { translate: 3px 3px; box-shadow: inset 0 0 0 3px #041A52, 1px 1px 0 #041A52; }
+a.rx-tile::after {                      /* seta pixel no canto: é clicável */
+  content: "→"; position: absolute; right: 14px; bottom: 12px;
+  font: 700 18px/1 Inter, Arial, sans-serif; color: #FFD25A;
+  transition: translate .2s steps(2, jump-none);
+}
+a.rx-tile:hover::after { translate: 4px 0; }
+a.rx-tile:focus-visible { outline: 3px solid #FFD25A; outline-offset: 3px; }
+
+.rx-trust {
+  display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 18px 0 0; padding: 0; list-style: none;
+}
+.rx-trust li {
+  font: 700 13px/1.2 Inter, Arial, sans-serif; color: #fff;
+  padding: 8px 10px 9px 28px; position: relative;
+  background: #071D78; box-shadow: 3px 3px 0 #041A52;
+}
+.rx-trust li::before {                  /* visto pixel */
+  content: ""; position: absolute; left: 9px; top: 50%; width: 12px; height: 12px; translate: 0 -50%;
+  background: #FFD25A;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 1h2v2H6zM5 3h2v2H5zM0 4h2v2H0zM4 4h2v2H4zM1 5h4v2H1z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M6 1h2v2H6zM5 3h2v2H5zM0 4h2v2H0zM4 4h2v2H4zM1 5h4v2H1z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+@media (max-width: 1023px) {
+  .rx-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  html:not(#_) .sec.rx-info { padding-top: 70px; }
+  .rx-info-grid { gap: 12px; margin-top: 16px; }
+  .rx-tile { padding: 12px 12px 14px; }
+  .rx-tile b { font-size: calc(200px / 7); text-shadow: 2px 2px 0 #041A52; }
+  .rx-tile .rx-unit { font-size: 13px; }
+  .rx-tile .rx-text { font-size: 13px; }
+  .rx-tile-card { grid-column: 1 / -1; padding-right: 72px; }   /* último achado: linha inteira */
+  .rx-tile-card img { width: 46px; right: 12px; top: 12px; }
+  a.rx-tile::after { right: 10px; bottom: 8px; font-size: 16px; }
+  .rx-trust li { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-tile, a.rx-tile::after { transition: none; }
+}
+
+/* Faixa de prêmios recentes ("Maior em 24h") do cabeçalho: só na tela de Início (some com html.rx-fora-inicio, home-info.js) */
+html:not(#_).rx-fora-inicio .header__live-drops { display: none; }

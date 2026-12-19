@@ -2,8 +2,8 @@ const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 // Pacotes do hero: as mesmas embalagens KV pixel de "Escolha seu pacote" (enhance/packs-kv/,
 // com o nome do pacote do site). Cada posição do leque pega o KV da mesma cor do sprite antigo.
 // Os sprites RIPS (assets/rips-pack/sprites/) continuam no disco, mas não são mais usados.
-const HERO_KV = { holo: 'estouro', ruby: 'reviravolta', blue: 'picote', violet: 'rebote', gold: 'alvoroco' };
-const sprite = name => new URL(`./packs-kv/${HERO_KV[name]}.png`, import.meta.url).href;
+const HERO_KV = { holo: 'mega', ruby: 'reviravolta', blue: 'treino', violet: 'mitico', gold: 'alvoroco' };
+const sprite = name => new URL(`./packs-kv/${HERO_KV[name]}.webp`, import.meta.url).href;
 const family = ['holo', 'ruby', 'blue', 'violet', 'gold'];
 const cardBack = asset('card-back.jpg');
 const threeURL = new URL('../vendor/three/three.module.min.js', import.meta.url);
@@ -158,7 +158,8 @@ function cardURL(source) {
     url.protocol = location.protocol;
     url.host = location.host;
   }
-  if (url.searchParams.get('w') === '240') url.searchParams.set('w', '520');
+  // w=480: o CDN entrega 480×660 (~60 KB). w=520 vinha em 960×1320 (~140 KB) para uma carta de ~170 px na tela.
+  if (url.searchParams.get('w') === '240') url.searchParams.set('w', '480');
   return url.href;
 }
 
@@ -286,7 +287,7 @@ function buildScene(THREE, { root, canvas, wrapper, interaction, userPaused, pau
             if (card.map === map) card.foil.uniforms.art.value = map;
           }, () => {
             const original = new URL(url);
-            if (card.url !== url || original.searchParams.get('w') !== '520') return;
+            if (card.url !== url || original.searchParams.get('w') !== '480') return;
             original.searchParams.set('w', '240');
             discard(card.map);
             card.map = texture(original.href, map => {

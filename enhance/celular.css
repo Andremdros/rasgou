@@ -1,0 +1,200 @@
+/* =====================================================================
+   Rasgou · ajustes de celular (mobile first, até 639 px)
+   Tudo aqui fica dentro de @media (max-width: 639px): o computador não muda.
+   - Cabeçalho: "Entrar" e "Criar conta" na Totem Pixel (mais legível que a Press Start miúda).
+     A faixa de cartas "Maior em 24h" sai de cima do cabeçalho e vira conteúdo da página
+     (fica logo abaixo dele e rola junto).
+   - Topo da página inicial:
+     - vitrine 3D sem o seletor Pacotes · Cartas · Slab e sem toque: o loop roda sozinho;
+     - palco mais baixo e texto em Inter (mais legível), com menos espaço entre as linhas,
+       para o "Abrir um pacote" aparecer na primeira tela, acima da barra de baixo;
+     - "Abrir um pacote" em amarelo da marca, Totem Pixel e sombra dura;
+     - título acima do pacote (escolhido pelo usuário em 2026-12-19): título → vitrine → texto → botões;
+   - "Escolha seu pacote": faixa que desliza para o lado no lugar de 8 linhas de grade.
+   - "Maiores achados": carta mais valiosa empilhada, sem o preço cortar na direita.
+   - Barra de baixo de ponta a ponta, colada embaixo, com o item escolhido em azul.
+   A chuva de cartas do topo some atrás do texto: enhance/ceu-cartas.js.
+   Para voltar ao que era: remova o <link> deste arquivo no index.html e no rasgou-home-estatico.html.
+   ===================================================================== */
+@media (max-width: 639px) {
+  html:root { --rx-bar-h: 64px; }
+
+  /* ---------- Cabeçalho ---------- */
+  html:not(#_) .header { padding-inline: 16px; }
+  html:not(#_) .header .actions { gap: 6px; }
+  html:not(#_) .header .actions .btn {
+    font-family: "Totem Pixel", "Press Start 2P", monospace; font-size: 15px; line-height: 1;
+    text-transform: uppercase; padding-inline: 11px;
+  }
+
+  /* faixa "Maior em 24h": depois do cabeçalho, como parte da página */
+  html:not(#_) .rp > .header { order: -1; }
+  html:not(#_) .rp > .header__live-drops { order: 0; z-index: 1; }
+
+  /* ---------- Topo: vitrine 3D só em loop ---------- */
+  html:not(#_) .rx-stage-nav { display: none; }
+  html:not(#_) .rp-pack-family .rp-hero-interaction { pointer-events: none; }   /* toque não troca a etapa; a página rola normal */
+  html:not(#_) .hx.rx-has-family { --rx-hero-h: 236px; }
+
+  /* ---------- Topo: texto ---------- */
+  html:not(#_) .hx.rx-has-family .hx-copy { row-gap: 14px; }
+  html:not(#_) .hx.rx-has-family .hx-sub {
+    font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4;
+    letter-spacing: 0; color: #E4ECFF; max-width: 30ch; -webkit-font-smoothing: antialiased;
+  }
+  /* Sem fundo atrás do texto: as cartas da chuva passam por trás (ceu-cartas.js). O título ganha um
+     contorno pixel escuro (sombra dura, sem desfoque) para seguir legível em cima delas. */
+  html:not(#_) .hx.rx-has-family .hx-title,
+  html:not(#_) .hx.rx-has-family .hx-title span {
+    text-shadow: 3px 0 0 #041A52, -3px 0 0 #041A52, 0 3px 0 #041A52, 0 -3px 0 #041A52,
+      3px 3px 0 #041A52, -3px 3px 0 #041A52, 3px -3px 0 #041A52, -3px -3px 0 #041A52, 5px 6px 0 #041A52;
+  }
+  html:not(#_) .hx.rx-has-family .hx-sub { text-shadow: 2px 2px 0 rgba(4, 26, 82, .75); }   /* só uma sombra dura leve, sem contorno */
+
+  /* ---------- Topo: botões ---------- */
+  html:not(#_) .hx.rx-has-family .hx-cta { gap: 12px; filter: drop-shadow(4px 4px 0 #041A52); }
+  html:not(#_) .hm .hx-cta .btn.btn {      /* .btn.btn: passa na frente do tamanho de .btn.lg do pixel-site.css */
+    font-family: "Totem Pixel", "Press Start 2P", monospace; font-size: 17px; line-height: 1;
+    text-transform: uppercase; min-height: 54px;
+  }
+  html:not(#_) .hm .hx-cta .btn.btn.primary {
+    --b: #FFD25A; --b-lo: #C9970A; --t: #2A1A00;
+    font-size: 21px; min-height: 62px;
+  }
+  html:not(#_) .hm .hx-cta .btn.primary:hover:not(:disabled) { background: #FFDD80; }
+  html:not(#_) .hm .hx-cta .btn.primary svg { width: 18px; height: 18px; stroke-width: 2.6; animation: rx-cta-seta 1.4s steps(2, jump-none) infinite; }
+  @keyframes rx-cta-seta { 0%, 60% { translate: 0 0; } 100% { translate: 4px 0; } }
+
+  /* ---------- Título acima do pacote ---------- */
+  /* .hx-copy some da caixa (display: contents) para o título, o texto e os botões virarem itens
+     da grade do topo e o título subir para antes da vitrine 3D. */
+  html:not(#_) .hx.rx-has-family .hx-copy { display: contents; }
+  html:not(#_) .hx.rx-has-family > .hx-title,
+  html:not(#_) .hx.rx-has-family .hx-copy > .hx-title { order: -3; margin-top: 18px; margin-bottom: 10px; }
+  html:not(#_) .hx.rx-has-family > .rp-pack-family { order: -2; }
+  html:not(#_) .hx.rx-has-family .hx-copy > .hx-sub { margin-top: 4px; }
+  html:not(#_) .hx.rx-has-family .hx-copy > .hx-cta { margin-top: 10px; width: 100%; }
+
+  /* ---------- Escolha seu pacote: todos os pacotes em grade vertical, 3 por linha ---------- */
+  /* (antes era uma faixa de uma linha com rolagem lateral; o usuário pediu todos na vertical.
+     Com 2 por linha a grade passava de 2.700 px; com 3 fica perto de metade) */
+  html:not(#_) .hp .ps-grid {
+    --cw: 96px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    column-gap: 8px;
+    row-gap: 18px;
+    padding-top: 6px;
+  }
+  html:not(#_) .hp .ps-grid > .ps-item { --w: 112px; width: 100%; min-width: 0; }
+  html:not(#_) .hp .ps-item .ps-name { font-size: 10px; line-height: 1.3; }
+  html:not(#_) .hp .ps-item .ps-tier { font-size: 7px; }
+  html:not(#_) .hp .ps-item .ps-price { font-size: 9px; padding: 8px 8px 11px; }
+
+  /* textos miúdos dos pacotes (início e /packs) */
+  html:not(#_) .ps-item .ps-name { font-size: 12px; }
+  html:not(#_) .ps-item .ps-tier { font-size: 8px; opacity: 1; color: #DCE6FF; }
+  html:not(#_) .ps-item .ps-price { font-size: 11px; padding: 10px 12px 14px; }
+
+  /* ---------- Maiores achados ---------- */
+  html:not(#_) .tf-lead { grid-template-columns: minmax(0, 1fr); justify-items: start; row-gap: 18px; }
+  html:not(#_) .tf-lead .tf-card { width: 168px; }
+  html:not(#_) .tf-lead .tf-info { grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; }
+  html:not(#_) .tf-lead .tf-info > * { min-width: 0; max-width: 100%; }
+  html:not(#_) .tf-lead .tf-big { font-size: 26px; }
+  html:not(#_) .tf-lead .tf-from { justify-self: start; white-space: normal; line-height: 1.4; }
+
+  /* ---------- Barra de baixo: de ponta a ponta, colada embaixo ---------- */
+  html:not(#_) .rp .mobile-nav {
+    left: 0; right: 0; bottom: 0; width: auto; height: auto; min-height: var(--rx-bar-h);
+    padding: 7px 6px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 4px;
+    translate: none; transform: none;
+  }
+  html:not(#_) .rp .mobile-nav::before { inset: 0; clip-path: none; background: var(--cb-gray, #55555F); }   /* linha de cima, 3 px */
+  html:not(#_) .rp .mobile-nav::after { inset: 3px 0 0 0; clip-path: none; background: #fff; }
+  html:not(#_) .rp .mobile-nav a {
+    min-height: 50px; padding-block: 6px 8px; gap: 5px;
+    font-size: 8px; color: var(--cb-gray, #55555F);
+  }
+  /* Ícones pixel (grid 16×16, gerados de arte em texto): casa, pacotinho com os olhos do
+     Rasguinho, espadas cruzadas, troféu e fichário de cartas. Ficam no ::before de cada link,
+     pintados com a cor do texto; o SVG de traço fino do build fica escondido.
+     24 px = 1,5 px por pixel do ícone (3 px reais em tela 2x), sem borrar. */
+  html:not(#_) .rp .mobile-nav {
+  --rx-ic-inicio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h2v1h-2zM6 2h4v1h-4zM5 3h6v1h-6zM4 4h8v1h-8zM3 5h10v1h-10zM2 6h12v1h-12zM1 7h14v1h-14zM3 8h10v1h-10zM3 9h10v1h-10zM3 10h3v1h-3zM10 10h3v1h-3zM3 11h3v1h-3zM10 11h3v1h-3zM3 12h3v1h-3zM10 12h3v1h-3zM3 13h3v1h-3zM10 13h3v1h-3zM3 14h3v1h-3zM10 14h3v1h-3z'/%3E%3C/svg%3E");
+  --rx-ic-pacotes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM3 2h10v1h-10zM3 3h11v1h-11zM3 4h11v1h-11zM3 5h11v1h-11zM3 6h2v1h-2zM7 6h3v1h-3zM12 6h2v1h-2zM3 7h2v1h-2zM7 7h3v1h-3zM12 7h2v1h-2zM3 8h2v1h-2zM7 8h3v1h-3zM12 8h2v1h-2zM3 9h11v1h-11zM3 10h11v1h-11zM3 11h11v1h-11zM3 12h11v1h-11zM3 13h11v1h-11zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1z'/%3E%3C/svg%3E");
+  --rx-ic-arena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h2v1h-2zM14 1h2v1h-2zM0 2h3v1h-3zM13 2h3v1h-3zM1 3h3v1h-3zM12 3h3v1h-3zM2 4h3v1h-3zM11 4h3v1h-3zM3 5h3v1h-3zM10 5h3v1h-3zM4 6h3v1h-3zM9 6h3v1h-3zM5 7h6v1h-6zM6 8h4v1h-4zM5 9h6v1h-6zM4 10h3v1h-3zM9 10h3v1h-3zM1 11h2v1h-2zM4 11h2v1h-2zM10 11h2v1h-2zM13 11h2v1h-2zM1 12h4v1h-4zM11 12h4v1h-4zM2 13h2v1h-2zM12 13h2v1h-2zM1 14h4v1h-4zM11 14h4v1h-4zM1 15h1v1h-1zM4 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1z'/%3E%3C/svg%3E");
+  --rx-ic-evento: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h10v1h-10zM1 2h2v1h-2zM4 2h8v1h-8zM13 2h2v1h-2zM1 3h1v1h-1zM4 3h8v1h-8zM14 3h1v1h-1zM1 4h1v1h-1zM4 4h8v1h-8zM14 4h1v1h-1zM1 5h2v1h-2zM4 5h8v1h-8zM13 5h2v1h-2zM3 6h10v1h-10zM4 7h8v1h-8zM5 8h6v1h-6zM6 9h4v1h-4zM7 10h2v1h-2zM7 11h2v1h-2zM5 12h6v1h-6zM4 13h8v1h-8zM4 14h8v1h-8z'/%3E%3C/svg%3E");
+  --rx-ic-pasta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h12v1h-12zM2 3h2v1h-2zM7 3h2v1h-2zM12 3h2v1h-2zM1 4h3v1h-3zM7 4h2v1h-2zM12 4h2v1h-2zM2 5h2v1h-2zM7 5h2v1h-2zM12 5h2v1h-2zM2 6h2v1h-2zM7 6h2v1h-2zM12 6h2v1h-2zM2 7h12v1h-12zM1 8h13v1h-13zM2 9h2v1h-2zM7 9h2v1h-2zM12 9h2v1h-2zM2 10h2v1h-2zM7 10h2v1h-2zM12 10h2v1h-2zM2 11h2v1h-2zM7 11h2v1h-2zM12 11h2v1h-2zM1 12h3v1h-3zM7 12h2v1h-2zM12 12h2v1h-2zM2 13h12v1h-12z'/%3E%3C/svg%3E");
+  }
+  html:not(#_) .rp .mobile-nav a svg { display: none; }
+  html:not(#_) .rp .mobile-nav a::before {
+    content: ""; width: 24px; height: 24px;
+    background: currentColor;
+    -webkit-mask: var(--rx-ic) center / 100% 100% no-repeat;
+            mask: var(--rx-ic) center / 100% 100% no-repeat;
+  }
+  /* href pelo fim: o site usa "/packs", a home estática usa "https://rasgou.com/packs" */
+  html:not(#_) .rp .mobile-nav a:is([href="/"], [href$=".com/"]) { --rx-ic: var(--rx-ic-inicio); }
+  html:not(#_) .rp .mobile-nav a[href$="/packs"]  { --rx-ic: var(--rx-ic-pacotes); }
+  html:not(#_) .rp .mobile-nav a[href$="/arena"]  { --rx-ic: var(--rx-ic-arena); }
+  html:not(#_) .rp .mobile-nav a[href$="/evento"] { --rx-ic: var(--rx-ic-evento); }
+  html:not(#_) .rp .mobile-nav a[href$="/pasta"]  { --rx-ic: var(--rx-ic-pasta); }
+  html:not(#_) .rp .mobile-nav :is(a.on, a[aria-current=page]) {
+    background: #0A3FD0; color: #fff;
+    box-shadow: inset 0 -4px 0 #041A52;
+  }
+  /* sombra dura de 1 pixel do ícone no item escolhido */
+  html:not(#_) .rp .mobile-nav :is(a.on, a[aria-current=page])::before { filter: drop-shadow(1.5px 1.5px 0 #041A52); }
+  html:not(#_) .rp .mobile-nav a:not(.on):not([aria-current=page]):hover { background: rgb(0 0 0 / .06); color: #000; }
+
+  /* o fim da página não fica escondido atrás da barra */
+  html:not(#_) .footer { padding-bottom: calc(32px + var(--rx-bar-h) + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  html:not(#_) .hm .hx-cta .btn.primary svg { animation: none; }
+}
+
+/* ===========================================================================
+   Entrar / Criar conta no celular: folha que sobe de baixo (bottom sheet).
+   Só no celular (até 639 px); no computador continua o modal no centro.
+   Só o modal de conta (.modal-box.am); os outros modais ficam como estão.
+   Arrastar a alça para baixo fecha (movimento.js).
+   ========================================================================= */
+@media (max-width: 639px) {
+  html:not(#_) dialog.modal:has(> .modal-box.am) {
+    margin: auto 0 0; width: 100%; max-width: 100%; max-height: 94dvh; overflow: visible;
+  }
+  html:not(#_) dialog.modal > .modal-box.am {
+    width: 100%; max-width: none; max-height: 94dvh; margin: 0;
+    padding: 30px 22px calc(22px + env(safe-area-inset-bottom));
+    border-radius: 0; box-shadow: 0 -4px 0 #041A52;          /* sombra dura em cima, sem desfoque */
+    /* cantos de cima em escada de pixel, base reta colada na borda da tela */
+    clip-path: polygon(0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 4px, calc(100% - 8px) 4px, calc(100% - 8px) 8px, calc(100% - 4px) 8px, calc(100% - 4px) 12px, 100% 12px, 100% 100%, 0 100%);
+    animation: rx-folha-sobe .32s cubic-bezier(.2, .8, .2, 1) both;
+    touch-action: pan-y;
+  }
+  /* alça de arrastar */
+  html:not(#_) dialog.modal > .modal-box.am::before {
+    content: ""; position: absolute; top: 12px; left: 50%; translate: -50% 0;
+    width: 44px; height: 6px; background: rgba(255, 255, 255, .45);
+    clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  }
+  html:not(#_) dialog.modal > .modal-box.am.rx-folha-arrasta { animation: none; transition: none; }
+  html:not(#_) dialog.modal > .modal-box.am.rx-folha-volta { transition: translate .2s cubic-bezier(.2, .8, .2, 1); }
+  html:not(#_) dialog.modal:has(> .modal-box.am)::backdrop { background: rgba(4, 10, 40, .62); -webkit-backdrop-filter: none; backdrop-filter: none; }   /* sem vidro fosco */
+}
+@keyframes rx-folha-sobe { from { translate: 0 100%; } to { translate: 0 0; } }
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  html:not(#_) dialog.modal > .modal-box.am { animation: none; }
+}
+/* a ilustração do topo da folha é a área de arrastar: o dedo não rola a página ali */
+@media (max-width: 639px) {
+  html:not(#_) dialog.modal > .modal-box.am .am-top { touch-action: none; }
+}
+
+/* Entrar / Criar conta: sem as cartas e o mascote no topo (em todos os tamanhos).
+   A faixa .am-top vira a linha do título (conta.css) e, no celular, a área de arrastar a folha. */
+html:not(#_) .modal-box.am .am-top > * { display: none; }

@@ -7,24 +7,29 @@
 // Ordem: pacotes do mais barato ao mais caro → KVs 01..10 por raridade; o
 // 09-Eclipse fica de fora (são 9 pacotes para 10 KVs).
 // Para desligar: RX_KV_ON = false (o site volta ao pacote "rasgou" do build).
+// Nomes novos (2026-12-19): Treino, Selvagem, Fóssil, Lendário, Mítico, Elite, Shiny, Mega, Ultra
+// e Mestre. A API ainda manda os antigos; enhance/nomes.js troca antes de o site ler.
+// Imagens: enhance/packs-kv/<arquivo>.webp (WebP sem perda, 672×1014, ~45 KB) feitas dos PNGs
+// 896×1352 (~100 KB), que ficam na pasta como original. Embalagem fora da tela só carrega
+// quando chega perto da tela ou quando a página termina de abrir (kvSkins).
 // ---------------------------------------------------------------------------
 const RX_KV_ON = true;
 export const RX_KV = {
-  'Picote':       { file: 'picote',       kv: '01-mare',       priceMinor: 300, fc: '#0752E6', fc2: '#0A1F7A' },
-  'Faísca':       { file: 'faisca',       kv: '02-musgo',      priceMinor: 500, fc: '#2F8C3B', fc2: '#0B2412' },
+  'Treino':       { file: 'treino',      kv: '01-mare',       priceMinor: 300, fc: '#0752E6', fc2: '#0A1F7A' },
+  'Selvagem':     { file: 'selvagem',    kv: '02-musgo',      priceMinor: 500, fc: '#2F8C3B', fc2: '#0B2412' },
   'Vinco':        { file: 'vinco',        kv: '01-mare',       priceMinor: 849, fc: '#1E7BFF', fc2: '#0A1F7A' },
-  'Estalo':       { file: 'estalo',       kv: '03-terracota',  priceMinor: 1000, fc: '#B4552C', fc2: '#3A140C' },
+  'Fóssil':       { file: 'fossil',      kv: '03-terracota',  priceMinor: 1000, fc: '#B4552C', fc2: '#3A140C' },
   'Pique':        { file: 'pique',        kv: '02-musgo',      priceMinor: 1590, fc: '#4FAE45', fc2: '#0B2412' },
-  'Rasante':      { file: 'rasante',      kv: '04-abissal',    priceMinor: 1800, fc: '#12706F', fc2: '#020F14' },
-  'Rebote':       { file: 'rebote',       kv: '05-tempestade', priceMinor: 2500, fc: '#5233C4', fc2: '#0B0920' },
-  'Tranco':       { file: 'tranco',       kv: '04-abissal',    priceMinor: null, fc: '#12706F', fc2: '#020F14' },
+  'Lendário':     { file: 'lendario',    kv: '04-abissal',    priceMinor: 1800, fc: '#12706F', fc2: '#020F14' },
+  'Mítico':       { file: 'mitico',      kv: '05-tempestade', priceMinor: 2500, fc: '#5233C4', fc2: '#0B0920' },
+  'Elite':        { file: 'elite',       kv: '04-abissal',    priceMinor: null, fc: '#12706F', fc2: '#020F14' },
   'Reviravolta':  { file: 'reviravolta',  kv: '06-rubi',       priceMinor: 5000, fc: '#A9182F', fc2: '#1E0308' },
-  'Atalho':       { file: 'atalho',       kv: '08-prisma',     priceMinor: null, fc: '#FF9EE8', fc2: '#3C4070' },
+  'Shiny':        { file: 'shiny',       kv: '08-prisma',     priceMinor: null, fc: '#FF9EE8', fc2: '#3C4070' },
   'Alvoroço':     { file: 'alvoroco',     kv: '07-tesouro',    priceMinor: 10000, fc: '#C27C18', fc2: '#2A1604' },
   'Vertigem':     { file: 'vertigem',     kv: '06-rubi',       priceMinor: 14990, fc: '#CF233D', fc2: '#1E0308' },
-  'Estouro':      { file: 'estouro',      kv: '08-prisma',     priceMinor: 50000, fc: '#FF9EE8', fc2: '#3C4070' },
-  'Racha':        { file: 'racha',        kv: '07-tesouro',    priceMinor: 62990, fc: '#E3A027', fc2: '#2A1604' },
-  'Último Lacre': { file: 'ultimo-lacre', kv: '10-solar',      priceMinor: 500000, fc: '#FB8A1F', fc2: '#8C2505' },
+  'Mega':         { file: 'mega',        kv: '08-prisma',     priceMinor: 50000, fc: '#FF9EE8', fc2: '#3C4070' },
+  'Ultra':        { file: 'ultra',       kv: '07-tesouro',    priceMinor: 62990, fc: '#E3A027', fc2: '#2A1604' },
+  'Mestre':       { file: 'mestre',      kv: '10-solar',      priceMinor: 500000, fc: '#FB8A1F', fc2: '#8C2505' },
 };
 
 const app = document.querySelector('#app');
@@ -425,7 +430,7 @@ KV.ready = (async () => {
   // 1) os que já têm PNG
   const entries = items.map(o => {
     const k = RX_KV_ON && RX_KV[o.name];
-    return k ? { id: o.id, name: o.name, url: `${KV_PNG}${k.file}.png`, fc: k.fc, fc2: k.fc2, design: k.kv, generated: false }
+    return k ? { id: o.id, name: o.name, url: `${KV_PNG}${k.file}.webp`, fc: k.fc, fc2: k.fc2, design: k.kv, generated: false }
              : { id: o.id, name: o.name, url: null, design: null, generated: true };
   });
   // 2) os novos: desenho pela posição de preço, diferente dos vizinhos
@@ -474,6 +479,19 @@ if (app && RX_KV_ON) kvSkins(app);
 
 function kvSkins(app) {
   let frame = 0;
+  // Peso: só pede a imagem da embalagem que está perto da tela; as outras vêm depois que a
+  // página termina de abrir (load + ocioso), para não disputar banda com o que aparece primeiro.
+  const near = new WeakSet();
+  let all = false;
+  const seen = new IntersectionObserver(entries => {
+    let any = false;
+    for (const { target, isIntersecting } of entries) if (isIntersecting) { near.add(target); seen.unobserve(target); any = true; }
+    if (any) queue();
+  }, { rootMargin: '300px' });
+  const watched = new WeakSet();
+  const later = () => { all = true; queue(); };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(later, { timeout: 2500 }) : setTimeout(later, 800));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 
   // qual pacote é esta embalagem? Pelo link (id) ou pelo rótulo; o pacote do centro, pelo título da página.
   function entryFor(pouch) {
@@ -506,6 +524,10 @@ function kvSkins(app) {
       const item = pouch.closest('.ps-item');
       if (item && item.style.getPropertyValue('--fc') !== e.fc) { item.style.setProperty('--fc', e.fc); item.style.setProperty('--fc2', e.fc2); }
       if (pouch.dataset.rxKv === e.url && pouch.classList.contains('rx-kv')) continue;
+      if (!all && !near.has(pouch) && !pouch.classList.contains('rx-kv')) {   // longe da tela: espera
+        if (!watched.has(pouch)) { watched.add(pouch); seen.observe(pouch); }
+        continue;
+      }
       pouch.dataset.rxKv = e.url;
       pouch.classList.add('rx-kv');
       pouch.style.setProperty('--rx-kv', `url("${e.url}")`);
@@ -518,3 +540,4 @@ function kvSkins(app) {
   window.addEventListener('popstate', queue);
   queue();
 }
+

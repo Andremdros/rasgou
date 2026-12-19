@@ -27,10 +27,19 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const ramp = (cols, t, x, y) => { t = Math.max(0, Math.min(.9999, t)) * (cols.length - 1); const i = Math.floor(t); return (t - i) > bay(x, y) ? cols[i + 1] : cols[i]; };
 const BLUES = ['#071d78', '#0a2a9a', '#0b35bb', '#0a3fd0', '#1a52e0'];
+let SKY = BLUES;                      // faixas do céu; na abertura vêm das cores do pacote (?cor=&cor2=)
+
+// cores do pacote na abertura: 5 faixas do escuro (cor2) ao claro (cor), no mesmo jeito do azul
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(h || '');
+function packSky() {
+  const q = new URLSearchParams(location.search), c = q.get('cor'), c2 = q.get('cor2');
+  if (!hexOk(c) || !hexOk(c2)) return null;
+  return { faixas: [mix(c2, '#04061a', .35), c2, mix(c2, c, .5), c, mix(c, '#ffffff', .12)], fundo: mix(c2, '#04061a', .7) };
+}
 
   // carta: verso com Rasguinho ou frente holo; quanto mais longe, mais azulada
 function card(px, cx, cy, w, h, ang, face, fog, sd) {
-    const f = c => mix(c, '#0b2a9a', fog * .58);
+    const f = c => mix(c, SKY[1], fog * .58);   // névoa na cor do céu (azul na home, a do pacote na abertura)
     const ink = f('#06102e'), edge = f('#e8ecf6'), back = f('#2a3f9a'), oval = f('#5470cc'), top = f('#e8e2d0');
     const holo = ['#b08ad8', '#7aa8e8', '#7ad8c0', '#e8d48a', '#e88ab8'].map(f);
     const ca = Math.cos(ang), sa = Math.sin(ang), R = Math.ceil(Math.hypot(w, h) / 2) + 1;
@@ -59,7 +68,7 @@ function draw(W, H, avoid, cards = CARDS) {
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   // céu em faixas de dither + estrelas
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px(x, y, ramp(BLUES, y / H * 1.02, x, y));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px(x, y, ramp(SKY, y / H * 1.02, x, y));
   for (let i = 0; i < W * H / 650; i++) { const x = rnd() * W, y = rnd() * H * .45; if (!avoid(x, y, 1)) px(x, y, rnd() < .3 ? '#ffffff' : '#ffffff66'); }
 
   // nuvens com contorno
@@ -100,7 +109,10 @@ function mountOpening() {
   if (!layer) {
     layer = document.createElement('div'); layer.className = 'rx-sky';
     Object.assign(layer.style, { position: 'absolute', inset: '0', opacity: String(OPEN_OPACITY), backgroundRepeat: 'no-repeat' });
-    bg.replaceChildren(layer); bg.style.background = '#060918';      // tira os estilhaços do fundo antigo
+    const cor = packSky();
+    if (cor) SKY = cor.faixas;
+    bg.replaceChildren(layer); bg.style.background = cor ? cor.fundo : '#060918';      // tira os estilhaços do fundo antigo
+    if (cor) document.body.style.background = cor.fundo;
   }
   const Wpx = innerWidth, Hpx = innerHeight, key = `${Wpx}x${Hpx}`;
   if (layer.dataset.key === key) return;
@@ -123,7 +135,7 @@ function sprite(d, face, ang, sd) {          // carta pré-desenhada (uma vez) n
   card(px, R, R, w, h, ang, face, d, sd);
   return { c, R };
 }
-function startRain(layer, W, H) {
+function startRain(layer, W, H, holes = () => []) {
   let cv = layer.querySelector('canvas.rx-rain');
   if (!cv) {
     cv = document.createElement('canvas'); cv.className = 'rx-rain';
@@ -143,6 +155,7 @@ function startRain(layer, W, H) {
   const frame = () => {
     g.clearRect(0, 0, W, H);
     for (const c of cards) g.drawImage(c.sp.c, Math.round(c.x - c.sp.R), Math.round(c.y - c.sp.R));
+    for (const b of holes()) g.clearRect(b.l, b.t, b.r - b.l, b.b - b.t);   // celular: carta some atrás do texto
   };
   cancelAnimationFrame(layer._rain || 0);
   if (reducedMQ.matches) { frame(); return; }                      // movimento reduzido: fica parado
@@ -159,13 +172,13 @@ function startRain(layer, W, H) {
   layer._rain = requestAnimationFrame(tick);
 }
 
-function paint(layer, Wpx, Hpx, avoid, cards) {
+function paint(layer, Wpx, Hpx, avoid, cards, holes) {
   const W = Math.ceil(Wpx / S), H = Math.ceil(Hpx / S), small = draw(W, H, avoid, cards);
   const big = document.createElement('canvas'); big.width = W * S; big.height = H * S;
   const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(small, 0, 0, W * S, H * S);
   layer.style.backgroundImage = `url(${big.toDataURL()})`;
   layer.style.backgroundSize = `${W * S}px ${H * S}px`;
-  startRain(layer, W, H);
+  startRain(layer, W, H, holes);
 }
 
 const onHomePage = () => location.pathname === '/' || /rasgou-home-estatico/.test(location.pathname);
@@ -201,7 +214,21 @@ function mountHome() {
   }).filter(b => b.r > b.l && b.b > b.t);
   const avoid = (x, y, m) => boxes.some(b => x > b.l - m && x < b.r + m && y > b.t - m && y < b.b + m);
 
-  paint(layer, Wpx, Hpx, avoid, []);
+  // No celular o texto ocupa a largura toda e as cartas da chuva passam por trás dele.
+  // Antes a chuva era apagada em retângulos em cima do texto, mas os recortes pareciam um fundo
+  // azul atrás da headline. Agora as cartas passam inteiras e o título e o texto ganham um
+  // contorno pixel escuro (celular.css). Os recortes ficaram desligados (lista vazia).
+  const holeEls = [];
+  const holes = () => {
+    if (!holeEls.length) return [];
+    const lr = layer.getBoundingClientRect();
+    return holeEls.map(el => {
+      const r = el.getBoundingClientRect();
+      return { l: Math.floor((r.left - lr.left) / S) - 1, r: Math.ceil((r.right - lr.left) / S) + 1, t: Math.floor((r.top - lr.top) / S) - 1, b: Math.ceil((r.bottom - lr.top) / S) + 1 };
+    }).filter(b => b.r > b.l && b.b > b.t);
+  };
+
+  paint(layer, Wpx, Hpx, avoid, [], holes);
 }
 
 const isOpening = () => !!document.querySelector('#stage') && /abertura/.test(location.pathname);

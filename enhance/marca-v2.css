@@ -1,7 +1,7 @@
 /* =====================================================================
    Rasgou · marca v2 (vale para computador e celular)
-   - Cabeçalho: o rótulo "RASGOU" em pixel (pacote azul com textura clara e o Rasguinho)
-     no lugar do Rasguinho + nome separados. Arte em nyzor/logo/rasgou-logo-rotulo.png.
+   - Cabeçalho: logo sem o pacote de fundo (Rasguinho azul + "RASGOU" na Totem Pixel).
+     O rótulo antigo, com o pacote, continua em nyzor/logo/rasgou-logo-rotulo.png.
    - Título da página inicial ("ABRA SEU / PACOTE AGORA") na fonte Totem Pixel.
      A quebra de linha "ABRA SEU" / "PACOTE AGORA" vem de enhance/marca-v2.js.
    Para voltar ao que era: remova o <link> deste arquivo e o <script> do marca-v2.js no index.html.
@@ -12,12 +12,30 @@
 }
 
 /* ---------- Logo do cabeçalho ---------- */
+/* Versão sem o pacote de fundo: o rótulo em PNG (nyzor/logo/rasgou-logo-rotulo.png) ficava
+   ilegível no tamanho do cabeçalho. Agora é o Rasguinho chapado em azul + "RASGOU" em texto,
+   na Totem Pixel, com sombra dura. Para voltar ao rótulo, veja o histórico do git deste arquivo. */
 html:not(#_) .header .brand {
-  display: block; flex: none;
-  height: 52px; aspect-ratio: 356 / 172; width: auto;
-  background: url(/nyzor/logo/rasgou-logo-rotulo.png) left center / contain no-repeat;
+  --logo-ink: #0A3FD0; --logo-lo: #041A52;
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
+  text-decoration: none;
 }
-html:not(#_) .header .brand > :is(.mascot, .wordmark) { display: none; }
+html:not(#_) .header .brand > .mascot { display: none; }
+html:not(#_) .header .brand::before {
+  content: ""; flex: none; width: 34px; height: 34px;
+  background: var(--logo-ink);
+  -webkit-mask: url(/nyzor/mascote/rasguinho.svg) center / contain no-repeat;
+          mask: url(/nyzor/mascote/rasguinho.svg) center / contain no-repeat;
+  filter: drop-shadow(2px 2px 0 var(--logo-lo));
+}
+html:not(#_) .header .brand > .wordmark {
+  display: block;
+  font-family: "Totem Pixel", var(--display, "Russo One"), sans-serif;
+  font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  color: var(--logo-ink);
+  text-shadow: 2px 2px 0 var(--logo-lo);
+}
 
 /* ---------- Título da página inicial ---------- */
 html:not(#_) .hx-title,
@@ -25,7 +43,31 @@ html:not(#_) .hx-title span {
   font-family: "Totem Pixel", var(--display, "Russo One"), sans-serif;
   font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: none;
 }
+/* "AGORA": o azul-claro do build (#9FD0FF) se perdia no fundo azul.
+   Amarelo da marca (o mesmo do botão de abrir pacote) com sombra dura sem desfoque. */
+html:not(#_) .hx-title span {
+  color: #FFD25A;
+  text-shadow: 0.06em 0.06em 0 #041A52;
+}
+
+/* Legibilidade (2026-12-19): a Totem Pixel desenha cada letra num grid em que 1 pixel da fonte
+   vale 0,07 em. Em 21 px ou 28 px esse pixel cai em fração de pixel da tela e as letras borram.
+   Os tamanhos abaixo são múltiplos exatos (100/7 px = 1 pixel da fonte por pixel CSS):
+   28,571 px no computador (2 px por pixel da fonte) e 21,429 px no celular (1,5 px = 3 px reais
+   em tela 2x). Espaço de 1 pixel da fonte entre as letras e SEM sombra: a sombra escura grudava
+   nas letras e embolava o desenho (comparei atual × sem sombra × marinho × rótulo azul; sem
+   sombra no azul da marca foi a mais limpa). A sombra dura fica no Rasguinho. */
+html:not(#_) .header .brand > .wordmark {
+  font-size: calc(200px / 7);
+  letter-spacing: 0.07em;
+  color: #0A3FD0;
+  text-shadow: none;
+  text-rendering: optimizeSpeed;
+}
+html:not(#_) .header .brand::before { width: 32px; height: 32px; }
 
 @media (max-width: 639px) {
-  html:not(#_) .header .brand { height: 40px; }
+  html:not(#_) .header .brand { gap: 7px; }
+  html:not(#_) .header .brand::before { width: 27px; height: 27px; }
+  html:not(#_) .header .brand > .wordmark { font-size: calc(150px / 7); }
 }

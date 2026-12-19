@@ -734,7 +734,9 @@ function demoOpening() {
     if (!kv?.design) return;                                   // pacote sem KV: deixa o comportamento do site
     e.preventDefault(); e.stopPropagation();
     const back = location.pathname;
-    location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}`;
+    // cor e cor2: o fundo da abertura fica nas cores do pacote (ceu-cartas.js), como a página dele
+    const cores = kv.fc && kv.fc2 ? `&cor=${encodeURIComponent(kv.fc)}&cor2=${encodeURIComponent(kv.fc2)}` : '';
+    location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}${cores}`;
   }, true);
 }
 
@@ -764,6 +766,83 @@ function blockPanel() {
   queue();
 }
 
+/* ---------- 6. chances dentro do botão "Ver chances" ------------------------------------------
+   As faixas de valor e chance ficam fechadas; um botão no painel abre e fecha (aria-expanded).
+   Aberto ou fechado vale para todos os pacotes até recarregar a página. */
+let refit = () => {};
+function oddsToggle() {
+  let aberto = false, frame = 0;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'rx-odds-btn'; btn.setAttribute('aria-controls', 'rx-odds');
+  btn.innerHTML = '<i class="pd-gem" aria-hidden="true"></i><span class="rx-odds-t"></span><small class="rx-odds-s"></small><i class="rx-odds-seta" aria-hidden="true"></i>';
+  const pinta = () => {
+    const buy = document.querySelector('.pd-buy');
+    const odds = buy?.querySelectorAll('.pd-odd') || [];
+    btn.setAttribute('aria-expanded', String(aberto));
+    btn.querySelector('.rx-odds-t').textContent = aberto ? 'Esconder chances' : 'Ver chances';
+    const top = buy?.querySelector('.pd-odd.rx-top b')?.textContent;
+    btn.querySelector('.rx-odds-s').textContent = top ? `${odds.length} faixas · mais provável ${top}` : `${odds.length} faixas de valor`;
+  };
+  const place = () => {
+    frame = 0;
+    const buy = document.querySelector('.pd-buy'), list = buy?.querySelector('.pd-odds');
+    if (!list) return;
+    list.id = 'rx-odds';
+    if (btn.nextElementSibling !== list) list.before(btn);
+    buy.classList.toggle('rx-odds-on', aberto);
+    pinta();
+  };
+  btn.addEventListener('click', () => {
+    aberto = !aberto;
+    const buy = document.querySelector('.pd-buy');
+    buy?.classList.toggle('rx-odds-on', aberto);
+    if (aberto && !reduced()) {                   // as faixas entram uma depois da outra
+      buy.querySelectorAll('.pd-odd').forEach(o => { o.classList.remove('rx-odd-entra'); void o.offsetWidth; o.classList.add('rx-odd-entra'); });
+    }
+    pinta(); refit();
+  });
+  const queue = () => { if (!frame) frame = requestAnimationFrame(place); };
+  new MutationObserver(queue).observe(app, { subtree: true, childList: true, characterData: true });
+  queue();
+}
+
+/* ---------- 7. linha do topo: título "Pacotes" à esquerda e "O que pode vir" à direita ---------
+   Abre a lista com todas as cartas do pacote ("Ver todas as cartas"). Se a pessoa chegou com
+   #o-que-pode-vir no endereço (botão da lista de pacotes no celular), a lista abre sozinha. */
+function verCartas() {
+  let frame = 0;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'rx-ver-cartas';
+  btn.innerHTML = '<i aria-hidden="true"></i><span>O que pode vir</span>';
+  const abre = () => {
+    const all = document.querySelector('.rx-all-btn');
+    if (all) { all.click(); return true; }
+    const sec = [...document.querySelectorAll('.pd-sec')].find(s => /pode vir/i.test(s.querySelector('h2, h3')?.textContent || ''));
+    sec?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    return !!sec;
+  };
+  btn.addEventListener('click', abre);
+  const titulo = document.createElement('p');
+  titulo.className = 'rx-pd-titulo'; titulo.setAttribute('role', 'heading'); titulo.setAttribute('aria-level', '2');
+  titulo.textContent = 'Pacotes';
+  const place = () => {
+    frame = 0;
+    if (!onPackPage()) return;
+    const back = document.querySelector('.pd > .pd-back');
+    if (back && back.nextElementSibling !== btn) back.after(btn);
+    // no lugar do "← Pacotes" (escondido no CSS) fica só o título "Pacotes", sem voltar
+    if (back && back.previousElementSibling !== titulo) back.before(titulo);
+    if (location.hash === '#o-que-pode-vir' && document.querySelector('.rx-all-btn') && !document.querySelector('.rx-all-dlg[open], dialog[open]')) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      setTimeout(abre, 350);
+    }
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(place); };
+  new MutationObserver(queue).observe(app, { subtree: true, childList: true });
+  addEventListener('popstate', queue);
+  queue();
+}
+
 /* ---------- 5. valores grandes não cortam: o texto encolhe até caber ----------------------------
    O total do "Abrir por" (ex.: R$ 50.000,00 em 10x) e as faixas de valor das chances
    ficam menores quando não cabem, em vez de serem cortados com "…". */
@@ -771,6 +850,7 @@ function fitValues() {
   let frame = 0;
   // encolhe até `min`; se ainda não couber e `wrap`, quebra em 2 linhas (ex.: "R$ 25.001 a / R$ 138.000")
   const shrink = (el, box, min, wrap = false) => {
+    if (!el.getClientRects().length) return;      // escondido (chances fechadas): mede quando abrir
     el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.textOverflow = '';
     let fs = parseFloat(getComputedStyle(el).fontSize);
     // quando o próprio elemento é a caixa, mede o texto (a sobra pode invadir o padding sem aparecer no scrollWidth)
@@ -797,8 +877,10 @@ function fitValues() {
     }
     for (const r of document.querySelectorAll('.pd-buy .pd-odd:not(.rx-top) .pd-odd-range')) shrink(r, r, 9, true);
     for (const r of document.querySelectorAll('.pd-buy .pd-odd.rx-top .pd-odd-range')) shrink(r, r, 8, true);
+    for (const b of document.querySelectorAll('.pd-buy .pd-range b')) shrink(b, b, 8);   // blocos de menor/maior valor
   };
   const queue = () => { if (!frame) frame = requestAnimationFrame(run); };
+  refit = queue;
   new MutationObserver(queue).observe(app, { subtree: true, childList: true, characterData: true });
   addEventListener('resize', queue);
   document.fonts?.ready.then(queue);
@@ -807,4 +889,4 @@ function fitValues() {
 }
 
 // liga tudo (no fim do arquivo, depois de todas as declarações)
-if (app) { packBackground(); packSwap(); cardReel(); demoOpening(); blockPanel(); fitValues(); }
+if (app) { packBackground(); packSwap(); cardReel(); demoOpening(); blockPanel(); oddsToggle(); verCartas(); fitValues(); }

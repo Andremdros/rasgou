@@ -1,0 +1,119 @@
+// Rasgou · modal de conta: "Esqueci a senha" (estilo em enhance/conta.css).
+// - Na aba Entrar aparece o link "Esqueci a senha" embaixo do botão.
+// - Ele troca o conteúdo do modal por "Recuperar senha": campo de e-mail (já preenchido com o
+//   que a pessoa digitou no login) e "Enviar link".
+// - O envio faz POST em ROTA com { email }. A resposta é sempre a mesma, exista ou não a conta,
+//   para não revelar quais e-mails estão cadastrados.
+// ATENÇÃO: o build atual do site só tem /v1/auth/login e /v1/auth/register. A rota abaixo
+// precisa existir no back-end; até lá o envio mostra "Não conseguimos enviar agora".
+// No computador (900 px ou mais) o modal fica na horizontal: à esquerda um painel com o pacote
+// de presente e o que a pessoa ganha; à direita o formulário (estilo em conta.css).
+import { KV } from './packs.js';
+
+const ROTA = '/v1/auth/forgot-password';
+const app = document.querySelector('#app');
+const MASCOTE = new URL('../nyzor/mascote/rasguinho.svg', import.meta.url).href;
+
+// painel da esquerda (só no computador): pacote mais barato do catálogo, Rasguinho e 3 vantagens
+function arte() {
+  const a = document.createElement('aside');
+  a.className = 'rx-am-arte';
+  a.innerHTML = `
+    <div class="rx-am-cena" aria-hidden="true">
+      <i class="rx-am-brilho b1"></i><i class="rx-am-brilho b2"></i><i class="rx-am-brilho b3"></i>
+      <img class="rx-am-pacote" alt="" hidden>
+      <img class="rx-am-mascote" src="${MASCOTE}" alt="">
+    </div>
+    <p class="rx-am-selo"><span class="cad">Presente de boas-vindas</span><span class="ent">Bom te ver de novo</span></p>
+    <p class="rx-am-t"><span class="cad">Seu primeiro pacote é por nossa conta</span><span class="ent">Seus pacotes estão te esperando</span></p>
+    <ul class="rx-am-lista">
+      <li>1 carta física em cada pacote</li>
+      <li>Chances de cada raridade antes de abrir</li>
+      <li>Sorteio verificável, com entrega em casa</li>
+    </ul>`;
+  KV.ready.then(k => {
+    const o = k?.order?.[0]; if (!o?.url) return;
+    const img = a.querySelector('.rx-am-pacote'); img.src = o.url; img.hidden = false;
+  }).catch(() => {});
+  return a;
+}
+
+const OK = 'Pronto! Se existir uma conta com esse e-mail, o link para criar uma senha nova chega em alguns minutos. Confira também a caixa de spam.';
+const ERRO = 'Não conseguimos enviar agora. Tente de novo em alguns minutos.';
+
+function monta(box) {
+  if (box.rxConta) return box.rxConta;
+  const link = document.createElement('button');
+  link.type = 'button'; link.className = 'rx-esqueci-link'; link.textContent = 'Esqueci a senha';
+
+  const painel = document.createElement('div');
+  painel.className = 'rx-esqueci';
+  painel.innerHTML = `
+    <p class="rx-esq-txt">Digite o e-mail da sua conta. Se ele estiver cadastrado, enviamos um link para você criar uma senha nova.</p>
+    <p class="rx-esq-msg" role="status" aria-live="polite"></p>
+    <form class="rx-esq-form" novalidate>
+      <label class="me-field"><span>E-mail</span>
+        <input class="me-in" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></label>
+      <button class="me-btn gold lg block" type="submit">Enviar link</button>
+    </form>
+    <button type="button" class="rx-esqueci-voltar">← Voltar para entrar</button>`;
+  const form = painel.querySelector('form'), input = form.querySelector('input'), enviar = form.querySelector('button');
+  const msg = painel.querySelector('.rx-esq-msg');
+
+  const reset = () => {
+    box.classList.remove('rx-esq-on'); painel.classList.remove('rx-esq-ok');
+    msg.textContent = ''; msg.classList.remove('rx-erro');
+  };
+  link.addEventListener('click', () => {
+    reset();
+    input.value = box.querySelector('form:not(.rx-esq-form) input[type=email]')?.value || '';
+    box.classList.add('rx-esq-on');
+    input.focus();
+  });
+  painel.querySelector('.rx-esqueci-voltar').addEventListener('click', () => {
+    reset();
+    box.querySelector('form:not(.rx-esq-form) input[type=email]')?.focus();
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!input.checkValidity()) { input.reportValidity(); return; }
+    enviar.disabled = true; enviar.textContent = 'Enviando';
+    msg.textContent = ''; msg.classList.remove('rx-erro');
+    try {
+      const r = await fetch(ROTA, {
+        method: 'POST', credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: input.value.trim() }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      painel.classList.add('rx-esq-ok');
+      msg.textContent = OK;
+    } catch {
+      msg.classList.add('rx-erro');
+      msg.textContent = ERRO;
+    } finally {
+      enviar.disabled = false; enviar.textContent = 'Enviar link';
+    }
+  });
+  box.closest('dialog')?.addEventListener('close', reset);
+  return (box.rxConta = { link, painel, lado: arte() });
+}
+
+// o site pode recriar o conteúdo do modal (troca de aba): recoloca o link logo depois do
+// formulário de login e o painel no fim da caixa
+function place() {
+  for (const box of document.querySelectorAll('dialog .modal-box.am')) {
+    const { link, painel, lado } = monta(box);
+    if (box.firstElementChild !== lado) box.prepend(lado);
+    const form = box.querySelector(':scope > form:not(.rx-esq-form)');
+    if (form && form.nextElementSibling !== link) form.after(link);
+    if (painel.parentElement !== box) box.append(painel);
+  }
+}
+
+if (app) {
+  let frame = 0;
+  new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; place(); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  place();
+}

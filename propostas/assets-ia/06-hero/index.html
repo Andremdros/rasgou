@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lote 06 · Hero do celular</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("/nyzor/fonts/inter-latin.ttf") format("truetype"); font-weight: 100 900; }
+  @font-face { font-family: "Totem Pixel"; src: url("/nyzor/fonts/TotemPixel-Regular.ttf") format("truetype"); }
+  :root { --deep: #041A52; --blue: #0A3FD0; --ink: #2A1A00; --gold: #FFD25A; --gold-lo: #C9970A; --mist: #C9D8FF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #071D78; color: #fff; font: 15px/1.5 Inter, system-ui, sans-serif; }
+  header, footer { max-width: 1320px; margin: 0 auto; padding: 28px 16px 8px; }
+  footer { padding: 8px 16px 40px; color: var(--mist); font-size: 13px; }
+  h1 { font: 400 clamp(28px, 6vw, 44px)/1 "Totem Pixel", sans-serif; margin: 0 0 10px; text-shadow: 3px 3px 0 var(--deep); }
+  header p { margin: 0 0 6px; color: var(--mist); max-width: 760px; }
+  .toggle { display: inline-flex; gap: 6px; margin-top: 14px; }
+  .toggle button { border: 0; padding: 10px 14px; font: 400 15px/1 "Totem Pixel", sans-serif; text-transform: uppercase;
+    background: var(--deep); color: var(--mist); box-shadow: 3px 3px 0 #000; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: #fff; color: var(--deep); }
+  .toggle button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 28px 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  figure { margin: 0; display: grid; gap: 10px; }
+  figcaption { display: grid; gap: 2px; }
+  figcaption b { font: 400 18px/1.1 "Totem Pixel", sans-serif; text-transform: uppercase; }
+  figcaption span { color: var(--mist); font-size: 13px; }
+
+  /* moldura de celular (proporção de 390 × 844) */
+  .phone { position: relative; aspect-ratio: 390 / 844; background: var(--deep); border: 4px solid #000; box-shadow: 6px 6px 0 #000;
+    overflow: hidden; container-type: inline-size; }
+  .phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+  .phone .miss { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; color: var(--mist); font-size: 13px; }
+  .over { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 8cqw 6cqw 7cqw; pointer-events: none; }
+  .t { font: 400 12.5cqw/0.95 "Totem Pixel", sans-serif; text-align: center; margin: 0; text-shadow: 0.06em 0.06em 0 var(--deep); }
+  .t span { color: var(--gold); }
+  .bottom { display: grid; gap: 4cqw; }
+  .sub { margin: 0; text-align: center; font: 600 4.1cqw/1.4 Inter, sans-serif; color: #E4ECFF; text-shadow: 1px 1px 0 var(--deep); }
+  .cta { display: grid; place-items: center; min-height: 15cqw; background: var(--gold); color: var(--ink);
+    box-shadow: inset 0 -1.2cqw 0 var(--gold-lo), 1cqw 1cqw 0 var(--deep); font: 400 5.6cqw/1 "Totem Pixel", sans-serif; text-transform: uppercase; }
+  body.so-arte .over { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hero do celular · 15 propostas</h1>
+  <p>Artes geradas pelo Codex CLI (lote 06, 2026-12-19) em pixel art, com a paleta fechada do site. Cada uma está numa moldura de celular de 390 × 844, com o título, o texto e o botão amarelo por cima, como ficariam no site. O título, o texto e o botão são código, não fazem parte da imagem.</p>
+  <p>Prompts em <code>PROMPTS-PROPOSTA.md</code> e <code>prompts/</code>; registro de cada geração em <code>PROMPTS.md</code>.</p>
+  <div class="toggle" role="group" aria-label="Mostrar">
+    <button type="button" aria-pressed="true" data-v="tudo">Com texto</button>
+    <button type="button" aria-pressed="false" data-v="arte">Só a arte</button>
+  </div>
+</header>
+<main id="grid"></main>
+<footer>As cartas aparecem só de costas e os pacotes têm o círculo vazio: nada de franquia na arte. Uso interno, para escolher a direção.</footer>
+<script>
+const ITENS = [
+  ['01-pacote-gigante-rasgando', 'Pacote gigante rasgando', 'A tira do topo sendo arrancada, com o Rasguinho no ombro do pacote'],
+  ['02-rasguinho-rasga-tela', 'Rasguinho rasga a tela', 'O mascote rasga a própria imagem e espia pelo rasgo'],
+  ['03-chuva-de-pacotes', 'Chuva de pacotes', 'Pacotes caindo em três profundidades'],
+  ['04-leque-de-cartas', 'Leque de cartas', 'Pacote abrindo com 7 cartas em leque'],
+  ['05-maquina-de-pacotes', 'Máquina de pacotes', 'Máquina de venda soltando um pacote'],
+  ['06-arcade', 'Fliperama', 'Pacote abrindo na tela do fliperama'],
+  ['07-bau-do-tesouro', 'Baú do tesouro', 'Baú cheio de pacotes e cartas'],
+  ['08-onda-de-pacotes', 'Onda de pacotes', 'Onda gráfica levando pacotes'],
+  ['09-raio-parte-o-pacote', 'Raio parte o pacote', 'Um raio parte o pacote ao meio'],
+  ['10-pedestal', 'Pedestal', 'Pacote num pedestal, como prêmio'],
+  ['11-cidade-a-noite', 'Cidade à noite', 'Outdoor de pacote numa cidade pixel'],
+  ['12-surfando-na-carta', 'Surfando na carta', 'Rasguinho surfando numa carta'],
+  ['13-festa-de-rasguinhos', 'Festa de Rasguinhos', 'Cinco Rasguinhos comemorando um pacote aberto'],
+  ['14-pacote-foguete', 'Pacote foguete', 'O pacote vira foguete e decola'],
+  ['15-picote-gigante', 'Picote gigante', 'Close no picote: o pacote rasgado mostra as cartas'],
+];
+const grid = document.getElementById('grid');
+grid.innerHTML = ITENS.map(([id, nome, desc], i) => `
+  <figure>
+    <div class="phone">
+      <img src="${id}.png" alt="Proposta ${i + 1}: ${desc}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'miss',textContent:'Ainda não gerada: ${id}.png'}))">
+      <div class="over" aria-hidden="true">
+        <p class="t">ABRA SEU<br>PACOTE <span>AGORA</span></p>
+        <div></div>
+        <div class="bottom">
+          <p class="sub">Abra pacotes na tela, colecione e troque cartas reais. Tudo pelo site, com entrega na sua casa.</p>
+          <div class="cta">Abrir um pacote →</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>${String(i + 1).padStart(2, '0')} · ${nome}</b><span>${desc}</span></figcaption>
+  </figure>`).join('');
+document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  document.body.classList.toggle('so-arte', b.dataset.v === 'arte');
+}));
+</script>
+</body>
+</html>

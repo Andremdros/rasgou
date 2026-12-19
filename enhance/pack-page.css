@@ -165,7 +165,7 @@ html.rx-pd .pd-buy h1 {
 }
 html.rx-pd .pd-buy h1::after {
   content: "1 CARTA FÍSICA"; flex: none; padding: 7px 9px; background: #FFD25A; color: var(--pk2);
-  font: 400 8px/1 var(--px-font); text-shadow: none; letter-spacing: 0;
+  font: 800 10px/1 Inter, system-ui, sans-serif; text-shadow: none; letter-spacing: .04em;   /* Inter: a fonte pixel não tem o Í */
 }
 html.rx-pd .pd-buy .pd-range {
   grid-column: 1 / -1; margin: -8px 0 0; padding: 8px 16px 16px; background: var(--blk); box-shadow: inset 0 -4px 0 var(--blk-lo);
@@ -506,3 +506,145 @@ html.rx-pd .pd-buy .btn.white .money { flex: none; white-space: nowrap; }
 
 /* na faixa mais provável, deixa espaço para a porcentagem grande (no celular ela encostava no valor) */
 @media (max-width: 720px) { html.rx-pd .pd-buy .pd-odd.rx-top .pd-odd-range { padding-right: 128px; } }
+
+/* ===========================================================================
+   Chances dentro do botão "Ver chances" (pack-page.js, oddsToggle).
+   Fechado: só o botão, com o resumo (quantas faixas e a mais provável).
+   Aberto: as faixas aparecem logo abaixo, entrando em passos.
+   ========================================================================= */
+html.rx-pd .pd-buy:not(.rx-odds-on) .pd-odd { display: none; }
+html.rx-pd .pd-buy .rx-odds-btn {
+  order: 3; grid-column: 1 / -1; position: relative;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px; align-items: center;
+  width: 100%; min-height: 64px; margin: 0; padding: 14px 16px 18px; border: 0; cursor: pointer; text-align: left;
+  background: var(--blk); color: #fff; box-shadow: inset 0 -4px 0 var(--blk-lo);
+  clip-path: var(--rx-step); font-family: var(--px-font);
+}
+html.rx-pd .pd-buy .rx-odds-btn:hover { background: var(--blk-hi); }
+html.rx-pd .pd-buy .rx-odds-btn:active, html.rx-pd .pd-buy .rx-odds-btn.rx-aperta { translate: 0 2px; box-shadow: inset 0 -2px 0 var(--blk-lo); }
+html.rx-pd .pd-buy .rx-odds-btn:focus-visible { outline: 3px solid #FFD25A; outline-offset: -3px; }
+html.rx-pd .pd-buy .rx-odds-btn .pd-gem { grid-row: 1 / 3; position: static; width: 14px; height: 14px; border-radius: 0; background: #FFD25A; rotate: 45deg; box-shadow: 2px 2px 0 var(--pk2); }
+html.rx-pd .pd-buy .rx-odds-t { font: 400 13px/1 var(--px-font); text-transform: uppercase; text-shadow: 2px 2px 0 var(--pk2); }
+html.rx-pd .pd-buy .rx-odds-s { grid-column: 2; font: 400 8px/1.4 var(--px-font); color: var(--soft); }
+/* seta pixel (5 degraus) que vira quando abre */
+html.rx-pd .pd-buy .rx-odds-seta {
+  grid-row: 1 / 3; grid-column: 3; width: 14px; height: 8px; background: #FFD25A;
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 85.7% 25%, 85.7% 50%, 71.4% 50%, 71.4% 75%, 57.1% 75%, 57.1% 100%, 42.9% 100%, 42.9% 75%, 28.6% 75%, 28.6% 50%, 14.3% 50%, 14.3% 25%, 0 25%);
+  transition: rotate .2s steps(2, end);
+}
+html.rx-pd .pd-buy .rx-odds-btn[aria-expanded="true"] { background: var(--blk-hi); box-shadow: inset 0 -4px 0 var(--blk); }
+html.rx-pd .pd-buy .rx-odds-btn[aria-expanded="true"] .rx-odds-seta { rotate: 180deg; }
+/* faixas entram em passos, uma depois da outra (ordem visual: 3, 4, 5) */
+html.rx-pd .pd-buy .pd-odd.rx-odd-entra { animation: rx-odd-entra .24s steps(3, jump-end) both; }
+html.rx-pd .pd-buy .pd-odd.rx-odd-entra.rx-top { animation-delay: 60ms; }
+html.rx-pd .pd-buy .pd-odd.rx-odd-entra:not(.rx-before):not(.rx-top) { animation-delay: 120ms; }
+@keyframes rx-odd-entra { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 720px) {
+  html.rx-pd .pd-buy .rx-odds-t { font-size: 11px; }
+  html.rx-pd .pd-buy .rx-odds-s { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rx-pd .pd-buy .pd-odd.rx-odd-entra { animation: none; }
+  html.rx-pd .pd-buy .rx-odds-seta { transition: none; }
+}
+
+/* ===========================================================================
+   Pacote flutuando: o pacote em destaque no palco sobe e desce devagar,
+   com a sombra dura se afastando quando ele sobe (sem desfoque, sem giro rápido).
+   ========================================================================= */
+.rx-car-item.is-main img { animation: rx-flutua 3.2s ease-in-out infinite; }
+@keyframes rx-flutua {
+  0%, 100% { translate: 0 0;     rotate: -1deg; filter: drop-shadow(6px 8px 0 #00000059); }
+  50%      { translate: 0 -14px; rotate: 1deg;  filter: drop-shadow(10px 22px 0 #00000040); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-car-item.is-main img { animation: none; }
+}
+
+/* ===========================================================================
+   Menor e maior valor em dois blocos (a frase "1 carta Pokémon física, de X até Y"
+   continua no HTML para leitores de tela; na tela ficam só os dois valores com rótulo).
+   Os números seguem contando na troca de pacote, porque são os mesmos <b> do site.
+   ========================================================================= */
+html.rx-pd .pd-buy .pd-range {
+  /* o texto solto da frase vira célula anônima da grade: os dois valores ficam fixos na linha 1
+     e o texto (tamanho 0) cai numa linha 2 de altura 0 */
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-auto-rows: 0; column-gap: 8px; row-gap: 0;
+  padding: 12px 12px 16px; font-size: 0; line-height: 0;
+}
+html.rx-pd .pd-buy .pd-range b {
+  display: flex; flex-direction: column; gap: 9px; padding: 11px 12px 12px; min-width: 0; overflow: hidden;
+  background: var(--well); box-shadow: inset 0 -3px 0 color-mix(in oklab, var(--well) 60%, #000);
+  clip-path: var(--rx-step-s);
+  font: 400 15px/1 var(--px-font); color: #fff; white-space: nowrap;
+}
+html.rx-pd .pd-buy .pd-range b::before {
+  font: 400 7px/1.3 var(--px-font); color: var(--soft); white-space: normal; letter-spacing: .02em;
+}
+html.rx-pd .pd-buy .pd-range b:first-of-type { grid-area: 1 / 1; }
+html.rx-pd .pd-buy .pd-range b:last-of-type { grid-area: 1 / 2; }
+html.rx-pd .pd-buy .pd-range b:first-of-type::before { content: "▼ MENOR VALOR"; }
+html.rx-pd .pd-buy .pd-range b:last-of-type { color: #FFD25A; background: color-mix(in oklab, var(--well) 70%, #6A4A18); }
+html.rx-pd .pd-buy .pd-range b:last-of-type::before { content: "▲ MAIOR VALOR"; color: #F3E3B8; }
+@media (max-width: 720px) {
+  html.rx-pd .pd-buy .pd-range b { font-size: 12px; padding: 10px; }
+}
+
+/* ===========================================================================
+   Celular: o botão de abrir na primeira dobra.
+   Ordem: nome, menor/maior valor, quantidade, "Abrir por", "Testar grátis",
+   depois o botão "Ver chances" com as faixas, e as garantias por último.
+   O palco fica um pouco mais baixo para sobrar espaço.
+   ========================================================================= */
+@media (max-width: 720px) {
+  html.rx-pd .pd-stage .pd-main { --w: 180px; }
+  html.rx-pd .pd-top { row-gap: 20px; }
+  html.rx-pd .pd-buy .pd-qty { order: 3; }
+  html.rx-pd .pd-buy .btn.white { order: 4; }
+  html.rx-pd .pd-buy .pd-sub { order: 5; }
+  html.rx-pd .pd-buy .rx-odds-btn { order: 6; }
+  html.rx-pd .pd-buy .pd-odd.rx-before { order: 7; }
+  html.rx-pd .pd-buy .pd-odd.rx-top { order: 8; }
+  html.rx-pd .pd-buy .pd-odd:not(.rx-before):not(.rx-top) { order: 9; }
+  html.rx-pd .pd-buy .pd-note { order: 10; }
+}
+
+/* ===========================================================================
+   "O que pode vir": botão na linha do "← Pacotes", do lado direito (pack-page.js, verCartas).
+   Abre a lista com todas as cartas do pacote.
+   ========================================================================= */
+html.rx-pd .pd { position: relative; }
+html.rx-pd .pd > .pd-back { display: none; }          /* sem botão de voltar: o título "Pacotes" fica no lugar */
+html.rx-pd .pd > .rx-pd-titulo {
+  display: flex; align-items: center; min-height: 36px; margin: 0 0 8px; padding-right: 190px;
+  font: 400 calc(200px / 7) / 1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase;
+  color: #fff; text-shadow: 3px 3px 0 #041A52; -webkit-font-smoothing: none;
+}
+html.rx-pd .pd > .rx-ver-cartas {
+  position: absolute; top: 0; right: 0; z-index: 6;
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 4px; border: 0; cursor: pointer;
+  background: color-mix(in oklab, var(--rx-pd-b) 45%, #05081f); color: #fff;
+  box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--rx-pd-b) 25%, #02030c);
+  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  font: 400 9px/1 'Press Start 2P', monospace; text-transform: uppercase; white-space: nowrap;
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html.rx-pd .pd > .rx-ver-cartas:hover { background: color-mix(in oklab, var(--rx-pd-b) 60%, #05081f); }
+html.rx-pd .pd > .rx-ver-cartas:active { translate: 0 2px; box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--rx-pd-b) 25%, #02030c); }
+html.rx-pd .pd > .rx-ver-cartas:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; clip-path: none; }
+/* ícone: duas cartas pixel, uma atrás da outra */
+html.rx-pd .pd > .rx-ver-cartas i { position: relative; width: 14px; height: 14px; flex: none; }
+html.rx-pd .pd > .rx-ver-cartas i::before, html.rx-pd .pd > .rx-ver-cartas i::after {
+  content: ""; position: absolute; width: 9px; height: 12px; box-shadow: inset 0 0 0 2px #FFD25A;
+}
+html.rx-pd .pd > .rx-ver-cartas i::before { left: 5px; top: 0; opacity: .6; }
+html.rx-pd .pd > .rx-ver-cartas i::after { left: 0; top: 2px; background: color-mix(in oklab, var(--rx-pd-b) 45%, #05081f); }
+
+/* "Abrir grátis" (pacote de presente do cadastro): o mesmo botão branco, sem a etiqueta de preço;
+   o texto fica no centro e em amarelo-ouro de destaque. */
+html.rx-pd .pd-buy .btn.white:not(:has(.money)) {
+  justify-content: center; background: #FFD25A; color: #2A1A00; box-shadow: inset 0 -5px 0 #C9970A;
+  font: 400 calc(200px / 7) / 1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase;
+}
+html.rx-pd .pd-buy .btn.white:not(:has(.money)):hover:not(:disabled) { background: #FFDD80; }

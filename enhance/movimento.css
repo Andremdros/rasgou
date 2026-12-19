@@ -1,0 +1,75 @@
+/* =====================================================================
+   Rasgou · movimento: transição entre telas e microinterações (computador e celular).
+   Tudo em passos (steps) para parecer pixel art, sem desfoque e sem brilho borrado.
+   Nada pisca em repetição: cada animação roda uma vez, por ação do usuário ou troca de tela.
+   Com "reduzir movimento" ligado no aparelho, nada disso roda (bloco no fim).
+   JS: enhance/movimento.js. Para desligar: tire o <link> e o <script> do index.html.
+   ===================================================================== */
+
+/* ---------- 1. Troca de tela: cortina de pixels que se desfaz (dither de Bayer 4×4) ----------
+   Ao trocar de tela, a área entre o cabeçalho e a barra de baixo é coberta pelo azul do site
+   e se desfaz em 4 passos de dither (100% → 75% → 50% → 25% → 0) em 280 ms, enquanto o
+   conteúdo novo sobe 12 px em 3 passos. */
+.rx-cortina {
+  position: fixed; inset: 0; z-index: 55;          /* top/bottom postos pelo JS: entre o cabeçalho e a barra de baixo */
+  pointer-events: none; background: #0A3FD0;
+  -webkit-mask-size: 8px 8px; mask-size: 8px 8px;   /* 2 px por célula do dither */
+  opacity: 0;
+}
+.rx-cortina.on { animation: rx-cortina .28s step-end both; }   /* step-end: cada quadro do dither fica parado até o próximo, sem esmaecer */
+@keyframes rx-cortina {
+  0%   { opacity: 1; -webkit-mask-image: none; mask-image: none; }
+  24%  { opacity: 1; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z%27/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z%27/%3E%3C/svg%3E"); }
+  48%  { opacity: 1; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z%27/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z%27/%3E%3C/svg%3E"); }
+  72%  { opacity: 1; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 1h1v1h-1zM2 1h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z%27/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 4 4%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 1h1v1h-1zM2 1h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z%27/%3E%3C/svg%3E"); }
+  96%, 100% { opacity: 0; }
+}
+.rx-tela-entra { animation: rx-tela-entra .3s steps(3, jump-end) both; }
+@keyframes rx-tela-entra {
+  from { translate: 0 12px; }
+  to   { translate: 0 0; }
+}
+
+/* ---------- 2. Barra de baixo (celular): pulinho do ícone ao virar o item escolhido ---------- */
+@media (max-width: 639px) {
+  html:not(#_) .rp .mobile-nav :is(a.on, a[aria-current=page])::before { animation: rx-pulo .36s steps(4, jump-none) both; }
+  html:not(#_) .rp .mobile-nav a { transition: translate .08s steps(1); }
+  html:not(#_) .rp .mobile-nav a:active { translate: 0 2px; }
+}
+@keyframes rx-pulo {
+  0%   { translate: 0 0; }
+  33%  { translate: 0 -5px; }
+  66%  { translate: 0 -2px; }
+  100% { translate: 0 0; }
+}
+
+/* ---------- 3. Pacotes: afunda no toque, balança de leve ao passar o mouse ---------- */
+html:not(#_) .ps-item .ps-pack { transition: scale .12s steps(2, jump-none); }
+html:not(#_) .ps-item:is(:active, .rx-aperta) .ps-pack { scale: .95; }
+/* blocos do painel e itens da barra também afundam com a classe do toque (movimento.js) */
+a.rx-tile.rx-aperta { translate: 3px 3px; box-shadow: inset 0 0 0 3px #041A52, 1px 1px 0 #041A52; }
+@media (max-width: 639px) {
+  html:not(#_) .rp .mobile-nav a.rx-aperta { translate: 0 2px; }
+}
+
+/* ---------- 4. Seções entram ao aparecer na tela (título e blocos em passos) ---------- */
+html.rx-mov .rx-espera { opacity: 0; translate: 0 14px; }
+html.rx-mov .rx-visto {
+  animation: rx-sobe .42s steps(4, jump-end) both;
+  animation-delay: calc(var(--rx-n, 0) * 70ms);
+}
+@keyframes rx-sobe {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- 5. Números do painel "O Rasgou agora" contam até o valor (JS) ---------- */
+.rx-tile b.rx-conta { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-cortina, .rx-cortina.on { display: none; animation: none; }
+  .rx-tela-entra, html.rx-mov .rx-visto { animation: none; }
+  html.rx-mov .rx-espera { opacity: 1; translate: none; }
+  html:not(#_) .rp .mobile-nav :is(a.on, a[aria-current=page])::before { animation: none; }
+  html:not(#_) .ps-item .ps-pack, html:not(#_) .rp .mobile-nav a { transition: none; }
+}

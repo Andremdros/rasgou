@@ -1,0 +1,166 @@
+/* ===========================================================================
+   Modal de conta (Entrar / Criar conta / Recuperar senha) — enhance/conta.js monta o "Esqueci a senha".
+   Vale no celular (folha que sobe de baixo, celular.css) e no computador (modal no centro).
+   - Topo em uma linha: título à esquerda, "X" à direita, centrados na mesma altura.
+   - Abas e botão de enviar com a mesma textura dos botões do cabeçalho
+     (bloco chapado, cantos em escada, borda de baixo mais escura, Totem Pixel).
+   - Sai o aviso "Ambiente local, seus dados ficam nesta máquina." (o "18+" do cadastro fica).
+   ========================================================================= */
+html:not(#_) .modal-box.am {
+  --rx-am-top: 24px;          /* onde começa a linha do topo (padding de cima − 8px) */
+  --rx-am-side: 28px;         /* mesmo recuo lateral do conteúdo */
+  --rx-escada: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+}
+@media (max-width: 639px) {
+  html:not(#_) .modal-box.am { --rx-am-top: 26px; --rx-am-side: 22px; padding-top: 34px; }
+}
+
+/* 1. linha do topo: título + X */
+html:not(#_) .modal-box.am .am-top {
+  height: 40px; margin: -8px 52px 16px 0;            /* 52px = X (40) + folga (12) */
+  display: flex; align-items: center;
+}
+html:not(#_) .modal-box.am .am-top::before {
+  content: "ENTRE NA SUA CONTA";
+  font: 400 calc(150px / 7)/1 "Totem Pixel", "Press Start 2P", monospace;
+  color: #fff; text-shadow: 2px 2px 0 #041A52; white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+html:not(#_) .modal-box.am:has(.am-tabs [role=tab]:nth-child(2)[aria-selected=true]) .am-top::before { content: "CRIE SUA CONTA"; }
+html:not(#_) .modal-box.am.rx-esq-on .am-top::before { content: "RECUPERAR SENHA"; }
+
+html:not(#_) .modal-box.am > .modal-x {
+  top: var(--rx-am-top); right: var(--rx-am-side); width: 40px; height: 40px;
+  display: grid; place-items: center; padding: 0 0 4px; border: 0; border-radius: 0;
+  background: #0A2A9A; color: #fff; box-shadow: inset 0 -4px 0 #041A52; clip-path: var(--rx-escada);
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) .modal-box.am > .modal-x:hover { background: #1440c4; }
+html:not(#_) .modal-box.am > .modal-x:active { translate: 0 2px; box-shadow: inset 0 -2px 0 #041A52; }
+html:not(#_) .modal-box.am > .modal-x:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; clip-path: none; }
+html:not(#_) .modal-box.am > .modal-x svg { width: 18px; height: 18px; stroke-width: 2.4; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* 2. abas com a textura dos botões do cabeçalho: Entrar azul, Criar conta preto */
+html:not(#_) .modal-box.am .am-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: auto; padding: 0; margin-bottom: 20px;
+  background: none; box-shadow: none; border-radius: 0;
+}
+html:not(#_) .modal-box.am .am-tabs [role=tab] {
+  --b: #0A3FD0; --b-lo: #062A94;
+  height: 44px; padding: 0 8px 4px; border: 0; border-radius: 0;
+  background: var(--b); color: #fff; box-shadow: inset 0 -4px 0 var(--b-lo); clip-path: var(--rx-escada);
+  font: 400 15px/1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase; letter-spacing: 0;
+  opacity: .5; cursor: pointer;
+  transition: opacity .15s, translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) .modal-box.am .am-tabs [role=tab]:nth-child(2) { --b: #16161C; --b-lo: #000; }
+/* a escolhida: cor cheia e borda amarela por dentro; a outra fica apagada e "afundada" */
+html:not(#_) .modal-box.am .am-tabs [role=tab][aria-selected=true] { opacity: 1; box-shadow: inset 0 -4px 0 var(--b-lo), inset 0 0 0 3px #FFD25A; }
+html:not(#_) .modal-box.am .am-tabs [role=tab][aria-selected=false] { translate: 0 2px; box-shadow: inset 0 -2px 0 var(--b-lo); }
+html:not(#_) .modal-box.am .am-tabs [role=tab]:hover { opacity: .85; background: color-mix(in oklab, var(--b) 85%, #fff); }
+html:not(#_) .modal-box.am .am-tabs [role=tab][aria-selected=true]:hover { opacity: 1; }
+html:not(#_) .modal-box.am .am-tabs [role=tab]:active { translate: 0 2px; box-shadow: inset 0 -2px 0 var(--b-lo); }
+html:not(#_) .modal-box.am .am-tabs [role=tab]:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; }
+
+/* botão de enviar (Entrar / Criar conta / Enviar link): mesma textura, branco com tinta azul */
+html:not(#_) .modal-box.am .me-btn.lg {
+  height: 52px; padding: 0 12px 4px; border: 0; border-radius: 0;
+  background: #fff; color: #0A2A9A; box-shadow: inset 0 -4px 0 #B4C3EE; clip-path: var(--rx-escada);
+  font: 400 calc(150px / 7)/1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase; letter-spacing: 0;
+  translate: none; transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) .modal-box.am .me-btn.lg:hover:not(:disabled) { background: #EEF2FF; translate: none; }
+html:not(#_) .modal-box.am .me-btn.lg:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 -2px 0 #B4C3EE; }
+html:not(#_) .modal-box.am .me-btn.lg:disabled { opacity: .6; cursor: progress; }
+
+/* 3. sai o aviso de ambiente local (só na aba Entrar; o "Só para maiores de 18 anos." do cadastro fica) */
+html:not(#_) .modal-box.am:has(.am-tabs [role=tab]:first-child[aria-selected=true]) > p.dm-local { display: none; }
+
+/* 4. "Esqueci a senha" (enhance/conta.js) */
+html:not(#_) .modal-box.am .rx-esqueci-link {
+  display: block; margin: 16px auto 0; padding: 6px 4px; border: 0; background: none; cursor: pointer;
+  font: 600 12px/1.2 "RX Pixel", "Press Start 2P", monospace; color: #fff;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: #FFD25A;
+}
+html:not(#_) .modal-box.am .rx-esqueci-link:hover { color: #FFD25A; }
+html:not(#_) .modal-box.am .rx-esqueci-link:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; }
+html:not(#_) .modal-box.am:has(.am-tabs [role=tab]:nth-child(2)[aria-selected=true]) .rx-esqueci-link { display: none; }
+
+html:not(#_) .modal-box.am .rx-esqueci { display: none; }
+html:not(#_) .modal-box.am.rx-esq-on :is(.am-tabs, form:not(.rx-esq-form), .rx-esqueci-link, > p.dm-local) { display: none; }
+html:not(#_) .modal-box.am.rx-esq-on .rx-esqueci { display: block; }
+html:not(#_) .modal-box.am .rx-esq-txt { margin: 0 0 18px; font: 400 14px/1.5 Inter, system-ui, sans-serif; color: rgba(255, 255, 255, .86); }
+html:not(#_) .modal-box.am .rx-esq-form { display: grid; gap: 16px; }
+html:not(#_) .modal-box.am .rx-esq-msg:empty { display: none; }
+html:not(#_) .modal-box.am .rx-esq-msg {
+  margin: 0 0 18px; padding: 12px 14px; font: 400 14px/1.5 Inter, system-ui, sans-serif; color: #fff;
+  background: #0A2A9A; box-shadow: inset 4px 0 0 #6CE6A0; clip-path: var(--rx-escada);
+}
+html:not(#_) .modal-box.am .rx-esq-msg.rx-erro { box-shadow: inset 4px 0 0 #FF8A8A; }
+html:not(#_) .modal-box.am .rx-esqueci.rx-esq-ok :is(.rx-esq-txt, .rx-esq-form) { display: none; }
+html:not(#_) .modal-box.am .rx-esqueci-voltar {
+  display: block; margin: 18px auto 0; padding: 6px 4px; border: 0; background: none; cursor: pointer;
+  font: 600 12px/1.2 "RX Pixel", "Press Start 2P", monospace; color: #fff;
+}
+html:not(#_) .modal-box.am .rx-esqueci-voltar:hover { color: #FFD25A; }
+html:not(#_) .modal-box.am .rx-esqueci-voltar:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; }
+/* a área de recuperar senha entra em passos */
+html.rx-mov .modal-box.am.rx-esq-on .rx-esqueci { animation: rx-esq-entra .24s steps(3, jump-end) both; }
+@keyframes rx-esq-entra { from { opacity: 0; translate: 12px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* ===========================================================================
+   Computador (900 px ou mais): modal na horizontal.
+   Esquerda: painel do presente (conta.js, .rx-am-arte). Direita: título, abas e formulário.
+   No celular e em telas menores o painel some e fica o modal de sempre.
+   ========================================================================= */
+.rx-am-arte { display: none; }
+@media (min-width: 900px) {
+  html:not(#_) dialog.modal > .modal-box.am {
+    width: min(860px, calc(100vw - 48px)); max-width: none;
+    display: grid; grid-template-columns: 340px minmax(0, 1fr); column-gap: 36px; align-content: start;
+    padding: var(--rx-am-top) var(--rx-am-side) 28px 24px;
+  }
+  html:not(#_) .modal-box.am > :not(.rx-am-arte, .modal-x) { grid-column: 2; }
+  html:not(#_) .modal-box.am > .rx-am-arte {
+    grid-column: 1; grid-row: 1 / span 30; align-self: stretch;
+    display: flex; flex-direction: column; gap: 12px; margin: calc(var(--rx-am-top) * -1 + 8px) 0 -12px;
+    padding: 18px 22px 24px; background: #0A3FD0; box-shadow: inset 0 -5px 0 #062A94; clip-path: var(--rx-escada);
+  }
+  .rx-am-cena { position: relative; height: 230px; margin-bottom: 4px; }
+  .rx-am-pacote {
+    position: absolute; left: 50%; top: 4px; width: 140px; translate: -50% 0;
+    filter: drop-shadow(8px 10px 0 rgba(4, 16, 60, .55)); animation: rx-am-flutua 3.2s ease-in-out infinite;
+  }
+  .rx-am-mascote { position: absolute; right: 26px; bottom: 0; width: 64px; rotate: 8deg; filter: drop-shadow(4px 4px 0 #041A52); }
+  .rx-am-pacote[hidden] + .rx-am-mascote { right: 50%; translate: 50% 0; width: 120px; rotate: 0deg; bottom: 40px; }
+  @keyframes rx-am-flutua { 0%, 100% { translate: -50% 0; rotate: -2deg; } 50% { translate: -50% -10px; rotate: 2deg; } }
+  .rx-am-brilho { position: absolute; width: 14px; height: 14px; background: #FFD25A;
+    clip-path: polygon(5px 0, 9px 0, 9px 5px, 14px 5px, 14px 9px, 9px 9px, 9px 14px, 5px 14px, 5px 9px, 0 9px, 0 5px, 5px 5px); }
+  .rx-am-brilho.b1 { left: 18px; top: 40px; }
+  .rx-am-brilho.b2 { right: 22px; top: 18px; background: #fff; }
+  .rx-am-brilho.b3 { left: 40px; bottom: 34px; background: #9FD0FF; }
+  .rx-am-selo { align-self: flex-start; margin: 0; padding: 7px 10px 9px; background: #FFD25A; color: #2A1A00;
+    box-shadow: inset 0 -3px 0 #C9970A; clip-path: var(--rx-escada);
+    font: 800 11px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .rx-am-t { margin: 0; font: 400 calc(175px / 7) / 1.15 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase;
+    color: #fff; text-shadow: 3px 3px 0 #041A52; -webkit-font-smoothing: none; }
+  .rx-am-lista { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; font: 600 14px/1.35 Inter, system-ui, sans-serif; color: #E4ECFF; }
+  .rx-am-lista li { display: flex; gap: 10px; align-items: flex-start; }
+  .rx-am-lista li::before { content: ""; flex: none; width: 12px; height: 10px; margin-top: 4px; background: #FFD25A;   /* visto pixel */
+    clip-path: polygon(0 4px, 2px 4px, 2px 6px, 4px 6px, 4px 8px, 6px 8px, 6px 6px, 8px 6px, 8px 4px, 10px 4px, 10px 2px, 12px 2px, 12px 0, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 10px, 4px 10px, 4px 8px, 2px 8px, 2px 6px, 0 6px); }
+  /* o texto troca com a aba: Criar conta (padrão) ou Entrar */
+  .rx-am-arte .ent { display: none; }
+  html:not(#_) .modal-box.am:has(.am-tabs [role=tab]:nth-child(1)[aria-selected=true]) .rx-am-arte .cad { display: none; }
+  html:not(#_) .modal-box.am:has(.am-tabs [role=tab]:nth-child(1)[aria-selected=true]) .rx-am-arte .ent { display: inline; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .rx-am-pacote { animation: none; }
+}
+/* fundo atrás do modal: azul escuro chapado, sem o desfoque (vidro fosco) do build, em todos os tamanhos */
+html:not(#_) dialog.modal:has(> .modal-box.am)::backdrop { background: rgba(4, 10, 40, .72); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* campos (e-mail, senha, nome, CPF): sem a borda azul clara; borda branca ao passar o mouse e ao digitar */
+html:not(#_) .modal-box.am .me-in { box-shadow: none; transition: box-shadow .12s steps(2, end); }
+html:not(#_) .modal-box.am .me-in:hover { box-shadow: inset 0 0 0 2px #fff; }
+html:not(#_) .modal-box.am .me-in:focus,
+html:not(#_) .modal-box.am .me-in:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px #fff; }
