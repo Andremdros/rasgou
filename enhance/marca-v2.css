@@ -8,7 +8,7 @@
    ===================================================================== */
 @font-face {
   font-family: "Totem Pixel"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url(/nyzor/fonts/TotemPixel-Regular.ttf) format("truetype");
+  src: url(../nyzor/fonts/TotemPixel-Regular.ttf) format("truetype");
 }
 
 /* ---------- Logo do cabeçalho ---------- */
@@ -24,8 +24,8 @@ html:not(#_) .header .brand > .mascot { display: none; }
 html:not(#_) .header .brand::before {
   content: ""; flex: none; width: 34px; height: 34px;
   background: var(--logo-ink);
-  -webkit-mask: url(/nyzor/mascote/rasguinho.svg) center / contain no-repeat;
-          mask: url(/nyzor/mascote/rasguinho.svg) center / contain no-repeat;
+  -webkit-mask: url(../nyzor/mascote/rasguinho.svg) center / contain no-repeat;
+          mask: url(../nyzor/mascote/rasguinho.svg) center / contain no-repeat;
   filter: drop-shadow(2px 2px 0 var(--logo-lo));
 }
 html:not(#_) .header .brand > .wordmark {
