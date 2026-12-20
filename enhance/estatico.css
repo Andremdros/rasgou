@@ -110,7 +110,11 @@ html.rx-tem-premio #main { margin-top: 58px; }
 /* dias seguidos: fogo em pixel à direita do nome; a chama balança espelhando em degraus (devagar, sem piscar) */
 .rx-ct-linha { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rx-ct-linha .rx-ct-nome { flex: 1 1 auto; min-width: 0; }
-.rx-ct-fogo { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 6px; background: #3a1206; box-shadow: inset 0 0 0 2px #FF8A1F, 2px 2px 0 #041A52; }
+.rx-ct-fogo { flex: none; display: grid; justify-items: center; gap: 3px; padding: 5px 8px 6px; background: #3a1206; box-shadow: inset 0 0 0 2px #FF8A1F, 2px 2px 0 #041A52; }
+.rx-ct-fogo small { font: 800 9px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #FFC58A; white-space: nowrap; }
+.rx-ct-fogo .rx-fg-v { display: inline-flex; align-items: flex-end; gap: 4px; }
+.rx-ct-fogo em { font: 700 11px/1.3 Inter, system-ui, sans-serif; font-style: normal; color: #FFC58A; }
+.rx-ct-fogo.apagado small, .rx-ct-fogo.apagado em { color: #9FB4F0; }
 .rx-ct-fogo svg { width: 20px; height: 25px; transform-origin: 50% 100%; animation: rx-fogo .9s steps(1, end) infinite; filter: drop-shadow(0 0 0 #0000); }
 .rx-ct-fogo b { font: 400 18px/1 "Totem Pixel", "Press Start 2P", monospace; color: #FFD23A; text-shadow: 2px 2px 0 #7a1d05; }
 .rx-ct-fogo.apagado { background: #ffffff12; box-shadow: inset 0 0 0 2px #ffffff33, 2px 2px 0 #041A52; }

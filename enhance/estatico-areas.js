@@ -219,7 +219,7 @@ function carteira({ c, nivel, prog, xp, prox, faltaR, ck, div, nomeNivel }) {
       <div class="rx-ct-foto"><img src="${MASC}" alt="" width="72" height="72"><span class="rx-ct-nv" aria-label="Nível ${nivel}"><b>${nivel}</b></span></div>
       <div class="rx-ct-quem">
         <div class="rx-ct-linha"><h2 class="rx-ct-nome">${escH(c.nome || 'Jogador')}</h2>
-          <span class="rx-ct-fogo${ck.dia ? '' : ' apagado'}" title="Dias seguidos" aria-label="${ck.dia || 0} ${ck.dia === 1 ? 'dia seguido' : 'dias seguidos'}">${FOGO}<b aria-hidden="true">${ck.dia || 0}</b></span></div>
+          <span class="rx-ct-fogo${ck.dia ? '' : ' apagado'}" title="Dias seguidos em que você entrou e pegou o prêmio diário" aria-label="Logins diários: ${ck.dia || 0} ${ck.dia === 1 ? 'dia seguido' : 'dias seguidos'}"><small aria-hidden="true">Logins diários</small><span class="rx-fg-v" aria-hidden="true">${FOGO}<b>${ck.dia || 0}</b><em>${ck.dia === 1 ? 'dia' : 'dias'}</em></span></span></div>
         <p class="rx-ct-num">Nº ${num}</p>
         <p class="rx-ct-div"><span>${escH(div?.name || '')}</span>${nomeNivel ? `<em>${escH(nomeNivel)}</em>` : '<em>Nível 0</em>'}</p>
       </div>
