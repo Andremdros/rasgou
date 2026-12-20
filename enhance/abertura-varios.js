@@ -6,7 +6,7 @@
 // Com 1 carta nada muda: segue a abertura de sempre (propostas/vfx/opening.js).
 
 import { aura, tiraAura, segurar, nivelDe, contaValor, festa, silencio, clareia } from './suspense.js';
-import { createSound } from '../propostas/vfx/sound.js';
+import { createSound, audioCtx } from '../propostas/vfx/sound.js';
 import { pref } from '../propostas/vfx/prefs.js';
 
 const lista = (() => {
@@ -103,9 +103,23 @@ function iniciar(itens) {
   let rasgado = false;
   const area = q('.rx-mv-pacotes');
   let ini = null;
-  area.addEventListener('pointerdown', e => { if (!rasgado) { sfx.unlock(); ini = { x: e.clientX, y: e.clientY, max: 0 }; area.setPointerCapture?.(e.pointerId); } });
+  // iPhone/Android: arrastar não libera o som, só um toque. Com o som ligado e o áudio travado,
+  // primeiro toca nos pacotes para "pegar" (pulinho com som); depois arrasta para rasgar.
+  let pegar = false;
+  try { pegar = pref('som', true) && audioCtx().state !== 'running'; } catch {}
+  const DICA = `<b>${N} pacotes</b><span>Arraste por cima deles para rasgar todos de uma vez</span>`;
+  if (pegar) fala(`${N} pacotes`, 'Toque nos pacotes para pegar');
+  const pula = (kf, ms) => { if (!parado()) pacs.forEach((p, i) => p.animate(kf, { duration: ms, delay: i * 50, easing: 'steps(6, end)' })); };
+  area.addEventListener('pointerdown', e => { if (!rasgado) { sfx.unlock(); ini = { x: e.clientX, y: e.clientY, max: 0, mexeu: false }; area.setPointerCapture?.(e.pointerId); } });
+  area.addEventListener('pointerup', e => {
+    if (!pegar || !ini || rasgado) return;
+    if (!ini.mexeu) { pegar = false; sfx.unlock(); sfx.whoosh(); dica.innerHTML = DICA; pula([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], 360); }
+    else { fala(`${N} pacotes`, 'Toque nos pacotes para pegar'); pula([{ translate: '0 0' }, { translate: '-5px 0' }, { translate: '5px 0' }, { translate: '0 0' }], 240); }
+  });
   area.addEventListener('pointermove', e => {
     if (!ini || rasgado) return;
+    if (Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 8) ini.mexeu = true;
+    if (pegar) return;
     const dx = Math.abs(e.clientX - ini.x);
     // o picote dos pacotes por onde o dedo passa já acende
     for (const p of pacs) {
@@ -116,7 +130,7 @@ function iniciar(itens) {
   });
   const solta = () => { ini = null; if (!rasgado) for (const p of pacs) p.classList.remove('tocado'); };
   area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
-  btRasgar.onclick = () => { sfx.unlock(); rasgaTodos(); };
+  btRasgar.onclick = () => { pegar = false; sfx.unlock(); rasgaTodos(); };
 
   async function rasgaTodos() {
     if (rasgado) return; rasgado = true;

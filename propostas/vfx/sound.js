@@ -21,6 +21,25 @@ function destrava() {
 }
 if (typeof document !== 'undefined') GESTOS.forEach(t => document.addEventListener(t, destrava, { capture: true, passive: true }));
 
+// ?diag=1 (ou rx-diag na sessão): mostra na tela o estado do áudio e os gestos, para testar no iPhone
+(() => {
+  if (typeof document === 'undefined') return;
+  let on = false;
+  try { const q = new URLSearchParams(location.search).get('diag'); if (q) sessionStorage.setItem('rx-diag', q); on = sessionStorage.getItem('rx-diag') === '1'; } catch {}
+  if (!on) return;
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:6px 8px;max-width:70vw;background:#000c;color:#3BF0A0;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre-wrap';
+  const log = [];
+  const add = t => { log.unshift(`${(performance.now() / 1000).toFixed(1)} ${t}`); log.length = Math.min(log.length, 8); };
+  GESTOS.concat('touchstart', 'pointerdown').forEach(t => document.addEventListener(t, e => add(`${t}${e.pointerType ? ':' + e.pointerType : ''} ativo=${navigator.userActivation?.isActive}`), { capture: true, passive: true }));
+  const tick = () => {
+    box.textContent = `audio=${compartilhado?.state || 'nenhum'} sessao=${navigator.audioSession?.type ?? '-'} t=${compartilhado?.currentTime?.toFixed(1) ?? '-'}\n` + log.join('\n');
+    requestAnimationFrame(tick);
+  };
+  const poe = () => { if (!box.isConnected && document.body) { document.body.append(box); tick(); } };
+  poe(); addEventListener('DOMContentLoaded', poe);
+})();
+
 export function createSound(isOn = () => true) {
   ligados.add(isOn);
   const ac = audioCtx;

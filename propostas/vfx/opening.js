@@ -3,7 +3,7 @@
 
 import { getPack, paletteOf, DEFAULT_PACK, RARITY } from './packs.js';
 import { createParticles } from './particles.js';
-import { createSound } from './sound.js';
+import { createSound, audioCtx } from './sound.js';
 import { createTear, bindTearGesture } from './tear.js';
 import { createLight } from './light.js';
 import { mountBanner } from './banner.js';
@@ -173,7 +173,7 @@ const alive = id => id === run;
 
 async function autoTear() {
   if (state !== 'idle') return;
-  sfx.unlock();
+  sfx.unlock(); if (pegar) { pegar = false; pack.classList.remove('pegar'); }
   const id = run; state = 'tearing'; side = 1; pack.classList.remove('idle'); pack.style.transform = ''; openBtn.hidden = true; say('');
   await play(pack, [{ rotate: '0deg' }, { rotate: '-2.5deg' }, { rotate: '2.5deg' }, { rotate: '-1.5deg' }, { rotate: '0deg' }], 380, { easing: 'ease-in-out', fill: 'none' }).catch(() => {});
   if (!alive(id)) return;
@@ -413,25 +413,40 @@ function reset() {
   cw.style.zIndex = ''; pack.style.transform = ''; p = 0; side = 1; pack.style.setProperty('--p', 0); tear.reset(); light.reset();
   pack.classList.add('idle'); state = 'idle';
   packTitle(); meta.hidden = true; done.hidden = true; flipBtn.hidden = true; openBtn.hidden = false;
-  say(HINT); pack.focus({ preventScroll: true });
+  say(HINT); armaPegar(); pack.focus({ preventScroll: true });
   if (nextPokemon) { pokemon = nextPokemon; nextPokemon = null; applyCard(pokemon); queueNext(); }
 }
 
 /* ---------- entrada */
+// iPhone/Android: arrastar não libera o som da página, só um toque. Com o som ligado e o áudio ainda
+// travado, o primeiro gesto é tocar no pacote para "pegar" (ele dá um pulinho com som); aí arrasta para rasgar.
+const PEGAR = 'Toque no pacote para pegar.';
+let pegar = false;
+const travado = () => { try { return soundOn && audioCtx().state !== 'running'; } catch { return false; } };
+function armaPegar() { pegar = travado(); pack.classList.toggle('pegar', pegar); if (pegar) say(PEGAR); }
+function pega() {
+  pegar = false; pack.classList.remove('pegar'); sfx.unlock(); sfx.whoosh(); say(HINT);
+  if (!reduced) play(pack, [{ translate: '0 0' }, { translate: '0 -22px' }, { translate: '0 0' }], 360, { easing: 'steps(6, end)', fill: 'none' }).catch(() => {});
+}
+function cutuca() {
+  say(PEGAR);
+  if (!reduced) play(pack, [{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], 240, { easing: 'steps(4, end)', fill: 'none' }).catch(() => {});
+}
 const backToIdle = () => { pack.classList.add('idle'); state = 'idle'; openBtn.hidden = false; say(HINT); };
 bindTearGesture(pack, stage, {
   canStart: () => state === 'idle',
   onDown: () => sfx.unlock(),
-  onBegin: ({ x, dir }) => { side = x < .4 ? 1 : x > .6 ? -1 : dir; state = 'tearing'; pack.classList.remove('idle'); pack.classList.add('dragging'); pack.style.transform = ''; say(''); openBtn.hidden = true; },
-  onProgress: setP,
-  onRelease: async () => { pack.classList.remove('dragging'); const id = run;
+  onBegin: ({ x, dir }) => { if (pegar) return; side = x < .4 ? 1 : x > .6 ? -1 : dir; state = 'tearing'; pack.classList.remove('idle'); pack.classList.add('dragging'); pack.style.transform = ''; say(''); openBtn.hidden = true; },
+  onProgress: v => { if (!pegar) setP(v); },
+  onRelease: async () => { if (pegar) return cutuca(); pack.classList.remove('dragging'); const id = run;
     if (p > .5) { await tween(1, 250); if (alive(id)) open(); } else { await tween(0, 300); if (alive(id)) backToIdle(); } },
-  onCancel: () => { pack.classList.remove('dragging'); const id = run; tween(0, 200).then(() => alive(id) && backToIdle()); },
-  onTap: autoTear,
+  onCancel: () => { if (pegar) return; pack.classList.remove('dragging'); const id = run; tween(0, 200).then(() => alive(id) && backToIdle()); },
+  onTap: () => (pegar ? pega() : autoTear()),
   onHover: (x, y) => { pack.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`; },
   onLeave: () => { if (state === 'idle') pack.style.transform = ''; },
 });
 openBtn.onclick = autoTear;
+armaPegar();
 flipBtn.onclick = () => (segura ? segura.auto() : reveal());
 $('again').onclick = reset;
 card.addEventListener('click', () => state === 'ready' ? (segura ? null : reveal()) : state === 'revealed' && openZoom());
