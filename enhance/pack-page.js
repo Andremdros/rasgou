@@ -111,7 +111,7 @@ function packSwap() {
     if (!m) return false;
     const R = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY, w: el.offsetWidth, h: el.offsetHeight }; };
     const M = R(m), S = sd ? R(sd) : { x: M.x + M.w * .8, y: M.y, w: M.w * .45 }, sr = st.getBoundingClientRect();
-    geo = { M, k: S.w / M.w, gap: Math.max(40, Math.abs(S.x - M.x)), sy: S.y - M.y,
+    geo = { M, k: S.w / M.w, gap: Math.max(40, Math.abs(S.x - M.x)) * (innerWidth <= 720 ? 1.2 : 1), sy: S.y - M.y,   // no celular os laterais ficam mais afastados
       // a área da fileira: folga em cima/embaixo; sem rolagem lateral (corta na borda da janela)
       // largura da janela inteira: os pacotes não são recortados na borda do palco, só na borda da tela
       left: scrollX, right: document.documentElement.clientWidth + scrollX,
@@ -820,8 +820,10 @@ function oddsToggle() {
 function verCartas() {
   let frame = 0;
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'rx-ver-cartas';
-  btn.innerHTML = '<i aria-hidden="true"></i><span>O que pode vir</span>';
+  // um ícone de cartas ao lado do nome do pacote (sem texto, para os pacotes subirem na tela)
+  btn.type = 'button'; btn.className = 'rx-ver-cartas'; btn.title = 'O que pode vir';
+  btn.setAttribute('aria-label', 'O que pode vir: ver todas as cartas do pacote');
+  btn.innerHTML = '<svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" opacity=".55" d="M4 0h8v9h-1V1H4z"/><path fill="currentColor" d="M0 3h9v9H0zm1 1v7h7V4z"/><path fill="currentColor" d="M3 6h3v3H3z"/></svg>';
   const abre = () => {
     const all = document.querySelector('.rx-all-btn');
     if (all) { all.click(); return true; }
@@ -836,10 +838,9 @@ function verCartas() {
   const place = () => {
     frame = 0;
     if (!onPackPage()) return;
-    const back = document.querySelector('.pd > .pd-back');
-    if (back && back.nextElementSibling !== btn) back.after(btn);
-    // no lugar do "← Pacotes" (escondido no CSS) fica só o título "Pacotes", sem voltar
-    if (back && back.previousElementSibling !== titulo) back.before(titulo);
+    const nome = document.querySelector('.pd-buy h1');
+    if (nome && btn.parentElement !== nome) nome.append(btn);
+    titulo.remove();
     if (location.hash === '#o-que-pode-vir' && document.querySelector('.rx-all-btn') && !document.querySelector('.rx-all-dlg[open], dialog[open]')) {
       history.replaceState(history.state, '', location.pathname + location.search);
       setTimeout(abre, 350);

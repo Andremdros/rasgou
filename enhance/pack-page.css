@@ -652,3 +652,20 @@ html.rx-pd .pd-buy .btn.white:not(:has(.money)):hover:not(:disabled) { backgroun
 /* aviso "Revenda por 100% do valor em até 12 h… Sorteio verificável": fora da página do pacote.
    A revenda continua explicada nas Dúvidas e oferecida depois de abrir. */
 html.rx-pd .pd-buy .pd-note { display: none; }
+
+/* "O que pode vir" vira um ícone ao lado do nome do pacote; a faixa do topo some e os pacotes sobem.
+   No celular o pacote do meio fica maior (os laterais se afastam em pack-page.js). */
+html.rx-pd .pd > .rx-pd-titulo { display: none; }
+html.rx-pd .pd-buy h1 > .rx-ver-cartas {
+  position: static; order: 0; margin: 0 auto 0 -2px; width: 34px; height: 34px; padding: 0 0 3px; justify-content: center; gap: 0;
+  font-size: 0; text-shadow: none; display: inline-flex; align-items: center; border: 0; cursor: pointer; color: #fff;
+  background: color-mix(in oklab, var(--rx-pd-b, #2a49d6) 45%, #05081f); box-shadow: inset 0 -4px 0 color-mix(in oklab, var(--rx-pd-b, #2a49d6) 25%, #02030c);
+}
+html.rx-pd .pd-buy h1 > .rx-ver-cartas:hover { background: color-mix(in oklab, var(--rx-pd-b, #2a49d6) 60%, #05081f); }
+html.rx-pd .pd-buy h1 > .rx-ver-cartas:active { translate: 0 2px; box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--rx-pd-b, #2a49d6) 25%, #02030c); }
+html.rx-pd .pd-buy h1 > .rx-ver-cartas:focus-visible { outline: 3px solid #FFD25A; outline-offset: 2px; }
+html.rx-pd .pd-buy h1 > .rx-ver-cartas svg { width: 18px; height: 18px; image-rendering: pixelated; }
+@media (max-width: 720px) {
+  html.rx-pd .pd-stage .pd-main { --w: 208px; }
+  html.rx-pd .pd { padding-top: 0; }
+}
