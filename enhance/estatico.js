@@ -95,12 +95,19 @@ function abreConta(modo) {
   if (!dlg.open) dlg.showModal();
 }
 
-// Enviar (login, cadastro ou "Esqueci a senha"): confere os campos e para aí; nenhum dado sai desta página.
+// Enviar: confere os campos e, no login ou no cadastro, entra na conta de teste (abaixo).
+// "Esqueci a senha" só confere o e-mail. Nenhum dado sai desta página.
 document.addEventListener('submit', e => {
   if (!e.target.closest?.('dialog.modal .modal-box.am')) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  const invalido = [...e.target.querySelectorAll('input')].find(i => !i.checkValidity());
-  if (invalido) invalido.reportValidity();
+  const form = e.target;
+  const invalido = [...form.querySelectorAll('input')].find(i => !i.checkValidity());
+  if (invalido) { invalido.reportValidity(); return; }
+  if (form.classList.contains('rx-esq-form')) return;
+  const cadastro = !!form.querySelector('input[name=name]');
+  const email = form.querySelector('input[name=email]').value.trim();
+  const nome = cadastro ? form.querySelector('input[name=name]').value.trim() : email.split('@')[0];
+  entra(nome, cadastro);
 }, true);
 
 // fecha ao tocar fora da caixa
@@ -108,8 +115,124 @@ document.addEventListener('click', e => {
   if (e.target.matches?.('dialog.modal') && e.target.querySelector('.modal-box.am')) e.target.close();
 });
 
-for (const b of document.querySelectorAll('button')) {
-  const t = b.textContent.trim().toLowerCase();
-  if (t === 'entrar') b.addEventListener('click', () => abreConta('entrar'));
-  else if (t === 'criar conta' || t === 'criar conta grátis') b.addEventListener('click', () => abreConta('cadastro'));
+
+
+/* ---------- Conta de teste (só nesta prévia) ----------
+   Qualquer e-mail e senha válidos entram. Fica guardado só neste navegador (localStorage):
+   o nome e um saldo de mentira. E-mail e senha não são guardados nem enviados.
+   Logado, o cabeçalho fica igual ao da home completa: extrato, saldo com "+" e avatar.
+   O "+" abre o depósito; depositar só soma ao saldo de teste (nenhum pagamento é feito).
+   O avatar abre um menu com "Sair". */
+const CHAVE = 'rx-conta-teste';
+const MASC = new URL('../nyzor/mascote/rasguinho.svg', import.meta.url).href;
+const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brlC = minor => 'R$ ' + (minor / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const le = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; } };
+const grava = c => { try { c ? localStorage.setItem(CHAVE, JSON.stringify(c)) : localStorage.removeItem(CHAVE); } catch {} };
+const acoes = document.querySelector('.header .actions');
+const acoesOriginal = acoes?.innerHTML || '';
+
+function toast(texto) {
+  const box = document.querySelector('.toasts'); if (!box) return;
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = texto;
+  box.append(t); setTimeout(() => t.remove(), 3200);
 }
+
+function entra(nome, cadastro) {
+  const conta = { nome: nome.slice(0, 40) || 'Teste', saldo: 0 };
+  grava(conta);
+  document.querySelector('dialog.modal[open]')?.close();
+  desenhaLogado();
+  if (cadastro && window.rxBoasVindas) window.rxBoasVindas(conta.nome);
+  else toast(cadastro ? 'Conta criada.' : 'Bem-vindo de volta!');
+}
+
+function sai() {
+  grava(null);
+  document.querySelector('.rx-teste-menu')?.remove();
+  if (acoes) { acoes.innerHTML = acoesOriginal; ligaBotoes(acoes); }
+  document.documentElement.classList.remove('rx-logado');
+  toast('Você saiu da conta de teste.');
+}
+
+function desenhaLogado() {
+  const c = le(); if (!c || !acoes) return;
+  document.documentElement.classList.add('rx-logado');
+  acoes.innerHTML = `
+    <button type="button" class="icon-btn" aria-label="Saldo e extrato"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h15v3M3 7h18v14H3ZM15 11h6v6h-6Zm2 3h1"/></svg></button>
+    <button type="button" class="balance" aria-label="Saldo: ${brlC(c.saldo)}. Depositar"><span class="coin">R$</span><b>${brlC(c.saldo).slice(3)}</b><span class="plus" aria-hidden="true">+</span></button>
+    <button type="button" class="avatar" aria-label="Conta de ${escH(c.nome)}" aria-haspopup="menu"><span class="av" aria-hidden="true" style="--c: #9C7BFF; --s: 44px;"><img src="${MASC}" alt="" draggable="false"></span></button>`;
+  acoes.querySelector('.balance').onclick = abreDeposito;
+  acoes.querySelector('.icon-btn').onclick = abreDeposito;
+  acoes.querySelector('.avatar').onclick = e => { e.stopPropagation(); menu(); };
+}
+
+function menu() {
+  const velho = document.querySelector('.rx-teste-menu');
+  if (velho) { velho.remove(); return; }
+  const c = le(); if (!c) return;
+  const m = document.createElement('div');
+  m.className = 'rx-teste-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<p class="rx-tm-nome">${escH(c.nome)}</p><p class="rx-tm-tag">Conta de teste · saldo ${brlC(c.saldo)}</p>
+    <button type="button" role="menuitem" class="rx-tm-dep">Depositar</button>
+    <button type="button" role="menuitem" class="rx-tm-sair">Sair</button>`;
+  document.body.append(m);
+  const r = acoes.querySelector('.avatar').getBoundingClientRect();
+  m.style.top = `${Math.round(r.bottom + 8)}px`;
+  m.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+  m.querySelector('.rx-tm-dep').onclick = () => { m.remove(); abreDeposito(); };
+  m.querySelector('.rx-tm-sair').onclick = sai;
+  m.querySelector('button').focus();
+  const fora = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', fora); } };
+  setTimeout(() => document.addEventListener('click', fora), 0);
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') { m.remove(); acoes.querySelector('.avatar')?.focus(); } });
+}
+
+function abreDeposito() {
+  const c = le(); if (!c) return;
+  let dlg = document.querySelector('dialog.rx-teste-dep');
+  if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'modal rx-teste-dep'; dlg.setAttribute('aria-label', 'Depositar'); document.body.append(dlg); }
+  const valores = [20, 50, 100, 200, 500, 1000];
+  let valor = 100;
+  dlg.innerHTML = `<div class="modal-box dm">
+    <button class="modal-x" aria-label="Fechar">${XIS}</button>
+    <h2>Depositar</h2>
+    <p class="dm-sub">Saldo agora <b class="money">${brlC(c.saldo)}</b></p>
+    <label class="dm-amt"><span class="dm-cur">R$</span><input inputmode="numeric" autocomplete="off" aria-label="Valor em reais" placeholder="0"></label>
+    <p class="dm-hint">De R$ 20 a R$ 50.000 por PIX</p>
+    <div class="dm-chips">${valores.map(v => `<button type="button" data-v="${v}">R$ ${v.toLocaleString('pt-BR')}</button>`).join('')}</div>
+    <button class="me-btn gold lg block rx-dep-ok">Depositar <span class="money"></span></button>
+    <p class="dm-local">Cai na hora · conta de teste, nenhum pagamento é feito</p>
+  </div>`;
+  const input = dlg.querySelector('input'), ok = dlg.querySelector('.rx-dep-ok');
+  const mostra = () => {
+    input.value = valor ? String(valor) : '';
+    input.style.width = `${Math.max(1, input.value.length) + 2}ch`;
+    ok.querySelector('.money').textContent = 'R$ ' + (valor || 0).toLocaleString('pt-BR');
+    ok.disabled = valor < 20 || valor > 50000;
+    for (const b of dlg.querySelectorAll('.dm-chips button')) b.classList.toggle('on', Number(b.dataset.v) === valor);
+  };
+  dlg.querySelectorAll('.dm-chips button').forEach(b => { b.onclick = () => { valor = Number(b.dataset.v); mostra(); }; });
+  input.oninput = () => { valor = Number(input.value.replace(/\D/g, '').slice(0, 5)) || 0; mostra(); };
+  dlg.querySelector('.modal-x').onclick = () => dlg.close();
+  dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+  ok.onclick = () => {
+    const conta = le(); if (!conta) return;
+    conta.saldo += valor * 100; grava(conta);
+    dlg.close(); desenhaLogado();
+    toast(`Depósito de teste: R$ ${valor.toLocaleString('pt-BR')} no saldo.`);
+  };
+  mostra();
+  dlg.showModal();
+}
+
+function ligaBotoes(raiz) {
+  for (const b of raiz.querySelectorAll('button')) {
+    const t = b.textContent.trim().toLowerCase();
+    if (t === 'entrar') b.addEventListener('click', () => abreConta('entrar'));
+    else if (t === 'criar conta' || t === 'criar conta grátis') b.addEventListener('click', () => (le() ? null : abreConta('cadastro')));
+  }
+}
+
+ligaBotoes(document);
+desenhaLogado();

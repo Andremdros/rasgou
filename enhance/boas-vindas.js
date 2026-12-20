@@ -20,10 +20,20 @@ const MASCOTE = new URL('../nyzor/mascote/rasguinho.svg', import.meta.url).href;
 
 // navega dentro do site (sem recarregar), como os links do próprio site
 const ir = href => { history.pushState(null, '', href); dispatchEvent(new PopStateEvent('popstate')); };
+// home estática (GitHub Pages): não há páginas de pacote nem API de presentes. Lá o presente é o
+// pacote mais barato e "Abrir grátis" rola até o cartão dele na própria home.
+const ESTATICO = document.documentElement.dataset.pagina === 'estatico';
+function rolaAte(sel) {
+  const alvo = document.querySelector(sel); if (!alvo) return;
+  alvo.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+  alvo.classList.add('rx-bv-alvo');
+  setTimeout(() => alvo.classList.remove('rx-bv-alvo'), 2400);
+}
 
 async function pacoteGratis() {
   let grant = null;
   try { const r = await fetch('/v1/me/grants', { credentials: 'same-origin' }); if (r.ok) grant = (await r.json())?.items?.[0] || null; } catch {}
+  if (!grant?.offerId && ESTATICO) grant = { offerId: (await KV.ready.catch(() => null))?.order?.[0]?.id };
   if (!grant?.offerId) return null;
   let offer = null;
   try { const r = await fetch('/v1/offers'); if (r.ok) offer = (await r.json())?.items?.find(o => o.id === grant.offerId) || null; } catch {}
@@ -78,6 +88,7 @@ function monta(nome, pk) {
   dlg.addEventListener('close', () => setTimeout(() => dlg.remove(), 0));
   dlg.querySelector('.rx-bv-abrir').addEventListener('click', () => {
     fecha();
+    if (ESTATICO) { rolaAte(pk ? `a.ps-item[href*="${pk.id}"]` : '.sec.hp'); return; }
     if (!pk) { ir('/packs'); return; }
     ir(`/packs/${pk.id}`);
     destacaAbrirGratis();
@@ -140,4 +151,4 @@ window.fetch = async function (input, init) {
 };
 
 // para ver a tela sem criar conta (só na máquina local): rxBoasVindas('Nome')
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.rxBoasVindas = nome => mostra(nome);
+if (ESTATICO || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.rxBoasVindas = nome => mostra(nome);
