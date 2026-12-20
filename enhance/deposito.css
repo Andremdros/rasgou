@@ -126,3 +126,83 @@ html:not(#_) .modal-box.dm .dm-link { font: 600 15px/1 Inter, system-ui, sans-se
 @media (prefers-reduced-motion: reduce) {
   html:not(#_) dialog.modal > .modal-box.dm, html:not(#_) .modal-box.dm .dm-wait i { animation: none; }
 }
+
+/* ===========================================================================
+   Depósito, passo do Pix (prévia estática, .modal-box.dm.rx-pix): valor, relógio de 5 min,
+   código copia e cola, QR dentro de um botão e "Já paguei" (libera depois de copiar).
+   ========================================================================= */
+html:not(#_) .modal-box.dm.rx-pix { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; }
+html:not(#_) .modal-box.dm.rx-pix h2 { margin-bottom: 0; }
+html:not(#_) .rx-pix .rx-px-val { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px 15px;
+  background: #071D78; box-shadow: inset 0 -4px 0 #041A52; clip-path: var(--escada); }
+html:not(#_) .rx-pix .rx-px-val small { font: 600 13px/1 Inter, system-ui, sans-serif; color: #9FB4F0; }
+html:not(#_) .rx-pix .rx-px-val b { font: 400 calc(220px / 7) / 1 var(--px); color: #fff; text-shadow: 3px 3px 0 #041A52; }
+html:not(#_) .rx-pix .rx-px-tempo { display: grid; gap: 7px; font: 600 14px/1.2 Inter, system-ui, sans-serif; color: #C9D6FA; }
+html:not(#_) .rx-pix .rx-px-tempo b { font: 400 calc(120px / 7) / 1 var(--px); color: #FFD25A; font-variant-numeric: tabular-nums; }
+html:not(#_) .rx-pix .rx-px-tempo > i { display: block; height: 10px; background: #041A52; box-shadow: inset 0 0 0 2px #ffffff1f; }
+html:not(#_) .rx-pix .rx-px-tempo > i > i { display: block; height: 100%; background: #FFD25A; transition: width 1s steps(2, end);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, #0008 8px 10px); mask: repeating-linear-gradient(90deg, #000 0 8px, #0008 8px 10px); }
+html:not(#_) .rx-pix .rx-px-tempo.pouco b { color: #FF8FB0; }
+html:not(#_) .rx-pix .rx-px-tempo.pouco > i > i { background: #FF5C8A; }
+html:not(#_) .rx-pix .rx-px-passos { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: px; }
+html:not(#_) .rx-pix .rx-px-passos li { counter-increment: px; display: flex; gap: 10px; align-items: baseline; font: 500 14px/1.4 Inter, system-ui, sans-serif; color: #DCE5FF; }
+html:not(#_) .rx-pix .rx-px-passos li::before { content: counter(px); flex: none; display: grid; place-items: center; width: 22px; height: 22px;
+  font: 800 12px/1 Inter, system-ui, sans-serif; color: #2A1A00; background: #FFD25A; box-shadow: 2px 2px 0 #041A52; }
+html:not(#_) .rx-pix .rx-px-passos b { color: #fff; }
+html:not(#_) .rx-pix .rx-px-cod { padding: 10px 12px 12px; background: #fff; box-shadow: inset 0 -4px 0 #B4C3EE; clip-path: var(--escada); }
+html:not(#_) .rx-pix .rx-px-cod code { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 13px/1.3 ui-monospace, Menlo, monospace; color: #0A2A9A; user-select: all; -webkit-user-select: all; }
+html:not(#_) .modal-box.dm.rx-pix .me-btn.gold.rx-px-copiar.ok, html:not(#_) .modal-box.dm.rx-pix .me-btn.gold.rx-px-copiar.ok:hover { background: #3BF0A0; color: #062a2a; box-shadow: inset 0 -5px 0 #16A871; }
+html:not(#_) .modal-box.dm.rx-pix .me-btn.gold.rx-px-copiar.ok:not(a)::before { -webkit-mask: none; mask: none; background: none; content: "✓"; width: auto; height: auto; font: 800 18px/1 Inter, system-ui, sans-serif; }
+html:not(#_) .rx-pix .rx-px-qrbtn, html:not(#_) .rx-pix .rx-px-volta {
+  justify-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  font: 700 15px/1 Inter, system-ui, sans-serif; color: #fff; text-decoration: underline; text-decoration-color: #FFD25A; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+html:not(#_) .rx-pix .rx-px-qrbtn { display: inline-flex; align-items: center; gap: 8px; }
+html:not(#_) .rx-pix .rx-px-qrbtn::before { content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM1 1v2h2v-2zM5 0h4v4h-4zM6 1v2h2v-2zM0 5h4v4h-4zM1 6v2h2v-2zM5 5h1v1h-1zM7 5h2v1h-2zM6 6h1v2h-1zM8 7h1v2h-1zM5 8h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v4h-4zM1 1v2h2v-2zM5 0h4v4h-4zM6 1v2h2v-2zM0 5h4v4h-4zM1 6v2h2v-2zM5 5h1v1h-1zM7 5h2v1h-2zM6 6h1v2h-1zM8 7h1v2h-1zM5 8h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:not(#_) .rx-pix .rx-px-volta { font-size: 14px; color: #C9D6FA; min-height: 36px; }
+html:not(#_) .rx-pix .rx-px-qr { justify-self: center; display: grid; justify-items: center; gap: 8px; }
+html:not(#_) .rx-pix .rx-px-qr[hidden] { display: none; }
+html:not(#_) .rx-pix .rx-px-qr svg { width: 196px; height: 196px; box-shadow: 0 0 0 4px #fff, 6px 6px 0 4px #041A52; }
+html:not(#_) .rx-pix .rx-px-qr small { font: 600 13px/1 Inter, system-ui, sans-serif; color: #9FB4F0; }
+html:not(#_) .rx-pix .rx-px-paguei:disabled { opacity: .45; }
+html:not(#_) .rx-pix .rx-px-paguei.espera { opacity: 1; font-size: 14px; }
+html:not(#_) .rx-pix .rx-px-dica { margin: -4px 0 0; text-align: center; font: 600 13px/1.3 Inter, system-ui, sans-serif; color: #9FB4F0; }
+html:not(#_) .rx-pix .rx-px-fim { display: grid; gap: 6px; padding: 14px; background: #3a0d24; box-shadow: inset 0 0 0 2px #FF5C8A; font: 500 14px/1.4 Inter, system-ui, sans-serif; color: #FFD7E3; }
+html:not(#_) .rx-pix .rx-px-fim b { font: 800 16px/1.2 Inter, system-ui, sans-serif; color: #fff; }
+
+/* ---------- pagamento confirmado: tela cheia ---------- */
+dialog.rx-pago { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  display: grid; place-items: center; overflow: hidden; color: #fff; background: #0A6E4E;
+  background-image: repeating-linear-gradient(0deg, #ffffff0d 0 4px, transparent 4px 8px); }
+dialog.rx-pago::backdrop { background: #0A6E4E; }
+.rx-pago .rx-pg-box { position: relative; z-index: 2; display: grid; justify-items: center; gap: 10px; width: min(420px, calc(100% - 40px)); text-align: center; }
+.rx-pago .rx-pg-selo { width: 112px; height: 112px; display: grid; place-items: center; background: #3BF0A0; color: #062a2a;
+  box-shadow: 0 0 0 6px #062a2a, 8px 8px 0 6px #00000059; animation: rx-pg-selo .5s steps(4, end) both; }
+.rx-pago .rx-pg-selo svg { width: 72px; height: 72px; fill: currentColor; }
+.rx-pago .rx-pg-k { margin: 14px 0 0; font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #B9FFE0; }
+.rx-pago h2 { margin: 0; font: 400 clamp(26px, 7.4vw, 40px)/1.15 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase; text-shadow: 4px 4px 0 #04382a; -webkit-font-smoothing: none; }
+.rx-pago .rx-pg-mais { margin: 4px 0 0; padding: 8px 16px 11px; font: 400 clamp(28px, 8vw, 40px)/1 "Totem Pixel", "Press Start 2P", monospace; color: #2A1A00;
+  background: #FFD25A; box-shadow: inset 0 -5px 0 #C9970A, 6px 6px 0 #04382a; animation: rx-pg-mais .6s .35s steps(4, end) both; }
+.rx-pago .rx-pg-saldo { margin: 6px 0 0; font: 500 16px/1.45 Inter, system-ui, sans-serif; color: #DDFFF0; }
+.rx-pago .rx-pg-saldo b { color: #fff; white-space: nowrap; }
+.rx-pago .rx-pg-m { width: 96px; height: 96px; margin-top: 4px; image-rendering: pixelated; animation: rx-pg-pula 1s steps(2, jump-none) 3 both; }
+.rx-pago .rx-pg-ok { width: 100%; min-height: 56px; margin-top: 8px; border: 0; cursor: pointer; font: 400 calc(150px / 7)/1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase;
+  color: #0A2A9A; background: #fff; box-shadow: inset 0 -5px 0 #B4C3EE, 5px 5px 0 #04382a; }
+.rx-pago .rx-pg-ok:active { translate: 0 3px; box-shadow: inset 0 -2px 0 #B4C3EE, 2px 2px 0 #04382a; }
+.rx-pago .rx-pg-x { min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; font: 700 15px/1 Inter, system-ui, sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 5px; }
+.rx-pago :is(.rx-pg-ok, .rx-pg-x):focus-visible { outline: 3px solid #FFD25A; outline-offset: 3px; }
+/* moedas caindo: quadradinhos dourados em degraus, devagar */
+.rx-pago .rx-pg-chuva { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rx-pago .rx-pg-chuva i { position: absolute; top: -30px; left: calc(var(--x) * 1%); width: 18px; height: 18px; background: #FFD25A;
+  box-shadow: inset -4px -4px 0 #C9970A, 3px 3px 0 #04382a; animation: rx-pg-cai calc(var(--t) * 1s) calc(var(--d) * -1s) steps(24, end) infinite; }
+.rx-pago .rx-pg-chuva i:nth-child(3n) { width: 12px; height: 12px; background: #3BF0A0; box-shadow: inset -3px -3px 0 #16A871; }
+@keyframes rx-pg-cai { to { translate: 0 calc(100vh + 60px); } }
+@keyframes rx-pg-selo { 0% { scale: .2; } 60% { scale: 1.15; } 100% { scale: 1; } }
+@keyframes rx-pg-mais { 0% { translate: 0 20px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes rx-pg-pula { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .rx-pago .rx-pg-chuva { display: none; }
+  .rx-pago :is(.rx-pg-selo, .rx-pg-mais, .rx-pg-m) { animation: none; }
+  html:not(#_) .rx-pix .rx-px-tempo > i > i { transition: none; }
+}

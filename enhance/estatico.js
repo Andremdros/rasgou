@@ -167,6 +167,7 @@ function sai() {
   document.querySelector('.rx-teste-menu')?.remove();
   if (acoes) { acoes.innerHTML = acoesOriginal; ligaBotoes(acoes); }
   document.documentElement.classList.remove('rx-logado');
+  for (const a of document.querySelectorAll('a.brand[data-rx-href]')) { a.setAttribute('href', a.dataset.rxHref); a.setAttribute('aria-label', 'Rasgou, início'); }
   toast('Você saiu da conta de teste.');
   dispatchEvent(new Event('rx-conta'));
 }
@@ -182,6 +183,8 @@ function desenhaLogado() {
   acoes.querySelector('.icon-btn').onclick = abreDeposito;
   acoes.querySelector('.avatar').onclick = e => { e.stopPropagation(); menu(); };
   marcaNivel(); faixaPremio();
+  // logado, o Início não tem nada para a conta: a logo leva aos Pacotes e a barra de baixo perde o Início (estatico.css)
+  for (const a of document.querySelectorAll('a.brand')) { a.dataset.rxHref ??= a.getAttribute('href'); a.setAttribute('href', 'pacote.html'); a.setAttribute('aria-label', 'Rasgou, pacotes'); }
 }
 
 /* ---------- XP e prêmio diário da conta de teste ----------
@@ -295,15 +298,117 @@ function abreDeposito() {
   input.oninput = () => { valor = Number(input.value.replace(/\D/g, '').slice(0, 5)) || 0; mostra(); };
   dlg.querySelector('.modal-x').onclick = () => dlg.close();
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
-  ok.onclick = () => {
-    const conta = le(); if (!conta) return;
-    conta.saldo += valor * 100; conta.depositou = true; grava(conta);
-    dispatchEvent(new Event('rx-conta'));
-    dlg.close(); desenhaLogado();
-    toast(`Depósito de teste: R$ ${valor.toLocaleString('pt-BR')} no saldo.`);
-  };
+  ok.onclick = () => passoPix(dlg, valor);
   mostra();
+  dlg.onclose = () => clearInterval(dlg._relogio);
   dlg.showModal();
+}
+
+/* ---------- Depósito, passo 2: pagar com Pix ----------
+   Valor, relógio de 5 minutos, QR (escondido num botão) e o código copia e cola. "Já paguei" só
+   libera depois de copiar o código. Conta de teste: o QR e o código são de mentira (desenhados aqui),
+   nada é cobrado; ao confirmar, o valor entra no saldo de teste e abre a tela de pagamento confirmado. */
+const PRAZO = 5 * 60;
+// QR de enfeite: 25×25 módulos com os 3 quadros de canto, o resto sai de uma semente (sempre igual para o mesmo código)
+function qrFalso(semente) {
+  const n = 25; let h = 2166136261;
+  for (const ch of semente) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r = () => ((h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0) / 4294967296);
+  const quadro = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!quadro(x, y) && r() < 0.5) d += `M${x} ${y}h1v1h-1z`;
+  const canto = (a, b) => `M${a} ${b}h7v7h-7zM${a + 1} ${b + 1}v5h5v-5zM${a + 2} ${b + 2}h3v3h-3z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path fill-rule="evenodd" d="${canto(0, 0)}${canto(n - 7, 0)}${canto(0, n - 7)}${d}"/></svg>`;
+}
+function passoPix(dlg, valor) {
+  const id = Math.random().toString(36).slice(2, 10).toUpperCase();
+  const codigo = `00020126580014BR.GOV.BCB.PIX0136RASGOU-TESTE-${id}5204000053039865406${valor.toFixed(2)}5802BR5906RASGOU6009SAO PAULO62070503***6304TEST`;
+  const box = dlg.querySelector('.modal-box');
+  box.classList.add('rx-pix');
+  box.innerHTML = `<button class="modal-x" aria-label="Fechar">${XIS}</button>
+    <h2>Pague com Pix</h2>
+    <div class="rx-px-val"><small>Valor</small><b>R$ ${valor.toLocaleString('pt-BR')},00</b></div>
+    <div class="rx-px-tempo" role="timer" aria-live="off"><span>Pague em até <b>05:00</b></span><i aria-hidden="true"><i></i></i></div>
+    <ol class="rx-px-passos"><li><span>Abra o app do seu banco e escolha <b>Pix copia e cola</b>.</span></li><li><span>Cole o código e confirme o pagamento.</span></li></ol>
+    <div class="rx-px-cod"><code>${codigo}</code></div>
+    <button type="button" class="me-btn gold lg block rx-px-copiar">Copiar código</button>
+    <button type="button" class="rx-px-qrbtn" aria-expanded="false">Mostrar QR code</button>
+    <div class="rx-px-qr" hidden>${qrFalso(codigo)}<small>Aponte a câmera do app do banco</small></div>
+    <button type="button" class="me-btn white lg block rx-px-paguei" disabled>Já paguei</button>
+    <p class="rx-px-dica">Copie o código para liberar o “Já paguei”.</p>
+    <button type="button" class="rx-px-volta">Trocar valor</button>`;
+  const $ = s => box.querySelector(s), relogio = $('.rx-px-tempo b'), barra = $('.rx-px-tempo > i > i');
+  let resta = PRAZO;
+  const conta = () => {
+    relogio.textContent = `${String(Math.floor(resta / 60)).padStart(2, '0')}:${String(resta % 60).padStart(2, '0')}`;
+    barra.style.width = `${(resta / PRAZO) * 100}%`;
+    $('.rx-px-tempo').classList.toggle('pouco', resta <= 60);
+    if (resta <= 0) acabou();
+  };
+  const acabou = () => {
+    clearInterval(dlg._relogio);
+    box.querySelectorAll('.rx-px-copiar, .rx-px-qrbtn, .rx-px-paguei, .rx-px-qr, .rx-px-cod, .rx-px-passos, .rx-px-dica').forEach(e => e.remove());
+    $('.rx-px-tempo').outerHTML = `<div class="rx-px-fim"><b>O tempo acabou</b><span>Este código não vale mais. Gere um novo para pagar.</span></div>
+      <button type="button" class="me-btn gold lg block rx-px-novo">Gerar novo código</button>`;
+    $('.rx-px-novo').onclick = () => passoPix(dlg, valor);
+    $('.rx-px-novo').focus();
+  };
+  clearInterval(dlg._relogio);
+  dlg._relogio = setInterval(() => { resta--; conta(); }, 1000);
+  conta();
+  $('.modal-x').onclick = () => dlg.close();
+  $('.rx-px-volta').onclick = () => { clearInterval(dlg._relogio); dlg.close(); abreDeposito(); };
+  $('.rx-px-qrbtn').onclick = e => {
+    const qr = $('.rx-px-qr'), abre = qr.hidden;
+    qr.hidden = !abre; e.currentTarget.setAttribute('aria-expanded', String(abre));
+    e.currentTarget.textContent = abre ? 'Esconder QR code' : 'Mostrar QR code';
+  };
+  $('.rx-px-copiar').onclick = async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(codigo); } catch {
+      const r = document.createRange(); r.selectNodeContents($('.rx-px-cod code')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { document.execCommand('copy'); } catch {} sel.removeAllRanges();
+    }
+    b.classList.add('ok'); b.textContent = 'Código copiado';
+    $('.rx-px-paguei').disabled = false;
+    $('.rx-px-dica').textContent = 'Pagou no app do banco? Toque em “Já paguei”.';
+  };
+  $('.rx-px-paguei').onclick = e => {
+    const b = e.currentTarget; b.disabled = true; b.classList.add('espera'); b.textContent = 'Confirmando o pagamento…';
+    setTimeout(() => {
+      clearInterval(dlg._relogio);
+      const c = le(); if (!c) { dlg.close(); return; }
+      c.saldo += valor * 100; c.depositou = true; grava(c);
+      dlg.close(); desenhaLogado();
+      dispatchEvent(new Event('rx-conta'));
+      pagoTela(valor, c.saldo);
+    }, 1400);
+  };
+  $('.rx-px-copiar').focus();
+}
+
+// tela cheia de pagamento confirmado: selo, moedas caindo (em degraus, sem piscar) e o saldo novo
+function pagoTela(valor, saldo) {
+  const d = document.createElement('dialog');
+  d.className = 'rx-pago'; d.setAttribute('aria-label', 'Pagamento confirmado');
+  d.innerHTML = `<div class="rx-pg-chuva" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i * 7) % 10};--t:${6 + ((i * 3) % 5)}"></i>`).join('')}</div>
+    <div class="rx-pg-box">
+      <div class="rx-pg-selo" aria-hidden="true"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M12 4h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h2v1h1v1h1v-1h1v-1h1v-1h1v-1h1z"/></svg></div>
+      <p class="rx-pg-k">Pix recebido</p>
+      <h2>Pagamento confirmado</h2>
+      <p class="rx-pg-mais">+ R$ ${valor.toLocaleString('pt-BR')},00</p>
+      <p class="rx-pg-saldo">Saldo adicionado. Agora você tem <b>${brlC(saldo)}</b>.</p>
+      <img class="rx-pg-m" src="${MASC}" alt="" width="96" height="96">
+      <button type="button" class="rx-pg-ok">Abrir um pacote</button>
+      <button type="button" class="rx-pg-x">Continuar aqui</button>
+    </div>`;
+  document.body.append(d);
+  const fecha = () => { d.close(); d.remove(); };
+  d.querySelector('.rx-pg-x').onclick = fecha;
+  d.querySelector('.rx-pg-ok').onclick = () => { fecha(); if (!/pacote\.html$/.test(location.pathname)) location.href = 'pacote.html'; };   // já nos pacotes: só fecha
+  d.addEventListener('cancel', e => { e.preventDefault(); fecha(); });
+  d.showModal();
+  d.querySelector('.rx-pg-ok').focus();
 }
 
 function ligaBotoes(raiz) {
@@ -540,6 +645,8 @@ document.addEventListener('click', async e => {
 
 ligaBotoes(document);
 desenhaLogado();
+// rolou a página: o cabeçalho (transparente sobre o topo) ganha fundo, para o conteúdo não passar por baixo dele
+{ const rolou = () => document.documentElement.classList.toggle('rx-rolou', scrollY > 8); addEventListener('scroll', rolou, { passive: true }); rolou(); }
 
 // usados pelas telas de Arena, Pasta e Evento da prévia (enhance/estatico-areas.js)
 export { liberado, ganhaXp, pegaPremio, premioLivre, marcaNivel, faixaPremio, le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH, MASC };

@@ -76,3 +76,42 @@ html.rx-tem-premio #main { margin-top: 58px; }
 .rp .ev .rx-evh-how p { margin: 8px 0 0; font: 500 14px/1.5 Inter, system-ui, sans-serif; color: #dfe6ff; }
 @media (max-width: 640px) { .rp .ev .rx-evh-ck { justify-self: stretch; } }
 @media (prefers-reduced-motion: reduce) { .rx-xpup, .header .rx-premio { animation: none; } }
+
+/* ---------- logado: o Início sai da barra de baixo (a logo leva aos Pacotes, estatico.js) ---------- */
+html.rx-logado .rp .mobile-nav a[href$="rasgou-home-estatico.html"] { display: none; }
+html.rx-logado:not(#_) .rp .mobile-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- Pasta no celular: inventário em 3 colunas, todas as cartas do mesmo tamanho ----------
+   A arte fica numa moldura 63:88 fixa (a foto preenche sem distorcer), nome e valor numa linha cada,
+   o prazo vira só o relógio e os botões ficam um embaixo do outro, na largura da carta. */
+.pa-card .pa-acts .sell span + b::before { content: "por "; font-weight: inherit; }
+@media (max-width: 639px) {
+  .rp .pa-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; padding-bottom: 150px; }
+  .rp .pa-card { gap: 4px; align-content: start; }
+  .rp .pa-art { width: 100%; aspect-ratio: 63 / 88; height: auto; overflow: visible; border-radius: 6px; }
+  .rp .pa-art img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 6px; box-shadow: 3px 3px 0 #041A52; }
+  .rp .pa-card:is(.r2, .r3, .r4) .pa-art img { box-shadow: 0 0 0 2px var(--rc), 3px 3px 0 2px #041A52; }
+  .rp .pa-card.on .pa-art img { box-shadow: 0 0 0 3px var(--gold, #FFD24A), 3px 3px 0 3px #041A52; }
+  .rp .pa-art:not(:disabled):hover, .rp .pa-card.on .pa-art { translate: none; rotate: none; }
+  .rp .pa-tick { scale: .8; transform-origin: top right; }
+  .rp .pa-val { margin-top: 6px; font-size: 14px; line-height: 1; white-space: nowrap; }
+  .rp .pa-name { font-size: 12px; line-height: 1.25; }
+  .rp .pa-left { display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .rp .pa-left .rx-l { display: none; }
+  .rp .pa-left.hot::before, .rp .pa-left:not(.hot):has(.rx-l)::before { content: ""; flex: none; width: 10px; height: 10px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM3 2h1v2h1v1h-2zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM3 2h1v2h1v1h-2zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .rp .pa-acts { display: grid; gap: 6px; margin-top: 4px; }
+  .rp .pa-acts .sell { order: -1; display: grid; place-content: center; gap: 2px; width: 100%; height: auto; min-height: 44px; padding: 5px 4px 7px; border-radius: 0;
+    background: #FFD25A; color: #2A1A00; box-shadow: inset 0 -4px 0 #C9970A, 2px 2px 0 #041A52; white-space: nowrap; text-overflow: clip; }
+  .rp .pa-acts .sell span { font: 800 11px/1 Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+  .rp .pa-acts .sell b { font: 800 13px/1 Inter, system-ui, sans-serif; }
+  .rp .pa-acts .sell span + b::before { content: none; }
+  .rp .pa-acts .sell:active { translate: 0 2px; box-shadow: inset 0 -2px 0 #C9970A; }
+  .rp .pa-acts button:not(.sell) { width: 100%; height: 36px; padding: 0 4px; border-radius: 0; font: 700 12px/1 Inter, system-ui, sans-serif; text-decoration: none;
+    color: #fff; background: #0A3FD0; box-shadow: inset 0 -3px 0 #062A94; }
+  .rp .pa-acts button:not(.sell):active { translate: 0 2px; box-shadow: inset 0 -1px 0 #062A94; }
+}
+@media (max-width: 359px) { .rp .pa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* cabeçalho com fundo depois de rolar (estatico.js põe html.rx-rolou) */
+html.rx-rolou .rp .header { background: #0A2A9A; box-shadow: 0 3px 0 #041A52; }
