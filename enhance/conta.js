@@ -117,3 +117,49 @@ if (app) {
     .observe(document.body, { childList: true, subtree: true });
   place();
 }
+
+/* ---------- CPF com máscara: 000.000.000-00 ----------
+   O campo do build aceita qualquer texto. Aqui ele aceita só números (no máximo 11) e coloca
+   os pontos e o traço enquanto a pessoa digita ou cola. No envio do cadastro vão só os 11
+   números, como o servidor já recebia quando a pessoa digitava sem pontuação. */
+const soNumeros = v => String(v || '').replace(/\D/g, '').slice(0, 11);
+const mascaraCpf = d => d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.matches?.('.modal-box.am input[name=cpf]')) return;
+  const antes = el.value;
+  const pos = el.selectionStart ?? antes.length;
+  const digitosAntes = soNumeros(antes.slice(0, pos)).length;   // quantos números ficam antes do cursor
+  const novo = mascaraCpf(soNumeros(antes));
+  if (novo === antes) return;
+  el.value = novo;
+  let p = 0, n = 0;
+  while (p < novo.length && n < digitosAntes) { if (/\d/.test(novo[p])) n++; p++; }
+  el.setSelectionRange(p, p);
+}, true);
+
+function preparaCpf() {
+  for (const el of document.querySelectorAll('.modal-box.am input[name=cpf]:not([data-rx-cpf])')) {
+    el.dataset.rxCpf = '';
+    el.maxLength = 14;
+    el.autocomplete = 'off';
+    if (el.value) el.value = mascaraCpf(soNumeros(el.value));
+  }
+}
+if (app) {
+  new MutationObserver(preparaCpf).observe(document.body, { childList: true, subtree: true });
+  preparaCpf();
+}
+
+const fetchCpf = window.fetch;
+window.fetch = function (input, init) {
+  const url = typeof input === 'string' ? input : input?.url;
+  if (init && typeof init.body === 'string' && /\/v1\/auth\/register(\?|$)/.test(url || '')) {
+    try {
+      const corpo = JSON.parse(init.body);
+      if (typeof corpo?.cpf === 'string') init = { ...init, body: JSON.stringify({ ...corpo, cpf: soNumeros(corpo.cpf) }) };
+    } catch {}
+  }
+  return fetchCpf.apply(this, [input, init]);
+};
