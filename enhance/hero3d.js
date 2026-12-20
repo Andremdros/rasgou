@@ -150,17 +150,31 @@ export function mountHero(section, reduced) {
   };
 }
 
+// Intermediário de imagens para fora do computador local. O CDN do rasgou.com não manda
+// Access-Control-Allow-Origin, e sem ele o WebGL não aceita a imagem como textura: no GitHub Pages
+// o leque de cartas ficava vazio. O wsrv.nl busca a mesma imagem e devolve com
+// "Access-Control-Allow-Origin: *". Para tirar: deixe CARD_PROXY = '' (o leque volta a ficar vazio
+// fora do localhost até o rasgou.com liberar o CORS no /cdn/).
+const CARD_PROXY = 'https://wsrv.nl/?url=';
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 function cardURL(source) {
-  const url = new URL(source);
-  // The bundled server can serve the snapshot's Rasgou CDN URLs on its own origin.
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-      && url.hostname === 'rasgou.com' && url.pathname.startsWith('/cdn/')) {
-    url.protocol = location.protocol;
-    url.host = location.host;
-  }
+  const url = new URL(source, location.href);
   // w=480: o CDN entrega 480×660 (~60 KB). w=520 vinha em 960×1320 (~140 KB) para uma carta de ~170 px na tela.
   if (url.searchParams.get('w') === '240') url.searchParams.set('w', '480');
-  return url.href;
+  const isCDN = url.pathname.startsWith('/cdn/')
+    && (url.hostname === 'rasgou.com' || url.origin === location.origin);
+  if (!isCDN) return url.href;
+  if (LOCAL) {
+    // O servidor local (server.mjs) repassa /cdn/ para o rasgou.com no mesmo endereço da página.
+    url.protocol = location.protocol;
+    url.host = location.host;
+    return url.href;
+  }
+  if (!CARD_PROXY) return url.href;
+  url.protocol = 'https:';
+  url.host = 'rasgou.com';
+  return CARD_PROXY + encodeURIComponent(url.href);
 }
 
 function buildScene(THREE, { root, canvas, wrapper, interaction, userPaused, pauseChanged, ready, failed }) {
