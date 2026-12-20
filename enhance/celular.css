@@ -136,7 +136,7 @@
             mask: var(--rx-ic) center / 100% 100% no-repeat;
   }
   /* href pelo fim: o site usa "/packs", a home estática usa "https://rasgou.com/packs" */
-  html:not(#_) .rp .mobile-nav a:is([href="/"], [href$=".com/"]) { --rx-ic: var(--rx-ic-inicio); }
+  html:not(#_) .rp .mobile-nav a:is([href="/"], [href$=".com/"], [href$="estatico.html"]) { --rx-ic: var(--rx-ic-inicio); }
   html:not(#_) .rp .mobile-nav a[href$="/packs"]  { --rx-ic: var(--rx-ic-pacotes); }
   html:not(#_) .rp .mobile-nav a[href$="/arena"]  { --rx-ic: var(--rx-ic-arena); }
   html:not(#_) .rp .mobile-nav a[href$="/evento"] { --rx-ic: var(--rx-ic-evento); }
