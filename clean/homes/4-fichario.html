@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasgou · Homepage: Fichário</title>
+<link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Estética: Fichário */
+:root {
+  --bg: #E3E8F2; --fg: #141B2D; --muted: #56607A; --line: #C5CDDD;
+  --surface: #F4F6FA; --surface-fg: #141B2D;
+  --hero-bg: #141B2D; --hero-fg: #F4F6FA; --hero-muted: #A9B3CC;
+  --head-bg: #141B2D; --head-fg: #F4F6FA;
+  --stats-bg: #F4F6FA; --premio-bg: #0A3FD0; --premio-fg: #F4F6FA; --premio-muted: #C9D6FF; --dia-bg: #0A2A9A; --dia-line: #3A5FD6;
+  --ft-bg: #141B2D; --ft-fg: #A9B3CC;
+  --entrar-bg: #0A3FD0; --entrar-fg: #F4F6FA;
+  --pk-art-bg: color-mix(in srgb, var(--pc) 12%, #E3E8F2);
+  --r: 12px; --r-sm: 8px;
+}
+body { background-image: linear-gradient(#D4DBE8 1px, transparent 1px), linear-gradient(90deg, #D4DBE8 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
+.h-hero { background-color: #141B2D; background-image: linear-gradient(#1F2840 1px, transparent 1px), linear-gradient(90deg, #1F2840 1px, transparent 1px); background-size: 24px 24px; }
+.h-pk, .h-passos li, .h-sis > div { box-shadow: inset 0 0 0 5px #F4F6FA, inset 0 0 0 6px #D3DAE7; }
+.h-pk { padding: 6px; }
+.h-pk-art { border-radius: 8px; }
+.h-card-im { padding: 5px; background: #F4F6FA; box-shadow: inset 0 0 0 1px #C5CDDD; }
+.h-card-im img { border-radius: 6px; }
+.h-num { display: inline-block; padding: 3px 10px; border-radius: 6px 6px 0 0; background: #0A3FD0; color: #F4F6FA; }
+.h-premio .h-dias .ok span { background: #F4F6FA; color: #0A3FD0; }
+.h-premio .h-bt.pri { background: #F4F6FA; color: #0A3FD0; }
+.h-premio .h-dias .hoje { border-color: #F4F6FA; box-shadow: 0 0 0 1px #F4F6FA; }
+</style>
+<script src="../../enhance/nomes.js"></script>
+<script type="application/json" id="estetica">{"nome": "Fichário", "descricao": "Inspirado no fichário de colecionador: fundo cinza-azulado com uma grade fina, como folha quadriculada, e cada cartão parece uma capinha de carta, com borda interna. O azul fica nas ações e nas abas; o cabeçalho é um azul-grafite. Organizado e técnico.", "cores": [["Fundo", "#E3E8F2"], ["Superfície", "#F4F6FA"], ["Azul marca", "#0A3FD0"], ["Grafite", "#141B2D"], ["Texto 2", "#56607A"], ["Linha", "#C5CDDD"]], "tipo": "Inter 800 nos títulos, números grandes em Inter 700 tabular."}</script>
+</head>
+<body>
+<script type="module" src="homes.js"></script>
+</body>
+</html>

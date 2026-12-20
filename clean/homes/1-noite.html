@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasgou · Homepage: Noite azul</title>
+<link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Estética: Noite azul */
+:root {
+  --bg: #041A52; --fg: #F2F5FF; --muted: #9FB3EE; --line: #173A9E;
+  --surface: #0A2A9A; --surface-fg: #F2F5FF;
+  --pri: #FFD25A; --pri-fg: #2A1A00; --sec-line: #3A5FD6; --pri-text: #FFD25A;
+  --hero-bg: #041A52; --hero-fg: #F2F5FF; --hero-muted: #9FB3EE;
+  --head-bg: #041A52; --head-fg: #F2F5FF; --head-line: #173A9E;
+  --stats-bg: #0A2A9A; --premio-bg: #0A3FD0; --premio-muted: #C9D6FF; --dia-bg: #0A2A9A; --dia-line: #3A5FD6;
+  --ft-bg: #020E30; --ft-fg: #9FB3EE;
+  --pk-art-bg: color-mix(in srgb, var(--pc) 35%, #041A52);
+  --ic-bg: #0A3FD0; --ic-fg: #FFD25A;
+  --r: 18px; --r-sm: 12px;
+}
+.h-hero { background: linear-gradient(180deg, #041A52 0 62%, #0A2A9A 62% 100%); }
+.h-hero h1 { color: #fff; }
+.h-hero h1::first-line { color: #FFD25A; }
+.h-dias .hoje { border-color: #FFD25A; box-shadow: 0 0 0 1px #FFD25A; }
+.h-chip { background: #041A52; color: #F2F5FF; border-color: #173A9E; }
+.h-pacotes .h-pk-tx strong { color: #FFD25A; }
+</style>
+<script src="../../enhance/nomes.js"></script>
+<script type="application/json" id="estetica">{"nome": "Noite azul", "descricao": "Modo escuro do produto todo, no azul profundo da marca. Superfícies em camadas de azul, texto claro e o amarelo só nas ações principais. É o visual mais \"app de jogo de cartas\": as cartas e as embalagens brilham sobre o fundo escuro.", "cores": [["Fundo", "#041A52"], ["Superfície", "#0A2A9A"], ["Azul marca", "#0A3FD0"], ["Ação", "#FFD25A"], ["Texto", "#F2F5FF"], ["Texto 2", "#9FB3EE"]], "tipo": "Inter 800 nos títulos, Inter 400/600 no texto."}</script>
+</head>
+<body>
+<script type="module" src="homes.js"></script>
+</body>
+</html>

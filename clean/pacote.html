@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pacote | Rasgou</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="clean.css">
+<link rel="stylesheet" href="pacotes.css">
+<script src="../enhance/nomes.js"></script>
+</head>
+<body>
+<main class="pg" id="conteudo"><p class="muted">Carregando…</p></main>
+<script type="module">
+import { casca, pacotes, pacote, kvImg, corPacote, cardImg, brl, esc, le, gratisDe, compra, demo, toast, ICO, RARIDADE } from './app.js';
+casca('pacotes');
+
+const raiz = document.querySelector('main');
+const todos = await pacotes();
+const idAtual = () => new URLSearchParams(location.search).get('id') || todos[0]?.id;
+const pct = bps => `${(bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+let atual = null, qtd = 1, cartas = [], token = 0;
+
+const carta = (c, faixas) => {
+  const f = faixas.find(b => c.referenceMinor >= b.minMinor && c.referenceMinor <= b.maxMinor), r = RARIDADE[f?.rarity];
+  return `<div class="cd"><span class="im"><img src="${esc(cardImg(c.image, 320))}" alt="${esc(c.name)}" loading="lazy" decoding="async"></span>
+    <span class="nm" title="${esc(c.name)}">${esc(c.name)}</span>
+    <span class="vl"><span class="money">${brl(c.referenceMinor)}</span>${r ? `<span class="chip r-${esc(f.rarity)}"><i></i>${r.nome}</span>` : ''}</span></div>`;
+};
+
+async function desenha() {
+  const t = ++token, o = await pacote(idAtual());
+  if (t !== token) return;
+  if (!o) { raiz.innerHTML = '<div class="vazio"><h2>Pacote não encontrado</h2><a class="bt pri" href="index.html">Ver todos os pacotes</a></div>'; return; }
+  atual = o; qtd = 1;
+  document.title = `${o.name} | Rasgou`;
+  const i = todos.findIndex(x => x.id === o.id), n = todos.length, ant = todos[(i - 1 + n) % n], prox = todos[(i + 1) % n];
+  const faixas = o.slots?.[0]?.bands || [], maior = Math.max(1, ...faixas.map(b => b.chanceBps));
+  cartas = [...(o.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor);
+  const rev = o.buybackSchedule?.[0], horas = rev ? Math.round(rev.untilSeconds / 3600) : 12, taxa = rev ? rev.rateBps / 100 : 100;
+  const qtds = [1, 2, 3, 5, 10].filter(q => q <= (o.batchMaxSize || 10));
+  raiz.style.setProperty('--pc', corPacote(o.name));
+  raiz.innerHTML = `
+    <a class="pd-back" href="index.html">${ICO.voltar}Pacotes</a>
+    <div class="pd">
+      <section class="pd-stage" aria-label="Embalagem do pacote ${esc(o.name)}">
+        <img src="${kvImg(o.name)}" alt="" width="672" height="1014" decoding="async">
+        ${n > 1 ? `<a class="nb l" href="pacote.html?id=${encodeURIComponent(ant.id)}" aria-label="Pacote anterior: ${esc(ant.name)}">${ICO.voltar}</a><a class="nb r" href="pacote.html?id=${encodeURIComponent(prox.id)}" aria-label="Próximo pacote: ${esc(prox.name)}">${ICO.seta}</a>` : ''}
+      </section>
+      <section class="pd-buy">
+        <div><h1>${esc(o.name)}</h1>
+          <p class="rg">${o.cardsPerOpening || 1} carta física por pacote, de <b class="money">${brl(o.minMinor)}</b> até <b class="money">${brl(o.maxMinor)}</b></p></div>
+        <div><p class="pd-lab" id="lab-q">Quantidade</p>
+          <div class="seg qtd" role="radiogroup" aria-labelledby="lab-q">${qtds.map(q => `<button type="button" role="radio" aria-checked="${q === 1}" data-q="${q}">${q}x</button>`).join('')}</div></div>
+        <div class="pd-cta">
+          <button type="button" class="bt pri lg block abrir"></button>
+          <button type="button" class="bt lg block testar">Testar grátis</button>
+          <p class="note saldo-n"></p>
+        </div>
+        <div class="box odds" role="table" aria-label="Chances por faixa de raridade">
+          <div class="odds-h" role="row"><h2 role="columnheader">Chances</h2><small role="columnheader">por carta</small></div>
+          ${faixas.map(b => { const r = RARIDADE[b.rarity] || { nome: b.rarity };
+            return `<div class="odd r-${esc(b.rarity)}" role="row"><span class="nm" role="cell"><i aria-hidden="true"></i>${esc(r.nome)}</span>
+              <span class="mid" role="cell"><small class="money">${brl(b.minMinor)} a ${brl(b.maxMinor)}</small><span class="bar" aria-hidden="true"><i style="width:${Math.max(2, Math.sqrt(b.chanceBps / maior) * 100).toFixed(2)}%"></i></span></span>
+              <b role="cell">${pct(b.chanceBps)}</b></div>`; }).join('')}
+        </div>
+      </section>
+    </div>
+    <section class="sec"><h2>O que pode vir</h2>
+      <div class="cards">${cartas.slice(0, 12).map(c => carta(c, faixas)).join('')}</div>
+      ${cartas.length > 12 ? `<button type="button" class="bt more">Ver todas as ${cartas.length} cartas</button>` : ''}
+    </section>
+    <section class="sec"><h2>Dúvidas</h2>
+      <div class="box faq">
+        <details><summary>O que é a revenda?</summary><p>Depois de abrir, você pode vender a carta de volta por ${taxa.toLocaleString('pt-BR')}% do valor de referência por até ${horas} horas. Carta que você não decidir é vendida sozinha no fim do prazo; carta guardada continua sua.</p></details>
+        <details><summary>A carta é física?</summary><p>Sim. Cada carta é real e fica no seu Inventário. Você pode pedir o envio para casa quando quiser.</p></details>
+        <details><summary>Como as chances funcionam?</summary><p>O sorteio escolhe a faixa de valor pela chance publicada e, dentro dela, uma carta entre as disponíveis. Valor esperado por abertura: ${brl(o.evMinor)}. Não é promessa de retorno.</p></details>
+        <details><summary>Esta prévia cobra alguma coisa?</summary><p>Não. Ela usa uma conta de teste guardada só neste navegador: o saldo, as compras e as cartas são de mentira.</p></details>
+      </div>
+    </section>`;
+  botao();
+}
+// texto do botão: preço × quantidade, ou "Abrir grátis" com pacote grátis liberado
+function botao() {
+  const b = raiz.querySelector('.abrir'); if (!b || !atual) return;
+  const c = le(), g = gratisDe(atual, c) >= 0;
+  b.innerHTML = g ? 'Abrir grátis' : `Abrir por <span class="money">${brl(atual.priceMinor * qtd)}</span>`;
+  raiz.querySelector('.saldo-n').textContent = !c ? 'Entre com a conta de teste para abrir.' : g ? 'Você tem este pacote grátis (1 pacote).' : `Saldo de teste: ${brl(c.saldo)}`;
+}
+const abrir = (o, extra = '') => { location.href = `abrir.html?id=${encodeURIComponent(o.id)}${extra}`; };
+
+raiz.addEventListener('click', e => {
+  const q = e.target.closest('.qtd [data-q]');
+  if (q) { qtd = Number(q.dataset.q); raiz.querySelectorAll('.qtd button').forEach(b => b.setAttribute('aria-checked', String(b === q))); botao(); return; }
+  if (e.target.closest('.more')) { const f = atual.slots?.[0]?.bands || []; raiz.querySelector('.cards').innerHTML = cartas.map(c => carta(c, f)).join(''); e.target.closest('.more').remove(); return; }
+  if (e.target.closest('.testar') && atual) { demo(atual, qtd); abrir(atual, '&demo=1'); return; }
+  if (e.target.closest('.abrir') && atual) { if (compra(atual, qtd)) abrir(atual); }
+});
+// troca de pacote pelas setas sem recarregar
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('.nb'); if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); desenha(); scrollTo({ top: 0 });
+});
+addEventListener('popstate', desenha);
+addEventListener('rx-conta', botao);
+await desenha();
+// voltou da abertura: avisa quantas cartas foram para o Inventário
+try { const n = Number(sessionStorage.getItem('rx-tirou-clean')); if (n) { sessionStorage.removeItem('rx-tirou-clean'); toast(`${n > 1 ? `${n} cartas estão` : 'A carta está'} no seu Inventário.`); } } catch {}
+// ?presente=1 (pacote grátis do Prêmio diário): já abre
+const u = new URL(location.href);
+if (u.searchParams.has('presente')) {
+  u.searchParams.delete('presente'); history.replaceState(null, '', u.pathname + u.search);
+  if (atual && gratisDe(atual) >= 0 && compra(atual, 1)) abrir(atual);
+}
+</script>
+</body>
+</html>

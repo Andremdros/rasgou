@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasgou · 5 propostas de homepage</title>
+<link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<style>
+@font-face { font-family: 'Inter'; src: url('../../nyzor/fonts/inter-latin.ttf') format('truetype'); font-weight: 100 900; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #EEF3FF; color: #0B1B4D; font: 400 15px/1.55 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+header { background: #0A3FD0; color: #F8FAFF; padding: 32px 16px 36px; }
+header div, main { max-width: 1200px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: clamp(28px, 7vw, 44px); letter-spacing: -.02em; line-height: 1.05; }
+header p { margin: 0; color: #C9D6FF; max-width: 60ch; }
+main { padding: 24px 16px 48px; display: grid; gap: 14px; }
+@media (min-width: 900px) { main { grid-template-columns: repeat(5, 1fr); padding: 36px 32px 64px; } header { padding: 48px 32px; } }
+a.v { display: grid; text-decoration: none; color: inherit; border-radius: 16px; overflow: hidden; border: 1px solid #CCD8F5; background: #F8FAFF; transition: transform .2s; }
+a.v:hover { transform: translateY(-3px); }
+.amostra { display: grid; grid-template-rows: 22px 1fr 30px; height: 150px; }
+.amostra i { display: block; }
+.tx { padding: 14px; display: grid; gap: 4px; }
+.tx small { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5A6A96; }
+.tx b { font-size: 18px; }
+.tx p { margin: 0; font-size: 13.5px; color: #5A6A96; }
+.cores { display: flex; gap: 4px; margin-top: 6px; }
+.cores i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(4, 26, 82, .15); }
+</style>
+</head>
+<body>
+<header><div><h1>5 propostas de homepage</h1><p>Mesma estrutura e mesmo conteúdo em todas; muda só a estética. Nenhuma usa branco puro. A escolhida vira a linha visual do produto todo (pacotes, abertura, prêmio diário e inventário).</p></div></header>
+<main>
+  <a class="v" href="1-noite.html"><span class="amostra" aria-hidden="true"><i style="background:#041A52"></i><i style="background:linear-gradient(90deg,#041A52 0 55%,#0A2A9A 55%)"></i><i style="background:#FFD25A"></i></span>
+    <span class="tx"><small>Versão 1</small><b>Noite azul</b><p>Modo escuro no azul profundo da marca, com amarelo só nas ações. O mais "app de jogo de cartas".</p></span></a>
+  <a class="v" href="2-papel.html"><span class="amostra" aria-hidden="true"><i style="background:#0A3FD0"></i><i style="background:linear-gradient(90deg,#EEF3FF 0 55%,#F8FAFF 55%)"></i><i style="background:#041A52"></i></span>
+    <span class="tx"><small>Versão 2</small><b>Papel azul</b><p>Claro e sóbrio, fundo de papel azulado e blocos chapados de azul. Evolução direta da versão clean.</p></span></a>
+  <a class="v" href="3-cartaz.html"><span class="amostra" aria-hidden="true"><i style="background:#F3EEE4;border-bottom:2px solid #111"></i><i style="background:#0A3FD0"></i><i style="background:#111"></i></span>
+    <span class="tx"><small>Versão 3</small><b>Cartaz</b><p>Editorial: creme, tinta preta, bordas de 2 px, cantos retos e títulos enormes em caixa alta.</p></span></a>
+  <a class="v" href="4-fichario.html"><span class="amostra" aria-hidden="true"><i style="background:#141B2D"></i><i style="background-color:#E3E8F2;background-image:linear-gradient(#D4DBE8 1px,transparent 1px),linear-gradient(90deg,#D4DBE8 1px,transparent 1px);background-size:12px 12px"></i><i style="background:#0A3FD0"></i></span>
+    <span class="tx"><small>Versão 4</small><b>Fichário</b><p>Folha quadriculada cinza-azulada e cartões como capinhas de carta. Organizado e técnico.</p></span></a>
+  <a class="v" href="5-duotone.html"><span class="amostra" aria-hidden="true"><i style="background:#FFD25A;border-bottom:2px solid #041A52"></i><i style="background:#0A3FD0"></i><i style="background:#FFF1C7"></i></span>
+    <span class="tx"><small>Versão 5</small><b>Azul e amarelo</b><p>Duas cores, bordas grossas e sombra dura deslocada. A mais divertida e colecionável.</p></span></a>
+</main>
+</body>
+</html>

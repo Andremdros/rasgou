@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prêmio diário | Rasgou</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="clean.css">
+<link rel="stylesheet" href="areas.css">
+<script src="../enhance/nomes.js"></script>
+</head>
+<body>
+<main class="pg" id="conteudo"></main>
+<script type="module">
+// Prêmio diário (check-in) e nível da conta de teste, com as mesmas regras do Evento da versão pixel:
+// 7 dias, +50 XP por dia e um pacote grátis no 3º e no 7º; libera depois do 1º depósito.
+// XP = centavos gastos em pacotes (R$ 1 = 100 XP); níveis de enhance/dados/loyalty-levels.json.
+import { casca, le, niveis, nivelDe, premioLivre, pegaPremio, liberado, hoje, abreDeposito, abreLogin, kvImg, brl, esc, rasguinho, FOGO, ICO } from './app.js';
+casca('premio');
+
+const raiz = document.querySelector('main');
+const n = await niveis();
+const premioDe = nv => (nv?.rewards?.[0]?.label || '').replace(/ em crédito para (packs|pacotes)/, ' em crédito');
+
+function desenha() {
+  const c = le();
+  if (!c) {
+    raiz.innerHTML = `<div class="pg-h"><div><h1>Prêmio diário</h1><p>Entre 7 dias seguidos e ganhe XP e pacotes.</p></div></div>
+      <div class="vazio box">${rasguinho('m')}<h2>Entre para pegar seus prêmios</h2><p>O prêmio diário e o seu nível ficam na conta de teste.</p><button type="button" class="bt pri entrar">Entrar</button></div>`;
+    raiz.querySelector('.entrar').onclick = () => abreLogin('entrar');
+    return;
+  }
+  if (!n) { raiz.innerHTML = '<p class="muted">Não foi possível carregar os níveis.</p>'; return; }
+  const xp = Math.round(c.gasto || 0);
+  const { nivel, prog, prox, div, nome } = nivelDe(xp, n);
+  const ck = c.checkin || { dia: 0, ultimo: null };
+  const pode = premioLivre(c), feitoHoje = ck.ultimo === hoje();
+  const dias = Array.from({ length: 7 }, (_, i) => ({ d: i + 1, pac: i === 2 || i === 6, st: i < ck.dia ? 'feito' : i === ck.dia && !feitoHoje && c.depositou ? 'agora' : '' }));
+  const guardadas = (c.pasta || []).filter(x => x.decision === 'pending' || x.decision === 'kept').length;
+  const faltaR = prox ? prox.xpRequired - xp : 0;
+  const gratis = c.gratis || [];
+  const proximos = n.levels.filter(l => l.level > nivel - 1 && l.level <= nivel + 5);
+  raiz.style.setProperty('--dc', div?.color || '#CD7F32');
+  raiz.innerHTML = `
+    <div class="pg-h"><div><h1>Prêmio diário</h1><p>Entre 7 dias seguidos e ganhe XP e pacotes.</p></div></div>
+    <div class="pr-grid">
+      <section class="box nivel" aria-label="Seu nível">
+        <div class="quem">
+          <span class="foto">${rasguinho()}<b aria-label="Nível ${nivel}">${nivel}</b></span>
+          <div><h2>${esc(c.nome || 'Jogador')}</h2><p class="div"><i aria-hidden="true"></i>${esc(div?.name || '')} · ${esc(nome || 'Nível 0')}</p></div>
+          <span class="fogo${ck.dia ? '' : ' apagado'}" aria-label="Logins diários: ${ck.dia} ${ck.dia === 1 ? 'dia seguido' : 'dias seguidos'}"><span aria-hidden="true">${FOGO}${ck.dia}</span><small aria-hidden="true">logins diários</small></span>
+        </div>
+        <div class="xpbar"><p><span>Nível <b>${nivel}</b>${prox ? ` → <b>${prox.level}</b>` : ''}</span><span><b>${xp.toLocaleString('pt-BR')}</b>${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></p>
+          <div class="tr" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i></div></div>
+        ${prox ? `<div class="prox"><span class="ic">${ICO.premio}</span><div><small>Prêmio do nível ${prox.level}</small><b class="money">${esc(premioDe(prox))}</b></div><em>faltam<b class="money">${brl(faltaR)}</b>em pacotes</em></div>` : '<p class="prox">Você chegou ao último nível.</p>'}
+        <ul class="stats"><li><b>${c.abertos || 0}</b><small>pacotes abertos</small></li><li><b>${guardadas}</b><small>${guardadas === 1 ? 'carta guardada' : 'cartas guardadas'}</small></li><li><b>${ck.dia}/7</b><small>dias de prêmio</small></li></ul>
+      </section>
+      <div style="display:grid;gap:16px">
+        <section class="box dias-box" aria-label="Prêmio diário">
+          <div><h2>Sequência de 7 dias</h2><p class="sub">+50 XP por dia. No 3º e no 7º dia, um pacote grátis.</p></div>
+          <ol class="dias" style="list-style:none;margin:0;padding:0">${dias.map(s => `<li class="dia ${s.st}${s.pac ? ' pac' : ''}" aria-label="Dia ${s.d}: ${s.pac ? 'pacote grátis' : '+50 XP'}${s.st === 'feito' ? ', resgatado' : s.st === 'agora' ? ', disponível hoje' : ''}"><small>Dia ${s.d}</small><span class="ic" aria-hidden="true">${s.st === 'feito' ? ICO.check : s.pac ? ICO.pacotes : 'XP'}</span><b>${s.pac ? 'Pacote' : '+50 XP'}</b></li>`).join('')}</ol>
+          <div class="cta-dia">${!c.depositou ? '<button type="button" class="bt pri lg block dep">Fazer o primeiro depósito</button><p class="note">O prêmio diário libera depois do primeiro depósito (de teste).</p>'
+            : ck.dia >= 7 ? '<button type="button" class="bt lg block" disabled>Sequência completa</button><p class="note">Você pegou os 7 prêmios.</p>'
+            : pode ? `<button type="button" class="bt pri lg block pega">Resgatar dia ${ck.dia + 1}</button>`
+            : '<button type="button" class="bt lg block" disabled>Volte amanhã</button><p class="note">O próximo prêmio libera amanhã.</p>'}</div>
+        </section>
+        ${gratis.length ? `<section class="sec" style="margin-top:0"><h2>Pacotes grátis</h2><div class="gratis">${gratis.map(g => {
+          const ok = liberado(g, c);
+          return `<a class="box gr-it" href="${ok ? `pacote.html?id=${encodeURIComponent(g.offerId)}&presente=1` : '#'}" data-ok="${ok ? 1 : ''}"><img src="${kvImg(g.nome)}" alt=""><div><b>${esc(g.nome)}</b><small>${esc(g.motivo || 'Prêmio diário')}</small></div><span class="bt sm ${ok ? 'pri' : ''}">${ok ? 'Abrir grátis' : 'Libera no 1º depósito'}</span></a>`; }).join('')}</div></section>` : ''}
+        <section class="sec" style="margin-top:0"><h2>Próximos níveis</h2>
+          <div class="box niveis">${proximos.map(l => `<div class="nv-it ${l.level <= nivel ? 'feito' : l.level === nivel + 1 ? 'prox-n' : ''}"><span class="n">${l.level}</span><div><b>${esc(premioDe(l))}</b><small>${esc(l.name)}</small></div><span class="xp">${l.xpRequired.toLocaleString('pt-BR')} XP</span></div>`).join('')}</div>
+        </section>
+        <details class="box como"><summary>Como ganho XP?</summary><p>Cada R$ 1 em pacotes vale 100 XP. O prêmio diário dá +50 XP e, no 3º e no 7º dia, um pacote grátis. Cada nível libera um crédito para abrir mais pacotes.</p></details>
+      </div>
+    </div>`;
+}
+raiz.addEventListener('click', async e => {
+  const g = e.target.closest('.gr-it');
+  if (g && !g.dataset.ok) { e.preventDefault(); abreDeposito(); return; }
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('dep')) abreDeposito();
+  if (t.classList.contains('pega')) { t.disabled = true; await pegaPremio(); }
+});
+addEventListener('rx-conta', desenha);
+desenha();
+</script>
+</body>
+</html>

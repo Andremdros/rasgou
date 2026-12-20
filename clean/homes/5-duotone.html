@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasgou · Homepage: Azul e amarelo</title>
+<link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Estética: Azul e amarelo */
+:root {
+  --bg: #FFF1C7; --fg: #041A52; --muted: #4A5A8A; --line: #041A52;
+  --surface: #FFF8E2; --surface-fg: #041A52;
+  --pri: #0A3FD0; --pri-fg: #FFF8E2; --pri-line: #041A52; --sec-bg: #FFD25A; --sec-fg: #041A52; --sec-line: #041A52;
+  --hero-bg: #0A3FD0; --hero-fg: #FFF8E2; --hero-muted: #D5DEFF; --hero-sec-line: #041A52;
+  --head-bg: #FFD25A; --head-fg: #041A52; --head-line: #041A52;
+  --stats-bg: #FFD25A; --premio-bg: #0A3FD0; --premio-fg: #FFF8E2; --premio-muted: #D5DEFF; --dia-bg: #0A2A9A; --dia-line: #041A52;
+  --ft-bg: #041A52; --ft-fg: #FFD25A;
+  --entrar-bg: #0A3FD0; --entrar-fg: #FFF8E2; --entrar-line: #041A52;
+  --pk-art-bg: #FFD25A;
+  --r: 16px; --r-sm: 12px; --bw: 2px; --shadow: 4px 4px 0 #041A52; --bt-shadow: 3px 3px 0 #041A52;
+  --h-weight: 900; --h-track: -.03em;
+}
+.h-hero h1 { color: #FFD25A; }
+.h-hero .h-bt.sec { background: #FFD25A; color: #041A52; }
+.h-hero-art img { filter: drop-shadow(6px 6px 0 #041A52); }
+.h-stats li + li { border-color: #041A52; }
+.h-pk:nth-child(even) .h-pk-art { background: #CFE0FF; }
+.h-card-im { box-shadow: 4px 4px 0 #041A52; }
+.h-ic { border: 2px solid #041A52; background: #FFD25A; color: #041A52; }
+.h-premio .h-dias .ok span { background: #FFD25A; color: #041A52; }
+.h-premio .h-dias .hoje { border-color: #FFD25A; box-shadow: 0 0 0 2px #FFD25A; }
+.h-premio .h-bt.pri { background: #FFD25A; color: #041A52; }
+.h-hero .h-bt.pri { background: #FFF8E2; color: #0A3FD0; }
+</style>
+<script src="../../enhance/nomes.js"></script>
+<script type="application/json" id="estetica">{"nome": "Azul e amarelo", "descricao": "Duas cores, e só: o azul da marca e um amarelo-sol, com bordas grossas azul-escuras e sombra dura deslocada (sem desfoque), herança da versão pixel, mas limpa. O fundo é creme amarelado. É a mais divertida e colecionável das cinco.", "cores": [["Fundo", "#FFF1C7"], ["Superfície", "#FFF8E2"], ["Azul marca", "#0A3FD0"], ["Azul escuro", "#041A52"], ["Amarelo", "#FFD25A"], ["Texto 2", "#4A5A8A"]], "tipo": "Inter 900 nos títulos, bordas de 2 px e sombra dura de 4 px."}</script>
+</head>
+<body>
+<script type="module" src="homes.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+/* Rasgou clean · lista de pacotes (index.html) e página do pacote (pacote.html) */
+
+/* ---------- lista */
+.pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .pk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1000px) { .pk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 1240px) { .pk-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pk {
+  display: flex; flex-direction: column; min-width: 0; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden;
+  transition: border-color .15s, transform .2s;
+}
+.pk:hover { border-color: var(--azul); transform: translateY(-2px); }
+.pk-art { position: relative; aspect-ratio: 1 / 1.05; display: grid; place-items: center; padding: 14px 0 10px; background: color-mix(in srgb, var(--pc) 9%, #F7F8FA); border-bottom: 1px solid var(--line); }
+.pk-art img { height: 100%; width: auto; max-width: 78%; object-fit: contain; transition: transform .25s; }
+.pk:hover .pk-art img { transform: translateY(-3px) rotate(-1.5deg); }
+.pk-art .gr { position: absolute; top: 10px; left: 10px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 22px; }
+.pk-tx { display: grid; gap: 2px; padding: 12px 12px 14px; }
+.pk-tx b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.pk-tx .rg { font-size: 12.5px; color: var(--muted); }
+.pk-tx .rg span { color: var(--ink-2); font-weight: 600; }
+.pk-tx .pr { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.pk-tx .pr strong { font-size: 16px; font-weight: 750; }
+.pk-tx .pr em { font-style: normal; height: 30px; padding: 0 12px; border-radius: 9px; background: var(--azul); color: #fff; font-size: 13px; font-weight: 650; line-height: 30px; }
+@media (min-width: 900px) { .pk-tx { padding: 14px 16px 16px; } }
+
+/* ---------- página do pacote */
+.pd-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; color: var(--azul); font-weight: 600; text-decoration: none; font-size: 14px; }
+.pd-back svg { width: 18px; height: 18px; }
+.pd { display: grid; gap: 20px; }
+@media (min-width: 900px) { .pd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; } }
+.pd-stage { position: relative; display: grid; place-items: center; aspect-ratio: 1 / .9; border-radius: 20px; background: color-mix(in srgb, var(--pc) 10%, #F7F8FA); border: 1px solid var(--line); overflow: hidden; }
+.pd-stage img { height: 86%; width: auto; max-width: 70%; object-fit: contain; }
+.pd-stage .nb { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.pd-stage .nb svg { width: 20px; height: 20px; }
+.pd-stage .nb.l { left: 12px; }
+.pd-stage .nb.r { right: 12px; }
+@media (min-width: 900px) { .pd-stage { position: sticky; top: calc(var(--head-h) + 24px); aspect-ratio: 1 / 1; } }
+.pd-buy { display: grid; gap: 16px; }
+.pd-buy h1 { font-size: 30px; font-weight: 800; }
+.pd-buy .rg { color: var(--ink-2); }
+.pd-buy .rg b { color: var(--ink); }
+.pd-buy .seg { display: flex; }
+.pd-buy .seg button { flex: 1; }
+.pd-lab { font-size: 13px; font-weight: 650; color: var(--muted); margin-bottom: 8px; }
+.pd-cta { display: grid; gap: 8px; }
+.pd-cta .note { text-align: center; }
+.odds { padding: 6px 0; }
+.odd { display: grid; grid-template-columns: 92px minmax(0, 1fr) 64px; align-items: center; gap: 12px; padding: 10px 16px; }
+.odd + .odd { border-top: 1px solid var(--line); }
+.odd .nm { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+.odd .nm i { width: 10px; height: 10px; border-radius: 3px; background: var(--rc); flex: 0 0 auto; }
+.odd .mid { display: grid; gap: 5px; min-width: 0; }
+.odd .mid small { font-size: 12.5px; color: var(--muted); }
+.odd .bar { height: 6px; border-radius: 3px; background: #EEF0F3; overflow: hidden; }
+.odd .bar i { display: block; height: 100%; border-radius: 3px; background: var(--rc); }
+.odd > b { text-align: right; font-weight: 700; font-size: 14px; }
+.odds-h { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; margin: -6px 0 6px; background: var(--azul); color: #fff; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.odds-h small { color: #C9D6FF !important; }
+.odds-h h2 { font-size: 15px; font-weight: 700; }
+.odds-h small { color: var(--muted); font-size: 12.5px; }
+
+/* cartas que podem vir */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } }
+.cd { display: grid; gap: 6px; min-width: 0; }
+.cd .im { position: relative; aspect-ratio: 5 / 7; border-radius: 10px; background: #ECEEF2; overflow: hidden; border: 1px solid var(--line); }
+.cd .im img { width: 100%; height: 100%; object-fit: cover; }
+.cd .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd .vl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 700; }
+.more { margin-top: 16px; }
+
+/* dúvidas */
+.faq { overflow: hidden; }
+.faq details + details { border-top: 1px solid var(--line); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; font-weight: 650; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 20px; font-weight: 400; color: var(--muted); }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { padding: 0 16px 16px; color: var(--ink-2); }

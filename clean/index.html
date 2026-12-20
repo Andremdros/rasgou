@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pacotes | Rasgou</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="clean.css">
+<link rel="stylesheet" href="pacotes.css">
+<script src="../enhance/nomes.js"></script>
+</head>
+<body>
+<main class="pg" id="conteudo">
+  <div class="pg-h"><div><h1>Pacotes</h1><p class="resumo">Carregando…</p></div></div>
+  <div class="premio-aviso"></div>
+  <div class="toolbar">
+    <div class="seg faixas" role="tablist" aria-label="Faixa de preço"></div>
+    <button type="button" class="sort ordem"></button>
+  </div>
+  <div class="pk-grid" aria-live="polite"></div>
+</main>
+<script type="module">
+import { casca, pacotes, kvImg, corPacote, brl, esc, le, premioLivre, liberado, pegaPremio, abreDeposito, ICO } from './app.js';
+casca('pacotes');
+
+const lista = await pacotes();
+const preco = o => o.priceMinor;
+const FAIXAS = [['Todos', () => true], ['Até R$ 10', o => preco(o) <= 1000], ['R$ 10–50', o => preco(o) > 1000 && preco(o) <= 5000], ['R$ 50+', o => preco(o) > 5000]];
+let faixa = 0, sobe = true;
+const $ = s => document.querySelector(s);
+$('.resumo').textContent = lista.length ? `${lista.length} pacotes, de ${brl(lista[0].priceMinor)} a ${brl(lista.at(-1).priceMinor, false)}. Cada pacote tem 1 carta física.` : 'Nenhum pacote agora.';
+
+const cartao = o => {
+  const c = le(), gratis = (c?.gratis || []).some(g => g.offerId === o.id && liberado(g, c));
+  return `<a class="pk" href="pacote.html?id=${encodeURIComponent(o.id)}" style="--pc:${corPacote(o.name)}" aria-label="Pacote ${esc(o.name)}, ${brl(o.priceMinor)}, cartas de ${brl(o.minMinor)} a ${brl(o.maxMinor)}">
+    <span class="pk-art">${gratis ? '<span class="gr">Grátis</span>' : ''}<img src="${kvImg(o.name)}" alt="" loading="lazy" decoding="async" width="672" height="1014"></span>
+    <span class="pk-tx"><b>${esc(o.name)}</b>
+      <span class="rg">Menor <span class="money">${brl(o.minMinor)}</span></span>
+      <span class="rg">Maior <span class="money">${brl(o.maxMinor, false)}</span></span>
+      <span class="pr"><strong class="money">${brl(o.priceMinor)}</strong><em>Abrir</em></span></span></a>`;
+};
+const desenha = () => {
+  const vis = lista.filter(FAIXAS[faixa][1]).sort((a, b) => (sobe ? 1 : -1) * (preco(a) - preco(b)));
+  $('.pk-grid').innerHTML = vis.length ? vis.map(cartao).join('') : '<p class="muted">Nenhum pacote nessa faixa.</p>';
+  $('.faixas').innerHTML = FAIXAS.map(([t], i) => `<button role="tab" type="button" data-i="${i}" aria-selected="${i === faixa}">${t}</button>`).join('');
+  $('.ordem').innerHTML = `${ICO.ordenar}${sobe ? 'Menor preço' : 'Maior preço'}`;
+  $('.ordem').setAttribute('aria-label', `Ordenado pelo ${sobe ? 'menor' : 'maior'} preço. Inverter`);
+};
+$('.faixas').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { faixa = Number(b.dataset.i); desenha(); } };
+$('.ordem').onclick = () => { sobe = !sobe; desenha(); };
+
+// faixa do prêmio diário (libera depois do 1º depósito) ou convite para depositar
+const aviso = () => {
+  const c = le(), box = $('.premio-aviso');
+  if (!c) { box.innerHTML = ''; return; }
+  if (premioLivre(c)) {
+    const dia = (c.checkin?.dia || 0) + 1;
+    box.innerHTML = `<div class="aviso"><span class="ico">${ICO.premio}</span><div><b>Prêmio diário liberado</b><small>Dia ${dia}: ${dia === 3 || dia === 7 ? 'um pacote grátis' : '+50 XP'}</small></div><button type="button" class="bt pri sm pega">Resgatar</button></div>`;
+    box.querySelector('.pega').onclick = async e => { e.currentTarget.disabled = true; await pegaPremio(); };
+  } else if (!c.depositou) {
+    box.innerHTML = `<div class="aviso"><span class="ico">${ICO.premio}</span><div><b>Faça o primeiro depósito</b><small>Libera o prêmio diário: +50 XP por dia e pacotes no 3º e no 7º dia.</small></div><button type="button" class="bt pri sm dep">Depositar</button></div>`;
+    box.querySelector('.dep').onclick = abreDeposito;
+  } else box.innerHTML = '';
+};
+addEventListener('rx-conta', () => { aviso(); desenha(); });
+aviso(); desenha();
+</script>
+</body>
+</html>

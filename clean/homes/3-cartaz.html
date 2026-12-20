@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rasgou · Homepage: Cartaz</title>
+<link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Estética: Cartaz */
+:root {
+  --bg: #F3EEE4; --fg: #111; --muted: #5C5547; --line: #111;
+  --surface: #FBF8F2; --surface-fg: #111;
+  --pri: #0A3FD0; --pri-fg: #FBF8F2; --pri-line: #111; --sec-line: #111;
+  --hero-bg: #0A3FD0; --hero-fg: #FBF8F2; --hero-muted: #D5DEFF; --hero-sec-line: #FBF8F2;
+  --head-bg: #F3EEE4; --head-fg: #111; --head-line: #111;
+  --stats-bg: #F3EEE4; --premio-bg: #111; --premio-fg: #FBF8F2; --premio-muted: #BDB6A7; --dia-bg: #1F1F1F; --dia-line: #3A3A3A;
+  --ft-bg: #111; --ft-fg: #BDB6A7;
+  --entrar-bg: #111; --entrar-fg: #F3EEE4;
+  --pk-art-bg: var(--pc);
+  --r: 0; --r-sm: 0; --bw: 2px;
+  --h-weight: 900; --h-case: uppercase; --h-track: -.035em; --h1: clamp(44px, 13vw, 104px);
+}
+.h-hero h1 { line-height: .9; max-width: 11ch; }
+.h-hero h1::after { content: ''; display: block; width: 72px; height: 10px; margin-top: 18px; background: #FFD25A; }
+.h-num { color: #0A3FD0; font-size: 14px; }
+.h-sec + .h-sec { border-top: 2px solid #111; }
+.h-pk-tx { border-top: 2px solid #111; }
+.h-premio .h-dias .ok span { background: #FFD25A; color: #111; }
+.h-premio .h-dias .hoje { border-color: #FFD25A; box-shadow: none; }
+.h-premio .h-bt.pri { background: #FFD25A; color: #111; border-color: #FFD25A; }
+.h-ic { background: #FFD25A; color: #111; border: 2px solid #111; }
+.h-card-im { border-width: 2px; }
+.h-hero .h-bt.pri { background: #FFD25A; color: #111; border-color: #111; }
+</style>
+<script src="../../enhance/nomes.js"></script>
+<script type="application/json" id="estetica">{"nome": "Cartaz", "descricao": "Editorial e gráfico, como um cartaz: fundo creme, tinta preta, bordas de 2 px e cantos retos. O azul da marca aparece em blocos grandes e chapados. Títulos enormes em caixa alta e seções numeradas. Tem personalidade forte sem perder a sobriedade.", "cores": [["Fundo", "#F3EEE4"], ["Superfície", "#FBF8F2"], ["Azul marca", "#0A3FD0"], ["Tinta", "#111111"], ["Texto 2", "#5C5547"], ["Destaque", "#FFD25A"]], "tipo": "Inter 900 em caixa alta e entrelinha curta nos títulos; Inter 400/600 no texto."}</script>
+</head>
+<body>
+<script type="module" src="homes.js"></script>
+</body>
+</html>
