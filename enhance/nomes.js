@@ -37,6 +37,8 @@
       if (/post|put|patch|delete/i.test(init?.method || 'GET')) return null;
       const p = new URL(url, location.href).pathname;
       if (p === '/v1/offers') return COPIA;
+      if (p === '/v1/breaks/lobbies') return new URL('lobbies.json', COPIA).href;
+      if (p === '/v1/loyalty/levels') return new URL('loyalty-levels.json', COPIA).href;
       const m = p.match(/^\/v1\/offers\/([\w-]+)\/?$/);
       return m ? new URL(`offers/${m[1]}.json`, COPIA).href : null;
     } catch { return null; }

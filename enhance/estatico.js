@@ -150,6 +150,14 @@ function entra(nome, cadastro) {
   desenhaLogado();
   if (cadastro && window.rxBoasVindas) window.rxBoasVindas(conta.nome);
   else toast(cadastro ? 'Conta criada.' : 'Bem-vindo de volta!');
+  // conta nova ganha o pacote mais barato (Boas-vindas), que aparece no Evento e abre grátis
+  if (cadastro) fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).then(j => {
+    const pk = (j?.items || []).filter(o => o.status !== 'inactive').sort((a, b) => a.priceMinor - b.priceMinor)[0];
+    const c = le(); if (!pk || !c) return;
+    c.gratis = [{ offerId: pk.id, nome: pk.name, motivo: 'Boas-vindas' }]; grava(c);
+    dispatchEvent(new Event('rx-conta'));
+  }).catch(() => {});
+  dispatchEvent(new Event('rx-conta'));
 }
 
 function sai() {
@@ -158,6 +166,7 @@ function sai() {
   if (acoes) { acoes.innerHTML = acoesOriginal; ligaBotoes(acoes); }
   document.documentElement.classList.remove('rx-logado');
   toast('Você saiu da conta de teste.');
+  dispatchEvent(new Event('rx-conta'));
 }
 
 function desenhaLogado() {
@@ -223,7 +232,8 @@ function abreDeposito() {
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   ok.onclick = () => {
     const conta = le(); if (!conta) return;
-    conta.saldo += valor * 100; grava(conta);
+    conta.saldo += valor * 100; conta.depositou = true; grava(conta);
+    dispatchEvent(new Event('rx-conta'));
     dlg.close(); desenhaLogado();
     toast(`Depósito de teste: R$ ${valor.toLocaleString('pt-BR')} no saldo.`);
   };
@@ -293,6 +303,21 @@ if (raizPacotes) telaPacotes(raizPacotes);
    dados salvos de cada pacote. O resto (fileira que desliza, fundo na cor do pacote, Ver chances,
    esteira de cartas, Testar grátis) é o enhance/pack-page.js, o mesmo da home completa.
    Trocar de pacote muda o ?id= sem recarregar, como o roteador do site. */
+// sorteia uma carta do pacote: a faixa pela chance publicada, e dentro dela uma das cartas
+function sorteia(o) {
+  const faixas = o.slots?.[0]?.bands || [];
+  let r = Math.random() * (faixas.reduce((t, b) => t + b.chanceBps, 0) || 1), idx = 0;
+  for (const [i, b] of faixas.entries()) { idx = i; if ((r -= b.chanceBps) < 0) break; }
+  const f = faixas[idx], todas = o.showcase || [];
+  const dentro = todas.filter(c => f && c.referenceMinor >= f.minMinor && c.referenceMinor <= f.maxMinor);
+  const pool = dentro.length ? dentro : [...todas].sort((a, b) => Math.abs(a.referenceMinor - (f?.minMinor || 0)) - Math.abs(b.referenceMinor - (f?.minMinor || 0))).slice(0, 3);
+  const c = pool[Math.floor(Math.random() * pool.length)] || { name: 'Carta', image: '', referenceMinor: 0 };
+  const agora = Date.now();
+  return { id: `t${agora.toString(36)}${Math.random().toString(36).slice(2, 7)}`, card: { name: c.name, image: c.image, grading: c.grading || null },
+    referenceMinor: c.referenceMinor, bandIndex: idx, decision: 'pending', decisionEndsAt: new Date(agora + 12 * 3600e3).toISOString(),
+    quote: { amountMinor: c.referenceMinor }, createdAt: new Date(agora).toISOString(), pacote: o.name };
+}
+
 async function telaPacote(raiz) {
   const todos = await fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).then(j => (j?.items || [])
     .filter(o => o.status !== 'inactive').sort((a, b) => a.priceMinor - b.priceMinor)).catch(() => []);
@@ -369,9 +394,17 @@ async function telaPacote(raiz) {
     if (!e.target.closest('.rx-abrir') || !atual) return;
     const conta = le();
     if (!conta) { abreConta('entrar'); return; }
-    const total = atual.priceMinor * qtd;
+    const gratis = (conta.gratis || []).findIndex(g => g.offerId === atual.id);
+    const total = gratis >= 0 ? 0 : atual.priceMinor * qtd;
     if (conta.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para abrir.`); abreDeposito(); return; }
-    conta.saldo -= total; grava(conta); desenhaLogado();
+    // as cartas sorteadas (pelas chances do pacote) vão para a Pasta da conta de teste
+    const n = gratis >= 0 ? 1 : qtd;
+    if (gratis >= 0) conta.gratis.splice(gratis, 1);
+    conta.saldo -= total; conta.gasto = (conta.gasto || 0) + total; conta.abertos = (conta.abertos || 0) + n;
+    const novas = Array.from({ length: n }, () => sorteia(atual));
+    conta.pasta = [...novas, ...(conta.pasta || [])];
+    grava(conta); desenhaLogado();
+    try { sessionStorage.setItem('rx-tirou', JSON.stringify(novas.map(x => x.card.name))); } catch {}
     raiz.querySelector('.pd-demo')?.click();                   // abertura de teste nas cores do pacote
   });
 
@@ -386,6 +419,18 @@ async function telaPacote(raiz) {
   });
   addEventListener('popstate', desenha);
   await desenha();
+  // voltou da abertura: avisa quais cartas foram para a Pasta
+  try {
+    const tirou = JSON.parse(sessionStorage.getItem('rx-tirou') || 'null');
+    if (tirou?.length) { sessionStorage.removeItem('rx-tirou'); toast(`${tirou.length > 1 ? `${tirou.length} cartas foram` : `${tirou[0]} foi`} para a sua Pasta.`); }
+  } catch {}
+  // pacote grátis da conta de teste: o botão abre sem cobrar
+  const marcaGratis = () => {
+    const b = raiz.querySelector('.rx-abrir'), c = le();
+    if (b && atual && c?.gratis?.some(g => g.offerId === atual.id)) b.innerHTML = 'Abrir grátis <span class="money">R$ 0,00</span>';
+  };
+  new MutationObserver(marcaGratis).observe(raiz, { childList: true });
+  marcaGratis();
 }
 const raizPacote = document.querySelector('[data-rx-pacote]');
 if (raizPacote) telaPacote(raizPacote);
@@ -405,9 +450,14 @@ document.addEventListener('click', async e => {
   const id = p.match(/^\/packs\/([^/]+)/)?.[1];
   if (id || p === '/packs' || p === '/rasgar') { location.href = id && (await idsPacotes).has(id) ? `pacote.html?id=${encodeURIComponent(id)}` : 'pacote.html'; return; }
   if (p === '/') { location.href = 'rasgou-home-estatico.html'; return; }
+  const area = p.match(/^\/(arena|evento|pasta)(\/|$)/)?.[1];
+  if (area) { location.href = `${area}.html`; return; }
   if (p === '/saldo' || p === '/deposit') { if (le()) abreDeposito(); else abreConta('entrar'); return; }
   toast('Essa tela ainda não está na prévia de teste.');
 }, true);
 
 ligaBotoes(document);
 desenhaLogado();
+
+// usados pelas telas de Arena, Pasta e Evento da prévia (enhance/estatico-areas.js)
+export { le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH, MASC };

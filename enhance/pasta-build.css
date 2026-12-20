@@ -1,0 +1,80 @@
+/* Pasta: as regras .pa-* do CSS atual do site (assets/main-BLcUo_hD.css), para a prévia estática (pasta.html). Gerado, não editar à mão. */
+.pa-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;min-height:220px}
+.pa-title p{margin-top:14px;font:500 17px/1.5 var(--sans);color:var(--text-2)}
+.pa-title b{color:#fff}
+.pa-best{position:relative;isolation:isolate;display:flex;align-items:center;gap:20px;padding-right:8px}
+.pa-best img{width:132px;aspect-ratio:63/88;object-fit:cover;border-radius:8px;rotate:-6deg;box-shadow:0 0 0 2px var(--gold),0 0 40px #ffd24a80,0 24px 40px -16px var(--deep);transition:rotate .3s var(--spring),scale .3s var(--spring)}
+.pa-best:hover img{rotate:0deg;scale:1.06}
+.pa-rays{position:absolute;left:66px;top:50%;z-index:-1;width:420px;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#FFD24A40 0 8deg,transparent 8deg 22deg);mask:radial-gradient(closest-side,#000 15%,transparent 70%);animation:me-spin 30s linear infinite;pointer-events:none}
+.pa-best span{display:grid;gap:6px;max-width:200px}
+.pa-best small{font:500 13px/1 var(--sans);color:var(--text-2)}
+.pa-best b{font:700 18px/1.25 var(--sans)}
+.pa-best em{font:700 22px/1 var(--sans);font-style:normal;color:var(--gold)}
+.pa-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:36px 0 28px}
+.pa-sort{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--pill);color:#fff;font:600 15px/1 var(--sans);box-shadow:inset 0 0 0 1.5px #fff3}
+.pa-sort:hover{background:#ffffff14}
+.pa-sort svg{width:12px;height:14px}
+.pa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:36px 24px;padding-bottom:120px}
+.pa-ghost{aspect-ratio:63/88;border-radius:10px;background:#ffffff14}
+.pa-card{display:grid;gap:6px;min-width:0;animation:me-in .5s var(--spring) both;animation-delay:calc(var(--n) * 30ms)}
+.pa-art{position:relative;display:block;width:100%;aspect-ratio:63/88;border-radius:10px;cursor:pointer;transition:translate .25s var(--spring),rotate .25s var(--spring)}
+.pa-art:disabled{cursor:default}
+.pa-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit;box-shadow:0 18px 30px -16px var(--deep)}
+.pa-card:is(.r2,.r3,.r4) .pa-art img{box-shadow:0 0 0 2px var(--rc),0 0 28px color-mix(in srgb,var(--rc) 55%,transparent),0 18px 30px -16px var(--deep)}
+.pa-card.r2{--rc:var(--r2)}
+.pa-card.r3{--rc:var(--r3)}
+.pa-card.r4{--rc:var(--r4)}
+.pa-shine{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 40%,#FFFFFF66 50%,transparent 60%) 120% 0/250% 100% no-repeat;mix-blend-mode:overlay;transition:background-position .7s;pointer-events:none}
+.pa-art:not(:disabled):hover{translate:0 -8px;rotate:-1.5deg}
+.pa-art:hover .pa-shine{background-position:-60% 0}
+.pa-tick{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#00103f99;box-shadow:inset 0 0 0 2px #ffffffb3;color:transparent;opacity:0;scale:.6;transition:opacity .15s,scale .2s var(--spring),background .15s}
+.pa-art:hover .pa-tick,.pa-card.on .pa-tick{opacity:1;scale:1}
+.pa-tick svg{width:18px}
+.pa-card.on .pa-tick{background:var(--gold);color:#2a1a00;box-shadow:none}
+.pa-card.on .pa-art{translate:0 -8px}
+.pa-card.on .pa-art img{box-shadow:0 0 0 3px var(--gold),0 20px 30px -14px var(--deep)}
+.pa-grade{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:var(--pill);background:#fff;color:#0a2a9a;font:700 11px/1 var(--sans)}
+.pa-val{justify-self:start;margin-top:8px;font:700 19px/1 var(--sans)}
+.pa-card.r4 .pa-val{color:var(--gold)}
+.pa-card.r3 .pa-val{color:#ff8fd6}
+.pa-card.r2 .pa-val{color:#c5b3ff}
+.pa-name{overflow:hidden;font:500 14px/1.3 var(--sans);color:var(--text-2);white-space:nowrap;text-overflow:ellipsis}
+.pa-left{font:500 13px/1.3 var(--sans);color:var(--text-3)}
+.pa-left.hot{color:#ffe08a}
+.pa-acts{display:flex;flex-direction:column-reverse;gap:4px;margin-top:6px}
+.pa-acts button{width:100%;min-width:0;height:40px;padding:0 10px;border-radius:var(--pill);font:700 13px/1 var(--sans);color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
+.pa-acts button:hover{background:#ffffff14}
+.pa-acts .sell{background:#fff;color:#0a2a9a;box-shadow:none}
+.pa-acts button:not(.sell){height:34px;box-shadow:none;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.pa-acts button:not(.sell):hover{background:none;color:#fff}
+.pa-acts .sell:hover{background:#e6eeff}
+.pa-card.sold{opacity:.6}
+.pa-empty{display:grid;justify-items:center;gap:10px;padding:24px 0 120px;text-align:center}
+.pa-slots{display:grid;grid-template-columns:repeat(3,96px);gap:14px;margin-bottom:22px}
+.pa-slot{aspect-ratio:63/88;border-radius:10px;box-shadow:inset 0 0 0 2px #ffffff26;animation:me-in .5s var(--spring) both;animation-delay:calc(var(--i) * 40ms)}
+.pa-slot.m{display:grid;place-items:center;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff59}
+.pa-slot.m>*{width:80%!important}
+.pa-empty h2{font-size:30px}
+.pa-empty p{color:var(--text-2);font:500 16px/1.5 var(--sans)}
+.pa-cta{margin-top:14px;display:inline-flex;align-items:center;height:56px;padding:0 30px;border-radius:var(--pill);background:var(--gold);color:#2a1a00;font:700 17px/1 var(--sans);box-shadow:inset 0 -4px #00000026}
+.pa-sel{position:fixed;left:50%;bottom:24px;z-index:50;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 14px;border-radius:var(--pill);background:#06205f;box-shadow:0 0 0 1px #ffffff26,0 24px 50px -10px #00103fcc;translate:-50% 0;animation:me-up .35s var(--spring) both}
+.pa-selstack{display:flex}
+.pa-selstack img{width:30px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;margin-left:calc(var(--i) * -14px + var(--i) * 0px);rotate:calc((var(--i) - 1) * 8deg);box-shadow:0 0 0 2px #06205f}
+.pa-selstack img+img{margin-left:-14px}
+.pa-seltxt{display:grid;gap:3px;margin-right:4px}
+.pa-seltxt b{font:700 15px/1 var(--sans)}
+.pa-seltxt small{font:500 13px/1 var(--sans);color:var(--text-2)}
+.pa-selx{height:44px;padding:0 10px;color:var(--text-2);font:600 14px/1 var(--sans)}
+.pa-selx:hover{color:#fff}
+.pa-ship,.pa-sell{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 20px;border-radius:var(--pill);font:700 15px/1 var(--sans);white-space:nowrap}
+.pa-ship{color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff59}
+.pa-ship:hover{background:#ffffff14}
+.pa-sell{background:var(--gold);color:#2a1a00}
+.pa-sell:disabled{opacity:.5}
+@keyframes me-up{0%{opacity:0;translate:-50% 30px}}
+@media(max-width:860px){.pa-head{flex-direction:column;align-items:flex-start;min-height:0;gap:28px}.pa-best img{width:96px}.pa-rays{left:48px;width:300px}.pa-bar{flex-direction:column;align-items:stretch}.pa-sort{align-self:flex-end}.pa-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}.pa-sel{left:12px;right:12px;bottom:92px;width:auto;translate:none;gap:8px;padding:8px;animation:none}.pa-selstack,.pa-selx,.pa-seltxt small{display:none}.pa-seltxt{margin:0 0 0 8px}.pa-ship,.pa-sell{flex:1;justify-content:center;height:44px;padding:0 10px;font-size:14px}.pa-ship{flex:.8}}
+
+/* Ajustes da prévia: na pele pixel os botões usam a fonte larga, então a barra de seleção
+   precisa encolher os dois botões para caber em 375 px. */
+@media(max-width:860px){.pa-sel :is(.pa-ship,.pa-sell){min-width:0;font-size:12px;padding:0 8px;overflow:hidden;text-overflow:ellipsis}}
+.rx-sem-entrada .pa-card,.rx-sem-entrada .pa-sel{animation:none}
