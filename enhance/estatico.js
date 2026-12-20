@@ -390,5 +390,24 @@ async function telaPacote(raiz) {
 const raizPacote = document.querySelector('[data-rx-pacote]');
 if (raizPacote) telaPacote(raizPacote);
 
+/* ---------- A prévia não sai para o rasgou.com ----------
+   A home estática é uma cópia do site e tem links para lá (Arena, Evento, Pasta, Saldo, rodapé...).
+   Pacote e Rasgar abrem a página de pacotes da prévia; Início volta para a home; Saldo abre o
+   depósito de teste; o resto avisa que a tela ainda não está na prévia, sem sair da página. */
+const idsPacotes = fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).then(j => new Set((j?.items || []).map(o => o.id))).catch(() => new Set());
+document.addEventListener('click', async e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest?.('a[href]'); if (!a) return;
+  let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
+  if (!/(^|\.)rasgou\.com$/i.test(u.hostname)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const p = u.pathname.replace(/\/+$/, '') || '/';
+  const id = p.match(/^\/packs\/([^/]+)/)?.[1];
+  if (id || p === '/packs' || p === '/rasgar') { location.href = id && (await idsPacotes).has(id) ? `pacote.html?id=${encodeURIComponent(id)}` : 'pacote.html'; return; }
+  if (p === '/') { location.href = 'rasgou-home-estatico.html'; return; }
+  if (p === '/saldo' || p === '/deposit') { if (le()) abreDeposito(); else abreConta('entrar'); return; }
+  toast('Essa tela ainda não está na prévia de teste.');
+}, true);
+
 ligaBotoes(document);
 desenhaLogado();
