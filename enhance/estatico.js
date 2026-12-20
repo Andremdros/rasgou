@@ -309,7 +309,7 @@ async function telaPacote(raiz) {
     const id = idAtual(), t = ++token;
     const o = await fetch(`/v1/offers/${encodeURIComponent(id)}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
     if (t !== token) return;
-    if (!o) { raiz.innerHTML = '<div class="pd-err"><h1>Pacote não encontrado</h1><p><a href="pacotes.html">Ver todos os pacotes</a></p></div>'; return; }
+    if (!o) { raiz.innerHTML = '<div class="pd-err"><h1>Pacote não encontrado</h1><p><a href="pacote.html">Ver todos os pacotes</a></p></div>'; return; }
     atual = o; qtd = 1;
     const i = todos.findIndex(x => x.id === o.id), n = todos.length;
     const ant = todos[(i - 1 + n) % n], prox = todos[(i + 1) % n];
@@ -325,7 +325,7 @@ async function telaPacote(raiz) {
     document.title = `${o.name} | Rasgou`;
     raiz.style.setProperty('--fc', '#9845FF'); raiz.style.setProperty('--fc2', '#5B2BD6');
     raiz.innerHTML = `
-      <a class="pd-back" href="pacotes.html"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pacotes</a>
+      <a class="pd-back" href="pacote.html"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pacotes</a>
       <div class="pd-top">
         <section class="pd-stage" aria-label="Pacote ${escH(o.name)}">
           ${ant ? `<a class="pd-nb l" href="${href(ant.id)}" aria-label="Anterior: ${escH(ant.name)}">${BOLSA}</a>` : ''}
