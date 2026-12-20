@@ -31,12 +31,22 @@
   // Sem API (GitHub Pages): a lista de pacotes vem da cópia em enhance/dados/offers.json,
   // salva do rasgou.com em 2026-12-20. Só entra quando /v1/offers falha; no localhost a API manda.
   const COPIA = new URL('dados/offers.json', document.currentScript?.src || location.href).href;
-  const ehLista = (url, init) => { try { return new URL(url, location.href).pathname === '/v1/offers' && !/post|put|patch|delete/i.test(init?.method || 'GET'); } catch { return false; } };
+  // a página de cada pacote (/v1/offers/<id>) vem de enhance/dados/offers/<id>.json, salva no mesmo dia
+  const copiaDe = (url, init) => {
+    try {
+      if (/post|put|patch|delete/i.test(init?.method || 'GET')) return null;
+      const p = new URL(url, location.href).pathname;
+      if (p === '/v1/offers') return COPIA;
+      const m = p.match(/^\/v1\/offers\/([\w-]+)\/?$/);
+      return m ? new URL(`offers/${m[1]}.json`, COPIA).href : null;
+    } catch { return null; }
+  };
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input?.url;
+    const copia = copiaDe(url, init);
     let res;
-    try { res = await fetch0(input, init); } catch (err) { if (!ehLista(url, init)) throw err; }
-    if (ehLista(url, init) && !res?.ok) res = await fetch0(COPIA);
+    try { res = await fetch0(input, init); } catch (err) { if (!copia) throw err; }
+    if (copia && !res?.ok) res = await fetch0(copia);
     if (!isApi(url) || !/json/i.test(res.headers.get('content-type') || '')) return res;
     const text = await res.clone().text();
     const novo = trocar(text);

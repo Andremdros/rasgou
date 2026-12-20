@@ -15,7 +15,14 @@ const root = document.documentElement;
 const reducedMQ = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reducedMQ.matches;
 const EASE = 'cubic-bezier(.65,0,.25,1)';
-const onPackPage = () => /^\/packs\/[^/]+\/?$/.test(location.pathname);
+// Prévia estática (pacote.html?id=<id>, no GitHub Pages): a página é montada por enhance/estatico.js
+// e a troca de pacote muda o ?id= em vez do caminho /packs/<id>.
+const ESTATICO = root.dataset.tela === 'pacote';
+const idDe = href => { const m = String(href || '').match(/\/packs\/([^/?#]+)|[?&]id=([^&#]+)/); return m ? decodeURIComponent(m[1] || m[2]) : null; };
+const packId = () => (ESTATICO ? idDe(location.search) : location.pathname.split('/packs/')[1]?.replace(/\/$/, '')) || null;
+const packHref = id => (ESTATICO ? `pacote.html?id=${encodeURIComponent(id)}` : `/packs/${id}`);
+const daqui = p => new URL(p, import.meta.url).href;        // caminhos do projeto que funcionam no Pages (/rasgou/)
+const onPackPage = () => (ESTATICO ? !!packId() : /^\/packs\/[^/]+\/?$/.test(location.pathname));
 const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // pacote (com KV e cores) citado num texto: catálogo de enhance/packs.js, com todos os pacotes do site
 const kvOf = text => KV.find(text);
@@ -69,14 +76,14 @@ function packSwap() {
   const N = () => ORDER.length;
   const wrapIdx = i => ((Math.round(i) % N()) + N()) % N();
   const wrapD = d => { const n = N(); d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };   // distância mais curta no loop
-  const pageId = () => location.pathname.split('/packs/')[1]?.replace(/\/$/, '');
+  const pageId = packId;
 
   function build() {
     car = document.createElement('div'); car.className = 'rx-car';
     car.setAttribute('role', 'group'); car.setAttribute('aria-label', 'Pacotes');
     els = ORDER.map((o, i) => {
       const a = document.createElement('a');
-      a.className = 'rx-car-item'; a.href = `/packs/${o.id}`; a.setAttribute('aria-label', o.name); a.draggable = false;
+      a.className = 'rx-car-item'; a.href = packHref(o.id); a.setAttribute('aria-label', o.name); a.draggable = false;
       a.innerHTML = '<img alt="" draggable="false">'; a.firstChild.src = o.url;
       a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (drag?.moved) return; select(i); });
       car.append(a); return a;
@@ -163,7 +170,7 @@ function packSwap() {
     const top = document.querySelector('.pd-top'), id = ++token;
     const old = top ? snapshot(top) : null;
     fadeOutPanel(top, Math.sign(d));
-    navigate(`/packs/${o.id}`);
+    navigate(packHref(o.id));
     waitForPack(o, top).then(fresh => {
       if (!fresh || id !== token) return;
       measure(); draw();
@@ -241,7 +248,7 @@ function packSwap() {
   document.addEventListener('click', e => {
     const link = e.target.closest?.('.pd-nb[href]');
     if (!link || !car || car.hidden || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = link.getAttribute('href').split('/packs/')[1];
+    const id = idDe(link.getAttribute('href'));
     const i = ORDER.findIndex(o => o.id === id);
     if (i < 0) return;
     e.preventDefault(); select(i);
@@ -471,7 +478,7 @@ function makeViewer() {
     <div class="rx-v-stage">
       <div class="rx-v-card">
         <div class="rx-v-face rx-v-front"><img alt=""></div>
-        <div class="rx-v-face rx-v-back"><img alt="" src="/assets/card-back.jpg"><span class="rx-v-back-fallback" aria-hidden="true"><img alt="" src="/nyzor/mascote/rasguinho.svg"></span></div>
+        <div class="rx-v-face rx-v-back"><img alt="" src="${daqui('../assets/card-back.jpg')}"><span class="rx-v-back-fallback" aria-hidden="true"><img alt="" src="${daqui('../nyzor/mascote/rasguinho.svg')}"></span></div>
       </div>
     </div>
     <div class="rx-v-info"><b class="rx-v-name"></b><span class="money rx-v-price"></span></div>
@@ -600,7 +607,7 @@ function makeAllCards() {
   let onClose = null;
   async function open(domCards, opener, { at = null, onClose: closed = null } = {}) {
     from = opener; onClose = closed;
-    const id = location.pathname.split('/packs/')[1]?.replace(/\/$/, '');
+    const id = packId();
     const packName = document.querySelector('.pd-buy h1')?.textContent?.trim() || '';
     $('.rx-all-kick').textContent = packName ? `Pacote ${packName}` : '';
     dlg.style.setProperty('--pk', getComputedStyle(root).getPropertyValue('--rx-pd-b') || '#0A3FD0');
@@ -685,7 +692,7 @@ function makeAllCards() {
     detail.innerHTML = `
       <button class="rx-all-back" type="button"><svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path d="M4 1h1v1H4zM3 2h1v1H3zM2 3h5v2H2zM3 5h1v1H3zM4 6h1v1H4z" fill="currentColor"/></svg>Todas as cartas</button>
       <div class="rx-all-d">
-        <div class="rx-all-dcard"><div class="rx-all-flip"><img class="f" alt=""><span class="b"><img alt="" src="/assets/card-back.jpg"></span></div>
+        <div class="rx-all-dcard"><div class="rx-all-flip"><img class="f" alt=""><span class="b"><img alt="" src="${daqui('../assets/card-back.jpg')}"></span></div>
           <button class="rx-all-flipbtn" type="button" aria-pressed="false">Ver verso</button></div>
         <div class="rx-all-dinfo">
           <span class="rx-all-tag big"><i class="rx-gem" aria-hidden="true"></i></span>
@@ -733,10 +740,10 @@ function demoOpening() {
     const kv = kvOf(document.querySelector('.pd-buy h1')?.textContent);
     if (!kv?.design) return;                                   // pacote sem KV: deixa o comportamento do site
     e.preventDefault(); e.stopPropagation();
-    const back = location.pathname;
+    const back = location.pathname + location.search;
     // cor e cor2: o fundo da abertura fica nas cores do pacote (ceu-cartas.js), como a página dele
     const cores = kv.fc && kv.fc2 ? `&cor=${encodeURIComponent(kv.fc)}&cor2=${encodeURIComponent(kv.fc2)}` : '';
-    location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}${cores}`;
+    location.href = `${daqui('../propostas/carta/abertura.html')}?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}${cores}`;
   }, true);
 }
 

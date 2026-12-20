@@ -31,6 +31,11 @@ async function atualiza() {
     if (teto && o.maxMinor) teto.textContent = brl(Number(o.maxMinor), false);
     a.setAttribute('aria-label', `Pacote ${o.name}, ${brl(Number(o.priceMinor))}`);
   }
+  // todo link para um pacote do rasgou.com abre a página do pacote da prévia (pacote.html?id=)
+  for (const a of document.querySelectorAll('a[href*="/packs/"]')) {
+    const id = a.getAttribute('href').split('/packs/')[1]?.split(/[?#/]/)[0];
+    if (porId.has(id)) a.href = `pacote.html?id=${encodeURIComponent(id)}`;
+  }
 
   // "No pacote Eco" (Maiores achados) e outros textos que citam só o nome do pacote
   if (!antigos.size) return;
@@ -256,7 +261,7 @@ async function telaPacotes(raiz) {
   const cartao = (o, n) => {
     const cartas = (o.showcase || []).slice(0, 5).map((c, i) => `<span class="ps-c" style="--k: ${ordemCartas[i][0]}; --i: ${i}; z-index: ${ordemCartas[i][1]};"><img src="${escH(img(c.image))}" alt="" loading="lazy" decoding="async"></span>`).join('');
     const bolsa = `<span class="pouch" style="--pack: #8A4BF0;"><span class="pouch-skin"><span class="pouch-tag">Rasgue aqui</span><b class="pouch-mark">rasgou</b><span class="pouch-orb"><img src="${MASC}" alt="" width="100" height="100"></span><span class="pouch-foot l"></span><span class="pouch-foot r"></span></span></span>`;
-    return `<a href="https://rasgou.com/packs/${escH(o.id)}" class="ps-item" style="--fc: #9845FF; --fc2: #5B2BD6; --n: ${n};" aria-label="Pacote ${escH(o.name)}, ${brl(preco(o))}">
+    return `<a href="pacote.html?id=${encodeURIComponent(o.id)}" class="ps-item" style="--fc: #9845FF; --fc2: #5B2BD6; --n: ${n};" aria-label="Pacote ${escH(o.name)}, ${brl(preco(o))}">
       <span class="ps-pack" style="--n: ${n};"><span class="ps-cards" aria-hidden="true">${cartas}</span><span class="ps-body">${bolsa}</span><span class="ps-top" aria-hidden="true">${bolsa}</span></span>
       <span class="ps-name">${escH(o.name)}</span><span class="ps-tier">até <span class="money">${brl(Number(o.maxMinor), false)}</span></span><span class="ps-price money">${brl(preco(o))}</span></a>`;
   };
@@ -282,6 +287,108 @@ async function telaPacotes(raiz) {
 }
 const raizPacotes = document.querySelector('[data-rx-pacotes]');
 if (raizPacotes) telaPacotes(raizPacotes);
+
+/* ---------- Página de cada pacote da prévia (pacote.html?id=<id>) ----------
+   Monta a mesma estrutura da /packs/<id> do site (palco, painel, "O que pode vir", dúvidas) com os
+   dados salvos de cada pacote. O resto (fileira que desliza, fundo na cor do pacote, Ver chances,
+   esteira de cartas, Testar grátis) é o enhance/pack-page.js, o mesmo da home completa.
+   Trocar de pacote muda o ?id= sem recarregar, como o roteador do site. */
+async function telaPacote(raiz) {
+  const todos = await fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).then(j => (j?.items || [])
+    .filter(o => o.status !== 'inactive').sort((a, b) => a.priceMinor - b.priceMinor)).catch(() => []);
+  const idAtual = () => new URLSearchParams(location.search).get('id');
+  if (!idAtual() && todos[0]) history.replaceState(history.state, '', `pacote.html?id=${encodeURIComponent(todos[0].id)}`);
+  const href = id => `pacote.html?id=${encodeURIComponent(id)}`;
+  const img = u => (u?.startsWith('/') ? 'https://rasgou.com' + u : u) + '?w=240';
+  const pct = bps => `${(bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+  const BOLSA = `<span class="pouch" style="--pack: #8A4BF0;"><span class="pouch-skin"><span class="pouch-tag">Rasgue aqui</span><b class="pouch-mark">rasgou</b><span class="pouch-orb"><img src="${MASC}" alt="" width="100" height="100"></span><span class="pouch-foot l"></span><span class="pouch-foot r"></span></span></span>`;
+  const leque = [[0, 9], [1, 8], [-1, 8], [2, 7], [-2, 7]];
+  let token = 0, qtd = 1, atual = null, cartaHtml = () => '', todasCartas = [];
+
+  async function desenha() {
+    const id = idAtual(), t = ++token;
+    const o = await fetch(`/v1/offers/${encodeURIComponent(id)}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    if (t !== token) return;
+    if (!o) { raiz.innerHTML = '<div class="pd-err"><h1>Pacote não encontrado</h1><p><a href="pacotes.html">Ver todos os pacotes</a></p></div>'; return; }
+    atual = o; qtd = 1;
+    const i = todos.findIndex(x => x.id === o.id), n = todos.length;
+    const ant = todos[(i - 1 + n) % n], prox = todos[(i + 1) % n];
+    const faixas = o.slots?.[0]?.bands || [];
+    const maior = Math.max(1, ...faixas.map(b => b.chanceBps));
+    const faixaDe = v => faixas.find(b => v >= b.minMinor && v <= b.maxMinor);
+    const cartas = [...(o.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor);
+    const revenda = o.buybackSchedule?.[0];
+    const horas = revenda ? Math.round(revenda.untilSeconds / 3600) : 12, taxa = revenda ? revenda.rateBps / 100 : 100;
+    const qtds = [1, 2, 3, 5, 10].filter(q => q <= (o.batchMaxSize || 10));
+    cartaHtml = (c, k) => { const f = k < 3 && faixaDe(c.referenceMinor); return `<div class="pd-card${f ? ` top r-${escH(f.rarity)}` : ''}"><span class="pd-card-art"><img src="${escH(img(c.image))}" alt="${escH(c.name)}" loading="lazy" decoding="async"></span><b>${escH(c.name)}</b><span class="money">${brlC(c.referenceMinor)}</span></div>`; };
+    todasCartas = cartas;
+    document.title = `${o.name} | Rasgou`;
+    raiz.style.setProperty('--fc', '#9845FF'); raiz.style.setProperty('--fc2', '#5B2BD6');
+    raiz.innerHTML = `
+      <a class="pd-back" href="pacotes.html"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Pacotes</a>
+      <div class="pd-top">
+        <section class="pd-stage" aria-label="Pacote ${escH(o.name)}">
+          ${ant ? `<a class="pd-nb l" href="${href(ant.id)}" aria-label="Anterior: ${escH(ant.name)}">${BOLSA}</a>` : ''}
+          <div class="ps-item pd-main"><span class="ps-pack" style="--n: 0;"><span class="ps-cards" aria-hidden="true">${cartas.slice(0, 5).map((c, k) => `<span class="ps-c" style="--k: ${leque[k][0]}; --i: ${k}; z-index: ${leque[k][1]};"><img src="${escH(img(c.image))}" alt="" loading="lazy" decoding="async"></span>`).join('')}</span><span class="ps-body">${BOLSA}</span><span class="ps-top" aria-hidden="true">${BOLSA}</span></span></div>
+          ${prox ? `<a class="pd-nb r" href="${href(prox.id)}" aria-label="Próximo: ${escH(prox.name)}">${BOLSA}</a>` : ''}
+        </section>
+        <section class="pd-buy">
+          <h1>${escH(o.name)}</h1>
+          <p class="pd-range">${o.cardsPerOpening || 1} carta${(o.cardsPerOpening || 1) > 1 ? 's' : ''} ${escH(o.game || '')} física${(o.cardsPerOpening || 1) > 1 ? 's' : ''}, de <b class="money">${brlC(o.minMinor)}</b> até <b class="money">${brlC(o.maxMinor)}</b></p>
+          <div class="pd-odds" role="table" aria-label="Chances por carta">${faixas.map(b => `<div class="pd-odd r-${escH(b.rarity)}" role="row"><span class="pd-odd-range money" role="cell"><i class="pd-gem" aria-hidden="true"></i>${brlC(b.minMinor)} a ${brlC(b.maxMinor)}</span><span class="pd-odd-meter" aria-hidden="true"><i style="width: ${(Math.sqrt(b.chanceBps / maior) * 100).toFixed(4)}%;"></i></span><b role="cell">${pct(b.chanceBps)}</b></div>`).join('')}</div>
+          <div class="pd-qty" role="radiogroup" aria-label="Quantidade de pacotes">${qtds.map(q => `<button role="radio" aria-checked="${q === 1}" data-q="${q}">${q}x</button>`).join('')}</div>
+          <button class="btn white lg block rx-abrir">Abrir por <span class="money">${brlC(o.priceMinor)}</span></button>
+          <div class="pd-sub"><button class="pd-demo">Testar grátis</button></div>
+          <p class="pd-note">Revenda por ${taxa.toLocaleString('pt-BR')}% do valor em até ${horas} h, ou guarde e peça o envio. <a href="https://rasgou.com/fairness">Sorteio verificável</a></p>
+        </section>
+      </div>
+      <section class="pd-sec"><h2>O que pode vir</h2>
+        <div class="pd-grid">${cartas.slice(0, 12).map(cartaHtml).join('')}</div>
+        ${cartas.length > 12 ? `<button class="pd-more">Ver todas as ${cartas.length} cartas</button>` : ''}
+      </section>
+      <section class="pd-sec pd-faqs"><h2>Dúvidas</h2>
+        <details class="pd-faq"><summary>O que é a revenda?</summary><p>Após abrir, você pode vender a carta de volta por ${taxa.toLocaleString('pt-BR')}% do valor de referência por até ${horas} horas. Cartas pendentes são vendidas automaticamente ao fim do prazo; cartas guardadas continuam suas.</p></details>
+        <details class="pd-faq"><summary>A carta é física?</summary><p>Sim. Cada carta é real e fica na sua Pasta. Você pode pedir o envio para casa quando quiser.</p></details>
+        <details class="pd-faq"><summary>Como as chances funcionam?</summary><p>O sorteio escolhe a faixa de valor pela chance publicada e, dentro dela, uma carta com chance igual entre as disponíveis. Valor esperado por abertura: ${brlC(o.evMinor)}. Não é promessa de retorno.</p></details>
+        <details class="pd-faq"><summary>Como sei que o sorteio é justo?</summary><p>Cada abertura usa uma semente comprometida antes da compra. Na página <a class="link" href="https://rasgou.com/fairness">Sorteio verificável</a> você confere o resultado.</p></details>
+      </section>`;
+  }
+
+  // quantidade e "Abrir por": usa o saldo da conta de teste e leva para a abertura de teste
+  raiz.addEventListener('click', e => {
+    // "Ver todas as N cartas": a grade passa a ter todas (a esteira do pack-page.js usa isso)
+    const mais = e.target.closest('.pd-more');
+    if (mais) { mais.parentElement.querySelector('.pd-grid').innerHTML = todasCartas.map(cartaHtml).join(''); mais.remove(); return; }
+    const q = e.target.closest('.pd-qty button');
+    if (q && atual) {
+      qtd = Number(q.dataset.q) || 1;
+      raiz.querySelectorAll('.pd-qty button').forEach(b => b.setAttribute('aria-checked', String(b === q)));
+      raiz.querySelector('.rx-abrir .money').textContent = brlC(atual.priceMinor * qtd);
+      return;
+    }
+    if (!e.target.closest('.rx-abrir') || !atual) return;
+    const conta = le();
+    if (!conta) { abreConta('entrar'); return; }
+    const total = atual.priceMinor * qtd;
+    if (conta.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para abrir.`); abreDeposito(); return; }
+    conta.saldo -= total; grava(conta); desenhaLogado();
+    raiz.querySelector('.pd-demo')?.click();                   // abertura de teste nas cores do pacote
+  });
+
+  // troca de pacote sem recarregar (a fileira do pack-page.js e as setas passam por aqui)
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href]'); if (!a) return;
+    const u = new URL(a.getAttribute('href'), location.href);
+    if (u.origin !== location.origin || u.pathname !== location.pathname || !u.searchParams.get('id')) return;
+    e.preventDefault();
+    if (u.search !== location.search) { history.pushState(history.state, '', u.pathname + u.search); desenha(); }
+  });
+  addEventListener('popstate', desenha);
+  await desenha();
+}
+const raizPacote = document.querySelector('[data-rx-pacote]');
+if (raizPacote) telaPacote(raizPacote);
 
 ligaBotoes(document);
 desenhaLogado();
