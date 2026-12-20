@@ -34,6 +34,8 @@ const COMPRA = (() => {
   try { const j = JSON.parse(sessionStorage.getItem('rx-abrindo') || 'null'); return Array.isArray(j) && j.length ? j : null; } catch { return null; }
 })();
 let compraIdx = -1;
+// ?guia=1: primeira abertura (presente de boas-vindas), com os passos na tela
+const GUIA = !!COMPRA && new URLSearchParams(location.search).has('guia');
 
 // Carta revelada: por padrão, uma carta Pokémon real do site sorteada na raridade do pacote (muda a cada abertura).
 // ?carta=rasguinho (ou falha ao baixar a imagem) volta para a carta Rasguinho com a raridade do pacote.
@@ -300,7 +302,7 @@ async function open() {
   } catch { return; }                       // animação cancelada por "Abrir novamente"
   if (!alive(id)) return;
   // carta virada, esperando o toque
-  state = 'ready'; card.classList.add('ready'); idleGlow(true);
+  state = 'ready'; card.classList.add('ready'); idleGlow(true); guia(2);
   card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Carta virada para baixo. Toque para revelar.');
   if (turbo) return reveal();
   say('Toque na carta para revelar.'); flipBtn.hidden = false;
@@ -507,14 +509,25 @@ window.__open = { autoTear, reveal, reset, openZoom, open, setTear(v, s = 1) { s
 /* ---------- compra: vender ou guardar a carta que saiu (conta de teste da prévia, localStorage) */
 function brlC(v) { return (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 const vendidas = new Set();
-let decide, rowNav, vender, guardar, verPasta;
+let decide, rowNav, vender, guardar, casa, verPasta, guiaEl;
+// passos da abertura guiada, numa plaquinha acima da dica
+const PASSOS = [null, ['Passo 1 de 3', 'Rasgue o pacote'], ['Passo 2 de 3', 'Vire a carta'], ['Passo 3 de 3', 'Escolha o que fazer'], ['Pronto!', 'Agora você já sabe abrir um pacote']];
+function guia(n) {
+  if (!GUIA) return;
+  if (!guiaEl) { guiaEl = document.createElement('p'); guiaEl.className = 'rx-guia'; guiaEl.setAttribute('aria-live', 'polite'); $('hint').before(guiaEl); }
+  const [a, b] = PASSOS[n]; guiaEl.innerHTML = `<b>${a}</b><span>${b}</span>`; guiaEl.dataset.n = n;
+  guiaEl.style.animation = 'none'; void guiaEl.offsetWidth; guiaEl.style.animation = '';
+}
 if (COMPRA) {
   document.querySelector('.ttl .demo').textContent = 'SUA ABERTURA';
   const row = rowNav = done.querySelector('.row');
   decide = row.cloneNode(false);
   vender = Object.assign(document.createElement('button'), { className: 'torn wide', type: 'button' });
-  guardar = Object.assign(document.createElement('button'), { className: 'torn alt wide', type: 'button', textContent: 'Guardar na Pasta' });
-  decide.append(vender, guardar); row.before(decide);
+  guardar = Object.assign(document.createElement('button'), { className: 'torn alt wide', type: 'button', textContent: 'Guardar' });
+  casa = Object.assign(document.createElement('button'), { className: 'torn alt wide', type: 'button', textContent: 'Pedir envio' });
+  decide.classList.add('rx-dec'); decide.append(vender, guardar, casa); row.before(decide);
+  casa.onclick = () => decideCarta('shipping');
+  guia(1);
   verPasta = Object.assign($('back2').cloneNode(), { textContent: 'Ver minha Pasta' });
   verPasta.removeAttribute('id'); verPasta.href = $('back2').getAttribute('href').replace(/[^/?]*(\?.*)?$/, 'pasta.html');
   $('back2').before(verPasta);
@@ -524,7 +537,18 @@ if (COMPRA) {
 }
 function mostraDecisao() {
   const it = pokemon?.c?.compra; if (!it) return;
-  done.querySelector('.note').textContent = COMPRA.length > 1 ? `Carta ${it.i + 1} de ${COMPRA.length}. Venda agora ou guarde na sua Pasta.` : 'Venda agora ou guarde na sua Pasta.';
+  // XP da compra (enhance/estatico.js guarda quanto foi pago): sobe um "+N XP" na primeira carta
+  try {
+    const xp = Number(sessionStorage.getItem('rx-xp')) || 0;
+    if (xp > 0) {
+      sessionStorage.removeItem('rx-xp');
+      const t = document.createElement('span'); t.className = 'rx-xpup'; t.setAttribute('aria-hidden', 'true');
+      t.textContent = `+${xp.toLocaleString('pt-BR')} XP`; meta.append(t); setTimeout(() => t.remove(), 2200);
+    }
+  } catch {}
+  guia(3);
+  done.querySelector('.note').textContent = GUIA ? 'Vender põe o valor no seu saldo. Guardar deixa na Pasta. Pedir envio manda a carta física para sua casa.'
+    : COMPRA.length > 1 ? `Carta ${it.i + 1} de ${COMPRA.length}. Venda agora, guarde na sua Pasta ou receba em casa.` : 'Venda agora, guarde na sua Pasta ou receba em casa.';
   vender.textContent = `Vender por ${brlC(it.valor)}`;
   decide.hidden = false; rowNav.hidden = true;
   vender.focus({ preventScroll: true });
@@ -547,7 +571,9 @@ function decideCarta(decisao) {
     ficou.length ? sessionStorage.setItem('rx-tirou', JSON.stringify(ficou)) : sessionStorage.removeItem('rx-tirou');
   } catch {}
   const resta = COMPRA.length - it.i - 1;
-  done.querySelector('.note').textContent = decisao === 'sold' ? `Vendida por ${brlC(it.valor)}. O valor entrou no seu saldo.` : 'Guardada na sua Pasta.';
+  done.querySelector('.note').textContent = decisao === 'sold' ? `Vendida por ${brlC(it.valor)}. O valor entrou no seu saldo.`
+    : decisao === 'shipping' ? 'Pedido de envio feito. Acompanhe na sua Pasta.' : 'Guardada na sua Pasta.';
+  guia(4);
   decide.hidden = true;
   rowNav.hidden = false;
   $('again').hidden = !resta; verPasta.hidden = !!resta;

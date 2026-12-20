@@ -20,15 +20,9 @@ const MASCOTE = new URL('../nyzor/mascote/rasguinho.svg', import.meta.url).href;
 
 // navega dentro do site (sem recarregar), como os links do próprio site
 const ir = href => { history.pushState(null, '', href); dispatchEvent(new PopStateEvent('popstate')); };
-// home estática (GitHub Pages): não há páginas de pacote nem API de presentes. Lá o presente é o
-// pacote mais barato e "Abrir grátis" rola até o cartão dele na própria home.
+// prévia estática (GitHub Pages): não há API de presentes. Lá o presente é o pacote mais barato e
+// "Abrir agora" leva à abertura guiada dele (pacote.html?id=<id>&presente=1).
 const ESTATICO = document.documentElement.dataset.pagina === 'estatico';
-function rolaAte(sel) {
-  const alvo = document.querySelector(sel); if (!alvo) return;
-  alvo.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
-  alvo.classList.add('rx-bv-alvo');
-  setTimeout(() => alvo.classList.remove('rx-bv-alvo'), 2400);
-}
 
 async function pacoteGratis() {
   let grant = null;
@@ -67,13 +61,14 @@ function monta(nome, pk) {
       <p class="rx-bv-tag">Conta criada</p>
       <h2 id="rx-bv-t" class="rx-bv-t">${titulo}</h2>
       ${pk ? `
-        <p id="rx-bv-d" class="rx-bv-d">Seu primeiro pacote é por nossa conta: um <b>${esc(pk.name)}</b> com 1 carta física.</p>
+        <p id="rx-bv-d" class="rx-bv-d">Seu primeiro pacote é por nossa conta: um <b>${esc(pk.name)}</b> com 1 carta física. Vamos abrir juntos?</p>
+        ${ESTATICO ? `<ol class="rx-bv-passos"><li><span><b>Rasgue</b> o pacote</span></li><li><span><b>Vire</b> a carta</span></li><li><span><b>Escolha</b>: vender, guardar ou pedir envio</span></li></ol>` : ''}
         <div class="rx-bv-cupom">
           <span class="rx-bv-cupom-n"><small>Presente</small><b>1 pacote ${esc(pk.name)}</b></span>
           <span class="rx-bv-cupom-v">${pk.price != null ? `<s>${brl(pk.price)}</s>` : ''}<b>Grátis</b></span>
           ${pk.max != null ? `<span class="rx-bv-cupom-max">Cartas de até <b>${brl(pk.max)}</b></span>` : ''}
         </div>
-        <button type="button" class="rx-bv-abrir">Abrir grátis</button>
+        <button type="button" class="rx-bv-abrir">${ESTATICO ? 'Abrir agora' : 'Abrir grátis'}</button>
         <button type="button" class="rx-bv-depois">Abrir depois</button>`
       : `
         <p id="rx-bv-d" class="rx-bv-d">Sua conta está pronta. Escolha um pacote, veja as chances e rasgue na tela.</p>
@@ -88,7 +83,8 @@ function monta(nome, pk) {
   dlg.addEventListener('close', () => setTimeout(() => dlg.remove(), 0));
   dlg.querySelector('.rx-bv-abrir').addEventListener('click', () => {
     fecha();
-    if (ESTATICO) { rolaAte(pk ? `a.ps-item[href*="${pk.id}"]` : '.sec.hp'); return; }
+    // prévia: a página do pacote abre o presente sozinha (?presente=1) e a abertura vem guiada
+    if (ESTATICO) { location.href = pk ? `pacote.html?id=${encodeURIComponent(pk.id)}&presente=1` : 'pacote.html'; return; }
     if (!pk) { ir('/packs'); return; }
     ir(`/packs/${pk.id}`);
     destacaAbrirGratis();
