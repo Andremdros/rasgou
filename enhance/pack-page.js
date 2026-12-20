@@ -134,7 +134,8 @@ function packSwap() {
       el.style.width = `${M.w}px`; el.style.height = `${M.h}px`;
       el.style.transform = `translate(${cx - M.w / 2 + x}px, ${cy - M.h / 2 + y}px) rotate(${sg * Math.min(a, 1.4) * 6}deg) scale(${sc})`;
       el.style.opacity = op; el.style.zIndex = String(100 - Math.round(a * 10));
-      el.style.filter = a < .05 ? '' : `saturate(${1 - .25 * near})`;
+      // sem filter aqui: no Safari do iPhone, filter + transform + opacity nos pacotes laterais fazia
+      // eles não serem desenhados (só o do meio aparecia). A transparência já os distingue.
       el.style.visibility = op < .01 ? 'hidden' : '';
       el.tabIndex = a < .5 || (a > .5 && a < 1.5) ? 0 : -1;
       el.classList.toggle('is-main', a < .5);

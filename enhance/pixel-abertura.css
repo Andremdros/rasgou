@@ -74,3 +74,64 @@ html body .err { font: 400 10px/1.6 var(--px); border-radius: 0; }
   html body .torn { font-size: 11px; padding: 0 18px 5px; }
 }
 @media (prefers-reduced-motion: reduce) { html body :is(.tool, .torn) { transition: none; } }
+
+/* ---------- Pacote esperando o rasgo: flutua em degraus e acende um contorno pixel que pulsa ----------
+   Contorno = sombras duras (sem desfoque) em volta do recorte do pacote, na cor do pacote (--glow).
+   Brilhinhos: quadradinhos que acendem um grupo de cada vez, devagar. Some quando o rasgo começa. */
+html body .pack.idle {
+  --c1: color-mix(in srgb, var(--glow) 50%, #fff);
+  --c2: color-mix(in srgb, var(--glow) 75%, transparent);
+  animation: rx-flutua 2.6s steps(10, end) infinite, rx-contorno 1.3s steps(1, end) infinite;
+}
+@keyframes rx-flutua { 0%, 100% { translate: 0 0 2px; } 50% { translate: 0 -16px 2px; } }
+@keyframes rx-contorno {
+  0%, 100% { filter: drop-shadow(3px 0 0 var(--c1)) drop-shadow(-3px 0 0 var(--c1)) drop-shadow(0 3px 0 var(--c1)) drop-shadow(0 -3px 0 var(--c1)); }
+  50% { filter: drop-shadow(3px 0 0 var(--c1)) drop-shadow(-3px 0 0 var(--c1)) drop-shadow(0 3px 0 var(--c1)) drop-shadow(0 -3px 0 var(--c1))
+                drop-shadow(3px 0 0 var(--c2)) drop-shadow(-3px 0 0 var(--c2)) drop-shadow(0 3px 0 var(--c2)) drop-shadow(0 -3px 0 var(--c2)); }
+}
+/* a sombra no chão encolhe quando o pacote sobe */
+html body .stage:has(.pack.idle) .shadow { animation: rx-sombra 2.6s steps(10, end) infinite; }
+@keyframes rx-sombra { 50% { scale: .78 1; opacity: .7; } }
+/* brilhinhos em volta: dois grupos que se revezam */
+html body .pack::before, html body .pack::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; z-index: 3; pointer-events: none;
+  background: #fff; opacity: 0; translate: -50% -50%;
+}
+html body .pack::before {
+  box-shadow: calc(var(--w) * -.56) calc(var(--w) * -.62) 0 #fff, calc(var(--w) * .58) calc(var(--w) * -.2) 0 var(--glow),
+    calc(var(--w) * -.6) calc(var(--w) * .4) 0 var(--glow), calc(var(--w) * .5) calc(var(--w) * .7) 0 #fff;
+}
+html body .pack::after {
+  box-shadow: calc(var(--w) * .55) calc(var(--w) * -.66) 0 var(--glow), calc(var(--w) * -.62) calc(var(--w) * -.12) 0 #fff,
+    calc(var(--w) * .62) calc(var(--w) * .34) 0 #fff, calc(var(--w) * -.48) calc(var(--w) * .74) 0 var(--glow);
+}
+html body .pack::before, html body .pack::after { background: transparent; }
+html body .pack.idle::before { animation: rx-pisca 2.6s steps(1, end) infinite; }
+html body .pack.idle::after { animation: rx-pisca 2.6s 1.3s steps(1, end) infinite; }
+@keyframes rx-pisca { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* ---------- Linha de rasgar: picote grosso branco e amarelo, com sombra dura, andando para o lado ----------
+   Setinhas em pixel na ponta mostram para onde puxar. Tudo some quando o rasgo começa (--p). */
+html body .tear { height: 7px; top: calc(13.1% - 2px); }
+html body .tear::before {
+  inset: 0 0 auto; height: 5px; border: 0; -webkit-mask: none; mask: none;
+  background: repeating-linear-gradient(90deg, #fff 0 8px, #0000 8px 12px, #FFD25A 12px 20px, #0000 20px 24px);
+  filter: drop-shadow(0 2px 0 #041A52);
+  animation: rx-picote 1.2s steps(6, end) infinite;
+}
+@keyframes rx-picote { from { background-position: 0 0; } to { background-position: 24px 0; } }
+html body .tear::after {
+  content: ""; position: absolute; left: -16px; top: -5px; width: 12px; height: 15px; pointer-events: none;
+  background: #FFD25A; filter: drop-shadow(0 2px 0 #041A52);
+  clip-path: polygon(0 0, 3px 0, 3px 3px, 6px 3px, 6px 6px, 9px 6px, 9px 9px, 6px 9px, 6px 12px, 3px 12px, 3px 15px, 0 15px);
+  opacity: calc(1 - var(--p, 0) * 6);
+  animation: rx-seta 1.2s steps(3, end) infinite;
+}
+@keyframes rx-seta { from { translate: 0 0; } to { translate: 9px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* parado, mas aceso: contorno fixo e picote sem andar */
+  html body .pack.idle { animation: none; filter: drop-shadow(3px 0 0 var(--c1)) drop-shadow(-3px 0 0 var(--c1)) drop-shadow(0 3px 0 var(--c1)) drop-shadow(0 -3px 0 var(--c1)); }
+  html body .stage:has(.pack.idle) .shadow, html body .pack.idle::before, html body .pack.idle::after,
+  html body .tear::before, html body .tear::after { animation: none; }
+}
