@@ -184,6 +184,18 @@
 .rp-pack-family-still.is-hidden,
 .rp-pack-family .rg-hero3d:not(.is-live) { display: none; }
 .rp-pack-family .rg-hero3d canvas { width: 100%; height: 100%; display: block; }
+/* Palco 3D sem recorte. Estava só em home-pixel.css, que a home estática (GitHub Pages) não
+   carrega: lá o canvas ficava do tamanho do palco e as cartas das pontas do leque saíam cortadas
+   no computador. O canvas é maior que o palco, e a câmera de hero3d.js continua enquadrada no
+   palco (view offset), então os objetos não mudam de tamanho. */
+html:not(#_) .rp-pack-family { overflow: visible; }
+html:not(#_) .rp-pack-family .rg-hero3d {
+  inset: -22% -45%;
+  pointer-events: none;        /* não bloqueia os botões do texto ao lado */
+  z-index: 1;
+}
+html:not(#_) .hx.rx-has-family .hx-copy { position: relative; z-index: 2; }
+html:not(#_) .rp-pack-family .rp-hero-interaction { z-index: 5; }
 .rp-pack-family-still {
   display: grid;
   place-items: center;
