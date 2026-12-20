@@ -71,3 +71,8 @@ html:not(#_) .header .brand::before { width: 32px; height: 32px; }
   html:not(#_) .header .brand::before { width: 27px; height: 27px; }
   html:not(#_) .header .brand > .wordmark { font-size: calc(150px / 7); }
 }
+
+/* Home estática (GitHub Pages): o cabeçalho é azul, não branco como na home completa.
+   O logo azul sumia no fundo; lá ele fica branco, com a sombra dura marinho no Rasguinho. */
+html[data-pagina="estatico"]:not(#_) .header .brand { --logo-ink: #fff; --logo-lo: #041A52; }
+html[data-pagina="estatico"]:not(#_) .header .brand > .wordmark { color: #fff; }
