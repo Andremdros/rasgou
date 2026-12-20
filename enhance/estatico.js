@@ -50,11 +50,10 @@ else atualiza();
 /* ---------- Entrar / Criar conta na home estática ----------
    Os botões da cópia não tinham ação. Aqui eles abrem o mesmo modal da home completa
    (mesma estrutura do build, então conta.css/conta.js aplicam o visual, a arte do lado,
-   "Esqueci a senha" e a máscara do CPF). Esta página não tem API: nada é enviado. Ao enviar,
-   o modal avisa que é uma prévia e aponta para o rasgou.com. */
+   "Esqueci a senha" e a máscara do CPF). Esta página não tem API: ao enviar, só os campos
+   são conferidos e nada sai da página. */
 const OLHO = '<svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/></svg>';
 const XIS = '<svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const AVISO = 'Esta é uma prévia do visual: aqui não dá para entrar nem criar conta. Para jogar de verdade, use o <a href="https://rasgou.com/" target="_blank" rel="noopener">rasgou.com</a>.';
 
 function formulario(cadastro) {
   const senha = `<label class="me-field"><span>Senha</span><span class="am-pass"><input class="me-in" name="password" type="password" autocomplete="${cadastro ? 'new-password' : 'current-password'}" required minlength="6" placeholder="${cadastro ? 'Mínimo de 6 caracteres' : 'Sua senha'}"><button type="button" aria-label="Mostrar senha">${OLHO}</button></span></label>`;
@@ -63,7 +62,6 @@ function formulario(cadastro) {
     <label class="me-field"><span>E-mail</span><input class="me-in" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></label>
     ${senha}
     ${cadastro ? '<label class="me-field"><span>CPF <small>opcional por enquanto</small></span><input class="me-in" name="cpf" inputmode="numeric" placeholder="000.000.000-00"></label>' : ''}
-    <p class="me-err" role="alert" hidden></p>
     <button class="me-btn gold lg block">${cadastro ? 'Criar conta' : 'Entrar'}</button>
   </form>`;
 }
@@ -97,18 +95,12 @@ function abreConta(modo) {
   if (!dlg.open) dlg.showModal();
 }
 
-// Enviar (login, cadastro ou "Esqueci a senha") só mostra o aviso: nenhum dado sai desta página.
+// Enviar (login, cadastro ou "Esqueci a senha"): confere os campos e para aí; nenhum dado sai desta página.
 document.addEventListener('submit', e => {
-  const box = e.target.closest?.('dialog.modal .modal-box.am');
-  if (!box) return;
+  if (!e.target.closest?.('dialog.modal .modal-box.am')) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  const form = e.target;
-  const invalido = [...form.querySelectorAll('input')].find(i => !i.checkValidity());
-  if (invalido) { invalido.reportValidity(); return; }
-  const esq = form.classList.contains('rx-esq-form');
-  const msg = esq ? box.querySelector('.rx-esq-msg') : form.querySelector('.me-err');
-  if (!msg) return;
-  msg.hidden = false; msg.classList.add('rx-erro'); msg.innerHTML = AVISO;
+  const invalido = [...e.target.querySelectorAll('input')].find(i => !i.checkValidity());
+  if (invalido) invalido.reportValidity();
 }, true);
 
 // fecha ao tocar fora da caixa
