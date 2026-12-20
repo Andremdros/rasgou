@@ -5,7 +5,7 @@
 // - Pasta e Evento: da conta de teste (enhance/estatico.js). As cartas vêm do "Abrir por" da
 //   página do pacote; o XP é o que a conta de teste gastou em pacotes (R$ 1 = 100 XP).
 // Nada é enviado: vender, guardar e pegar prêmio só mudam a conta de teste neste navegador.
-import { liberado, ganhaXp, pegaPremio, le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH } from './estatico.js';
+import { liberado, ganhaXp, pegaPremio, le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH, MASC } from './estatico.js';
 import { M as DEFINICAO, m as criaMascote } from '../assets/definition-C7fTOFJ3.js';
 import { RX_KV } from './packs.js';
 
@@ -195,6 +195,35 @@ const CHECK = '<i class="ev-check"><svg viewBox="0 0 24 24" aria-hidden="true"><
 const SETA = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
 const premio = nv => (nv?.rewards?.[0]?.label || '').replace(/ em crédito para (packs|pacotes)/, '');
 
+/* Carteira do jogador (topo do Evento): a "carteirinha" da conta, em pixel, na cor da divisão.
+   Rasguinho na foto, nome, número de sócio (sai do nome, sempre igual), divisão e nível, barra de XP
+   em blocos, três números da conta e o próximo prêmio. */
+function carteira({ c, nivel, prog, xp, prox, faltaR, ck, div, nomeNivel }) {
+  let h = 2166136261; for (const ch of String(c.nome || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const num = String((h >>> 0) % 1e8).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2');
+  const guardadas = (c.pasta || []).filter(x => x.decision === 'pending' || x.decision === 'kept').length;
+  const blocos = 12, cheios = Math.round(prog * blocos);
+  const stat = (n, t) => `<li><b>${Number(n).toLocaleString('pt-BR')}</b><small>${t}</small></li>`;
+  return `<article class="rx-cart" style="--dc:${div?.color || '#CD7F32'}" aria-label="Carteira do jogador">
+    <div class="rx-ct-faixa"><span>Rasgou · Carteira do jogador</span><i class="ev-gem" style="--g:${div?.color || '#CD7F32'}" aria-hidden="true"></i></div>
+    <div class="rx-ct-id">
+      <div class="rx-ct-foto"><img src="${MASC}" alt="" width="72" height="72"><span class="rx-ct-nv" aria-label="Nível ${nivel}"><b>${nivel}</b></span></div>
+      <div class="rx-ct-quem">
+        <h2 class="rx-ct-nome">${escH(c.nome || 'Jogador')}</h2>
+        <p class="rx-ct-num">Nº ${num}</p>
+        <p class="rx-ct-div"><span>${escH(div?.name || '')}</span>${nomeNivel ? `<em>${escH(nomeNivel)}</em>` : '<em>Nível 0</em>'}</p>
+      </div>
+    </div>
+    <div class="rx-ct-xp">
+      <p><span>Nível <b>${nivel}</b>${prox ? ` <i aria-hidden="true">▸</i> <b>${prox.level}</b>` : ''}</span><span>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></p>
+      <div class="rx-ct-barra" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100">${Array.from({ length: blocos }, (_, i) => `<i class="${i < cheios ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>
+    </div>
+    <ul class="rx-ct-stats">${stat(c.abertos || 0, 'pacotes abertos')}${stat(guardadas, guardadas === 1 ? 'carta na Pasta' : 'cartas na Pasta')}${stat(ck.dia || 0, ck.dia === 1 ? 'dia seguido' : 'dias seguidos')}</ul>
+    ${prox ? `<div class="rx-ct-prox">${moedas(1, 34)}<span><small>Prêmio do nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span><em>faltam<b class="money">${brlC(faltaR)}</b>em pacotes</em></div>` : '<p class="rx-ct-prox topo">Você chegou ao topo do Evento.</p>'}
+    <div class="rx-ct-cod" aria-hidden="true"></div>
+  </article>`;
+}
+
 async function telaEvento(raiz) {
   if (!le()) { portao(raiz); return; }
   let niveis = null;
@@ -228,14 +257,8 @@ async function telaEvento(raiz) {
     if (div) raiz.style.setProperty('--dc', div.color);
     raiz.innerHTML = `
       <header class="ev-head rx-evh">
-        <p class="rx-evh-k">Evento</p>
-        <div class="rx-evh-top">
-          <div class="ev-badge" aria-hidden="true"><i class="ev-gem big" style="--g:${divs[minha]?.color || '#CD7F32'}"></i><b>${nivel}</b></div>
-          <div class="rx-evh-n"><h1>Nível ${nivel}</h1><span>${escH(divs[minha]?.name || '')}${nomeNivel ? ` · ${escH(nomeNivel)}` : ''}</span></div>
-        </div>
-        <div class="rx-xpbar" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100">
-          <i style="--w:${(prog * 100).toFixed(1)}%"></i><span>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></div>
-        ${prox ? `<div class="rx-evh-prox">${moedas(1, 40)}<span><small>Prêmio do nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span><em>Faltam <b class="money">${brlC(faltaR)}</b> em pacotes</em></div>` : '<p class="rx-evh-top-msg">Você chegou ao topo.</p>'}
+        <h1 class="rx-evh-k">Evento</h1>
+        ${carteira({ c, nivel, prog, xp, prox, faltaR, ck, div: divs[minha], nomeNivel })}
         ${podePegar ? `<button class="btn white lg rx-ck rx-evh-ck">Pegar prêmio do dia ${ck.dia + 1}</button>` : ''}
         <details class="rx-evh-how"><summary>Como ganho XP?</summary><p>Cada R$ 1 em pacotes (na loja ou na Arena) vale 100 XP. O prêmio diário dá +50 XP, e no 3º e no 7º dia um pacote. Cada nível libera crédito para abrir mais.</p></details>
       </header>
