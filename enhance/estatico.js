@@ -234,5 +234,54 @@ function ligaBotoes(raiz) {
   }
 }
 
+/* ---------- Tela de pacotes da prévia (pacotes.html) ----------
+   Mesma estrutura da /packs da home completa (título, resumo, faixas de preço, ordenar e grade),
+   montada pela lista de pacotes. A arte nova de cada pacote entra pelo packs.js (pelo id). */
+async function telaPacotes(raiz) {
+  let items = [];
+  try { const r = await fetch('/v1/offers'); if (r.ok) items = (await r.json())?.items || []; } catch {}
+  items = items.filter(o => o.status !== 'inactive');
+  const preco = o => Number(o.priceMinor);
+  const faixas = [
+    ['Todos', () => true],
+    ['Até R$ 10', o => preco(o) <= 1000],
+    ['R$ 10 a 50', o => preco(o) > 1000 && preco(o) <= 5000],
+    ['Acima de R$ 50', o => preco(o) > 5000],
+  ];
+  let faixa = 0, sobe = true;
+  const precos = items.map(preco).sort((a, b) => a - b);
+  const resumo = items.length ? `${items.length} pacotes, de ${brl(precos[0])} a ${brl(precos.at(-1), false)}.` : 'Nenhum pacote agora.';
+  const img = u => (u?.startsWith('/') ? 'https://rasgou.com' + u : u) + '?w=240';
+  const ordemCartas = [[0, 9], [1, 8], [-1, 8], [2, 7], [-2, 7]];
+  const cartao = (o, n) => {
+    const cartas = (o.showcase || []).slice(0, 5).map((c, i) => `<span class="ps-c" style="--k: ${ordemCartas[i][0]}; --i: ${i}; z-index: ${ordemCartas[i][1]};"><img src="${escH(img(c.image))}" alt="" loading="lazy" decoding="async"></span>`).join('');
+    const bolsa = `<span class="pouch" style="--pack: #8A4BF0;"><span class="pouch-skin"><span class="pouch-tag">Rasgue aqui</span><b class="pouch-mark">rasgou</b><span class="pouch-orb"><img src="${MASC}" alt="" width="100" height="100"></span><span class="pouch-foot l"></span><span class="pouch-foot r"></span></span></span>`;
+    return `<a href="https://rasgou.com/packs/${escH(o.id)}" class="ps-item" style="--fc: #9845FF; --fc2: #5B2BD6; --n: ${n};" aria-label="Pacote ${escH(o.name)}, ${brl(preco(o))}">
+      <span class="ps-pack" style="--n: ${n};"><span class="ps-cards" aria-hidden="true">${cartas}</span><span class="ps-body">${bolsa}</span><span class="ps-top" aria-hidden="true">${bolsa}</span></span>
+      <span class="ps-name">${escH(o.name)}</span><span class="ps-tier">até <span class="money">${brl(Number(o.maxMinor), false)}</span></span><span class="ps-price money">${brl(preco(o))}</span></a>`;
+  };
+  raiz.innerHTML = `
+    <header class="pk-head"><h1>Pacotes</h1><p>${resumo}</p></header>
+    <div class="pk-bar">
+      <div class="pk-tabs" role="tablist" aria-label="Faixa de preço">${faixas.map(([t], i) => `<button role="tab" aria-selected="${i === 0}">${t}</button>`).join('')}</div>
+      <button class="pk-sort">Preço<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1v12M1.5 8.5 6 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="ps-grid"></div>
+    <p class="pk-fair">Cada abertura pode ser conferida por você. <a href="https://rasgou.com/fairness">Ver sorteio verificável</a></p>`;
+  const grade = raiz.querySelector('.ps-grid'), abas = [...raiz.querySelectorAll('.pk-tabs button')], ordem = raiz.querySelector('.pk-sort');
+  const desenha = () => {
+    const lista = items.filter(faixas[faixa][1]).sort((a, b) => (sobe ? 1 : -1) * (preco(a) - preco(b)));
+    grade.innerHTML = lista.length ? lista.map(cartao).join('') : '<p class="pk-vazio">Nenhum pacote nessa faixa.</p>';
+    abas.forEach((b, i) => b.setAttribute('aria-selected', String(i === faixa)));
+    ordem.querySelector('svg').classList.toggle('asc', sobe);
+    ordem.setAttribute('aria-label', sobe ? 'Ordenado do menor preço. Inverter' : 'Ordenado do maior preço. Inverter');
+  };
+  abas.forEach((b, i) => { b.onclick = () => { faixa = i; desenha(); }; });
+  ordem.onclick = () => { sobe = !sobe; desenha(); };
+  desenha();
+}
+const raizPacotes = document.querySelector('[data-rx-pacotes]');
+if (raizPacotes) telaPacotes(raizPacotes);
+
 ligaBotoes(document);
 desenhaLogado();
