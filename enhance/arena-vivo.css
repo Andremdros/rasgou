@@ -1,0 +1,125 @@
+/* Arena da prévia (arena.html): lista de mesas logo na primeira tela, sem CTA no topo,
+   e a mesa com mais retorno visual (toque na carta, carta grande ao pegar, tela de fim).
+   Pixel art: cor chapada, sombra dura, sem desfoque. Movimento some com prefers-reduced-motion. */
+
+/* ---------- topo da lista: sem botão, com "ao vivo" e números ---------- */
+.rp .ar .rx-arh .ar-copy { position: relative; }
+.rp .ar .rx-live { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 10px 5px 8px;
+  font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #3BF0A0;
+  background: #062a2a; box-shadow: 0 0 0 2px #3BF0A0, 3px 3px 0 #000; }
+.rp .ar .rx-live i { width: 8px; height: 8px; background: #3BF0A0; animation: rx-live 1.4s steps(2, end) infinite; }
+@keyframes rx-live { 50% { opacity: .25; } }
+.rp .ar .rx-como { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 12px; border: 0; cursor: pointer;
+  font: 600 14px/1 Inter, system-ui, sans-serif; color: #fff; background: #ffffff14; box-shadow: inset 0 0 0 2px #ffffff40; }
+.rp .ar .rx-como span { display: grid; place-items: center; width: 18px; height: 18px; font-weight: 800; font-size: 12px; color: #0A1F7A; background: #fff; }
+.rp .ar .rx-como:hover { background: #ffffff24; }
+.rp .ar .rx-arstats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.rp .ar .rx-arstats li { position: relative; z-index: 1; padding: 6px 10px; font: 500 13px/1.2 Inter, system-ui, sans-serif; color: #dfe6ff; background: #0A1F7A; box-shadow: 3px 3px 0 #000; }
+.rp .ar .rx-arstats b { color: #fff; font-weight: 700; }
+.rp .ar .ar-t .rx-bm { display: none; }
+.rp .ar .ar-t .rx-bm b { display: inline; font: inherit; font-weight: 700; color: #FFD24A; }
+
+@media (max-width: 760px) {
+  /* topo compacto: título, ajuda ao lado e uma linha de números; a arte grande sai */
+  .rp .ar .rx-arh { display: block; min-height: 0; padding-top: 4px; }
+  .rp .ar .rx-arh .ar-art { display: none; }
+  .rp .ar .rx-arh .ar-copy h1 { font-size: 44px; line-height: 1; }
+  .rp .ar .rx-arh .ar-copy > p:not(.rx-live) { margin-top: 8px; font-size: 14px; line-height: 1.45; max-width: none; }
+  .rp .ar .rx-como { position: absolute; right: 0; top: 30px; margin: 0; padding: 7px 10px; font-size: 13px; }
+  .rp .ar .rx-arstats { margin-top: 10px; gap: 6px; }
+  .rp .ar .rx-arstats li { font-size: 12px; padding: 5px 8px; }
+  /* mesas logo abaixo */
+  .rp .ar .ar-tables { margin-top: 18px; scroll-margin-top: 72px; }
+  .rp .ar .ar-bar { gap: 8px; align-items: center; }
+  .rp .ar .ar-bar h2 { font-size: 22px; padding-bottom: 8px; }
+  .rp .ar .ar-bar .pk-tabs { margin-bottom: 6px; }
+}
+@media (max-width: 640px) {
+  /* linha de mesa mais baixa: pacote, nome + melhor carta, preço; lugares + Entrar */
+  .rp .ar .ar-row { min-height: 0; padding: 10px 4px; row-gap: 8px; column-gap: 12px; }
+  .rp .ar .ar-t small.rx-bm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp .ar .ar-t .rx-mx { display: none; }
+  .rp .ar .ar-t .rx-bm { display: block; margin-top: 2px; font-size: 12px; }
+  .rp .ar .ar-pr small { display: none; }
+  .rp .ar .ar-pr b { font-size: 16px; }
+  /* lugares numa linha: bolinhas menores e o estado ao lado */
+  .rp .ar .ar-seats { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .rp .ar .ar-dots { grid-template-columns: repeat(10, 7px); gap: 3px; }
+  .rp .ar .ar-dots i { width: 7px; height: 7px; border-radius: 0; }
+  .rp .ar .ar-seats small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp .ar .ar-go { padding: 7px 14px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp .ar .rx-live i { animation: none; } }
+
+/* ---------- mesa: sua vez de bater ---------- */
+/* o aviso sai do pé da mesa e fica preso na tela, amarelo, com a mão e uma ficha por batida */
+.rx-vezbar { position: fixed; z-index: 45; left: 50%; bottom: 24px; translate: -50% 0; margin: 0;
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); padding: 10px 16px 10px 12px;
+  text-align: left; color: #14183f; background: #FFD24A; box-shadow: 0 0 0 3px #14183f, 6px 6px 0 #000;
+  animation: rx-vez-in .32s steps(4, end) both; }
+.rx-vezbar b { display: block; color: #14183f; font: 400 18px/1.1 var(--font-kv, "Russo One"), sans-serif; text-transform: uppercase; }
+.rx-vezbar small { display: block; margin-top: 2px; font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #3a2a00; }
+.rx-vezbar[hidden] { display: none; }
+.rx-vezbar .rx-mao { display: grid; animation: rx-mao .8s steps(2, end) infinite; }
+.rx-vezbar .rx-fichas { display: flex; gap: 4px; margin-left: 4px; }
+.rx-vezbar .rx-fichas i { width: 12px; height: 16px; background: #14183f; box-shadow: inset 0 0 0 2px #FFD24A, inset 0 0 0 4px #14183f; }
+@keyframes rx-vez-in { from { translate: -50% 24px; opacity: 0; } }
+@keyframes rx-mao { 50% { translate: 0 -4px; } }
+/* a mesma frase no pé do palco fica só para leitor de tela enquanto o aviso amarelo está na tela */
+.rp .at.rx-vez .at-say.center { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* as cartas que dá para bater balançam de leve, cada uma num tempo, com a borda amarela */
+.rp .at.rx-vez .at-card.can { animation: rx-bata 1.6s steps(4, end) infinite; animation-delay: calc(var(--i) * -.13s); }
+.rp .at.rx-vez .at-card.can .at-face.back { box-shadow: inset 0 0 0 3px #FFD24A; }
+@keyframes rx-bata { 0%, 60%, 100% { translate: 0 0; rotate: 0deg; } 70% { translate: 0 -4px; rotate: -2deg; } 85% { translate: 0 -2px; rotate: 2deg; } }
+@media (max-width: 639px) {
+  .rx-vezbar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .rx-vezbar b { font-size: 16px; }
+}
+
+/* ---------- carta grande quando você pega ---------- */
+.rx-pegou { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #050a2acc; cursor: pointer;
+  animation: rx-fade .2s steps(2, end) both; --rc: #FFFFFF; }
+.rx-pegou.r1 { --rc: #3BF0A0; } .rx-pegou.r2 { --rc: #3BC4FF; } .rx-pegou.r3 { --rc: #C995FF; } .rx-pegou.r4 { --rc: #FFD24A; }
+.rx-pg-in { display: grid; justify-items: center; gap: 10px; animation: rx-pop .4s steps(5, end) both; }
+.rx-pg-tag { padding: 6px 14px; font: 400 20px/1 var(--font-kv, "Russo One"), sans-serif; text-transform: uppercase; color: #14183f;
+  background: var(--rc); box-shadow: 0 0 0 3px #14183f, 4px 4px 0 #000; rotate: -4deg; }
+.rx-pg-card { width: min(62vw, 260px); aspect-ratio: 5 / 7; background: #0B0F2A; box-shadow: 0 0 0 4px var(--rc), 0 0 0 8px #14183f, 10px 10px 0 #000; }
+.rx-pg-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rx-pegou b.money { padding: 6px 14px; font: 700 22px/1 Inter, system-ui, sans-serif; color: #14183f; background: var(--rc); box-shadow: 4px 4px 0 #000; }
+.rx-pegou small { max-width: 80vw; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: #fff; text-align: center; }
+@keyframes rx-fade { from { opacity: 0; } }
+@keyframes rx-pop { 0% { scale: .4; opacity: 0; } 60% { scale: 1.06; opacity: 1; } 100% { scale: 1; } }
+
+/* ---------- tela de fim da rodada ---------- */
+.rx-fimov { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; overflow-y: auto;
+  background: #050a2ae6; animation: rx-fade .25s steps(3, end) both; }
+.rx-fo-box { position: relative; width: min(440px, 100%); display: grid; justify-items: center; gap: 10px; padding: 22px 18px 20px; text-align: center;
+  background: #0A1F7A; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #14183f, 10px 10px 0 #000; animation: rx-pop .45s steps(5, end) both; }
+.rx-fimov.win .rx-fo-box { background: #2a1a00; box-shadow: 0 0 0 3px #FFD24A, 0 0 0 6px #14183f, 10px 10px 0 #000; }
+.rx-fo-m { margin-top: -64px; }
+.rx-fo-kick { margin: 0; font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #c9d4ff; }
+.rx-fimov.win .rx-fo-kick { color: #FFD24A; }
+.rx-fo-box h2 { margin: 0; font: 400 clamp(30px, 9vw, 44px)/1 var(--font-kv, "Russo One"), sans-serif; text-transform: uppercase; color: #fff;
+  text-shadow: 4px 4px 0 #000; }
+.rx-fimov.win .rx-fo-box h2 { color: #FFD24A; }
+.rx-fo-sub { margin: 0; font: 500 15px/1.5 Inter, system-ui, sans-serif; color: #e6ebff; }
+.rx-fo-sub b { color: #fff; }
+.rx-fo-cards { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.rx-fo-cards span { display: grid; gap: 4px; width: 64px; --rc: #fff; animation: rx-pop .4s steps(5, end) both; animation-delay: calc(.25s + var(--i) * .12s); }
+.rx-fo-cards span.r1 { --rc: #3BF0A0; } .rx-fo-cards span.r2 { --rc: #3BC4FF; } .rx-fo-cards span.r3 { --rc: #C995FF; } .rx-fo-cards span.r4 { --rc: #FFD24A; }
+.rx-fo-cards img { width: 64px; aspect-ratio: 5 / 7; object-fit: cover; display: block; box-shadow: 0 0 0 2px var(--rc), 3px 3px 0 #000; }
+.rx-fo-cards b { font: 700 11px/1 Inter, system-ui, sans-serif; color: #fff; }
+.rx-fo-note { margin: 0; font: 500 12px/1.3 Inter, system-ui, sans-serif; color: #c9d4ff; }
+.rx-fo-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.rx-fo-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; cursor: pointer; color: #fff; background: #ffffff1a; }
+/* confete em blocos chapados, caindo devagar (só no "Você venceu!") */
+.rx-confete { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.rx-confete i { position: absolute; top: -12px; left: calc(var(--x) * 1%); width: 8px; height: 8px; background: var(--c);
+  animation: rx-cai 2.6s steps(12, end) both; animation-delay: calc(var(--d) * .12s); }
+.rx-confete i:nth-child(3n) { width: 6px; height: 12px; }
+@keyframes rx-cai { to { translate: 0 105vh; rotate: 180deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-vezbar, .rx-vezbar .rx-mao, .rp .at.rx-vez .at-card.can, .rx-pegou, .rx-pg-in, .rx-fimov, .rx-fo-box, .rx-fo-cards span { animation: none; }
+  .rx-confete { display: none; }
+}

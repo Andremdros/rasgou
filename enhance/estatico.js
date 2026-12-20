@@ -132,6 +132,7 @@ const CHAVE = 'rx-conta-teste';
 const MASC = new URL('../nyzor/mascote/rasguinho.svg', import.meta.url).href;
 const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const brlC = minor => 'R$ ' + (minor / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const liberado = (g, c) => g.motivo === 'Boas-vindas' || !!c?.depositou;
 const le = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch { return null; } };
 const grava = c => { try { c ? localStorage.setItem(CHAVE, JSON.stringify(c)) : localStorage.removeItem(CHAVE); } catch {} };
 const acoes = document.querySelector('.header .actions');
@@ -162,6 +163,7 @@ function entra(nome, cadastro) {
 
 function sai() {
   grava(null);
+  document.querySelector('.rx-premio')?.remove(); document.documentElement.classList.remove('rx-tem-premio');
   document.querySelector('.rx-teste-menu')?.remove();
   if (acoes) { acoes.innerHTML = acoesOriginal; ligaBotoes(acoes); }
   document.documentElement.classList.remove('rx-logado');
@@ -179,6 +181,70 @@ function desenhaLogado() {
   acoes.querySelector('.balance').onclick = abreDeposito;
   acoes.querySelector('.icon-btn').onclick = abreDeposito;
   acoes.querySelector('.avatar').onclick = e => { e.stopPropagation(); menu(); };
+  marcaNivel(); faixaPremio();
+}
+
+/* ---------- XP e prêmio diário da conta de teste ----------
+   XP = o que a conta gastou em pacotes, em centavos (1 XP por centavo, como no Evento).
+   O avatar ganha um anel com o progresso até o próximo nível e o número do nível; quando a conta
+   ganha XP, sobe um "+N XP" ao lado dele. O prêmio diário (libera depois do 1º depósito) aparece
+   numa faixa presa embaixo do cabeçalho, com "Resgatar" ali mesmo. */
+let niveisP = null;
+const niveis = () => (niveisP ||= fetch('/v1/loyalty/levels').then(r => (r.ok ? r.json() : null)).catch(() => null));
+function nivelDe(xp, n) {
+  const lv = n?.levels || [];
+  const nivel = lv.filter(x => x.xpRequired <= xp).reduce((m, x) => Math.max(m, x.level), 0);
+  const prox = lv.find(x => x.level === nivel + 1), base = lv.find(x => x.level === nivel)?.xpRequired || 0;
+  const prog = prox ? Math.max(0, Math.min(1, (xp - base) / Math.max(1, prox.xpRequired - base))) : 1;
+  return { nivel, prog, prox };
+}
+async function marcaNivel() {
+  const c = le(), av = acoes?.querySelector('.avatar'); if (!c || !av) return;
+  const n = await niveis(); if (!n) return;
+  const { nivel, prog } = nivelDe(Math.round(c.gasto || 0), n);
+  av.classList.add('rx-xpav'); av.style.setProperty('--xp', prog.toFixed(3));
+  let b = av.querySelector('.rx-nv');
+  if (!b) { b = document.createElement('i'); b.className = 'rx-nv'; b.setAttribute('aria-hidden', 'true'); av.append(b); }
+  b.textContent = nivel;
+  av.setAttribute('aria-label', `Conta de ${c.nome}. Nível ${nivel}, ${Math.round(prog * 100)}% até o próximo`);
+}
+function ganhaXp(v) {
+  if (!(v > 0)) return;
+  const av = acoes?.querySelector('.avatar'); if (!av) return;
+  const r = av.getBoundingClientRect(), t = document.createElement('div');
+  t.className = 'rx-xpup'; t.textContent = `+${Math.round(v).toLocaleString('pt-BR')} XP`; t.setAttribute('aria-hidden', 'true');
+  t.style.top = `${Math.round(r.bottom + 4)}px`; t.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+  document.body.append(t); setTimeout(() => t.remove(), 1800);
+  marcaNivel();
+}
+const hoje = () => new Date().toDateString();
+const premioLivre = c => { const ck = c?.checkin || { dia: 0, ultimo: null }; return !!c?.depositou && ck.ultimo !== hoje() && ck.dia < 7; };
+// resgata o prêmio do dia: +50 XP, ou um pacote grátis (o mais barato) nos dias 3 e 7
+async function pegaPremio() {
+  const c = le(); if (!premioLivre(c)) return;
+  const ck = c.checkin || { dia: 0, ultimo: null };
+  ck.dia += 1; ck.ultimo = hoje(); c.checkin = ck;
+  if (ck.dia === 3 || ck.dia === 7) {
+    const j = await fetch('/v1/offers').then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const pk = (j?.items || []).filter(o => o.status !== 'inactive').sort((a, b) => a.priceMinor - b.priceMinor)[0];
+    if (pk) (c.gratis ||= []).push({ offerId: pk.id, nome: pk.name, motivo: 'Prêmio diário' });
+    grava(c); toast(`Dia ${ck.dia}: você ganhou um pacote grátis. Ele está no Evento.`);
+  } else { c.gasto = (c.gasto || 0) + 50; grava(c); toast(`Dia ${ck.dia}: +50 XP.`); ganhaXp(50); }
+  faixaPremio();
+  dispatchEvent(new Event('rx-conta'));
+}
+function faixaPremio() {
+  const c = le(), velha = document.querySelector('.rx-premio'), header = document.querySelector('.header');
+  if (!header || !premioLivre(c) || sessionStorage.getItem('rx-premio-depois') === hoje()) { velha?.remove(); document.documentElement.classList.remove('rx-tem-premio'); return; }
+  const dia = (c.checkin?.dia || 0) + 1, pacote = dia === 3 || dia === 7;
+  const f = velha || document.createElement('div');
+  f.className = 'rx-premio'; f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Prêmio diário');
+  f.innerHTML = `<span class="rx-pr-ico" aria-hidden="true"></span><span class="rx-pr-t"><b>Prêmio diário liberado</b><small>Dia ${dia}: ${pacote ? 'um pacote grátis' : '+50 XP'}</small></span>
+    <button type="button" class="rx-pr-go">Resgatar</button><button type="button" class="rx-pr-x" aria-label="Agora não"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  f.querySelector('.rx-pr-go').onclick = pegaPremio;
+  f.querySelector('.rx-pr-x').onclick = () => { try { sessionStorage.setItem('rx-premio-depois', hoje()); } catch {} faixaPremio(); };
+  if (!velha) header.append(f);
+  document.documentElement.classList.add('rx-tem-premio');
 }
 
 function menu() {
@@ -392,13 +458,16 @@ async function telaPacote(raiz) {
     if (!e.target.closest('.rx-abrir') || !atual) return;
     const conta = le();
     if (!conta) { abreConta('entrar'); return; }
-    const gratis = conta.depositou ? (conta.gratis || []).findIndex(g => g.offerId === atual.id) : -1;
+    // o presente de boas-vindas abre na hora (é a abertura guiada); os outros liberam no 1º depósito
+    const gratis = (conta.gratis || []).findIndex(g => g.offerId === atual.id && liberado(g, conta));
+    const guia = gratis >= 0 && conta.gratis[gratis].motivo === 'Boas-vindas';
     const total = gratis >= 0 ? 0 : atual.priceMinor * qtd;
     if (conta.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para abrir.`); abreDeposito(); return; }
     // as cartas sorteadas (pelas chances do pacote) vão para a Pasta da conta de teste
     const n = gratis >= 0 ? 1 : qtd;
     if (gratis >= 0) conta.gratis.splice(gratis, 1);
     conta.saldo -= total; conta.gasto = (conta.gasto || 0) + total; conta.abertos = (conta.abertos || 0) + n;
+    try { total > 0 ? sessionStorage.setItem('rx-xp', String(total)) : sessionStorage.removeItem('rx-xp'); } catch {}
     const novas = Array.from({ length: n }, () => sorteia(atual));
     conta.pasta = [...novas, ...(conta.pasta || [])];
     grava(conta); desenhaLogado();
@@ -411,7 +480,7 @@ async function telaPacote(raiz) {
         valor: x.quote.amountMinor, faixa: faixas[x.bandIndex]?.rarity || '' }))));
     } catch {}
     const demo = raiz.querySelector('.pd-demo');               // abertura nas cores do pacote
-    if (demo) { demo.dataset.compra = '1'; demo.click(); delete demo.dataset.compra; }
+    if (demo) { demo.dataset.compra = '1'; if (guia) demo.dataset.guia = '1'; demo.click(); delete demo.dataset.compra; delete demo.dataset.guia; }
   });
 
   // troca de pacote sem recarregar (a fileira do pack-page.js e as setas passam por aqui)
@@ -433,10 +502,17 @@ async function telaPacote(raiz) {
   // pacote grátis da conta de teste: o botão abre sem cobrar
   const marcaGratis = () => {
     const b = raiz.querySelector('.rx-abrir'), c = le();
-    if (b && atual && c?.depositou && c.gratis?.some(g => g.offerId === atual.id)) b.innerHTML = 'Abrir grátis <span class="money">R$ 0,00</span>';
+    if (b && atual && c?.gratis?.some(g => g.offerId === atual.id && liberado(g, c))) b.innerHTML = 'Abrir grátis <span class="money">R$ 0,00</span>';
   };
   new MutationObserver(marcaGratis).observe(raiz, { childList: true });
   marcaGratis();
+  // ?presente=1 (veio do "Abrir agora" das boas-vindas ou de um pacote grátis do Evento): já abre
+  const u = new URL(location.href);
+  if (u.searchParams.has('presente')) {
+    u.searchParams.delete('presente'); history.replaceState(history.state, '', u.pathname + u.search);
+    const c = le();
+    if (atual && c?.gratis?.some(g => g.offerId === atual.id && liberado(g, c))) raiz.querySelector('.rx-abrir')?.click();
+  }
 }
 const raizPacote = document.querySelector('[data-rx-pacote]');
 if (raizPacote) telaPacote(raizPacote);
@@ -466,4 +542,4 @@ ligaBotoes(document);
 desenhaLogado();
 
 // usados pelas telas de Arena, Pasta e Evento da prévia (enhance/estatico-areas.js)
-export { le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH, MASC };
+export { liberado, ganhaXp, pegaPremio, premioLivre, marcaNivel, faixaPremio, le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH, MASC };

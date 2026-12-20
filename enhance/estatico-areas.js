@@ -5,7 +5,7 @@
 // - Pasta e Evento: da conta de teste (enhance/estatico.js). As cartas vêm do "Abrir por" da
 //   página do pacote; o XP é o que a conta de teste gastou em pacotes (R$ 1 = 100 XP).
 // Nada é enviado: vender, guardar e pegar prêmio só mudam a conta de teste neste navegador.
-import { le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH } from './estatico.js';
+import { liberado, ganhaXp, pegaPremio, le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH } from './estatico.js';
 import { M as DEFINICAO, m as criaMascote } from '../assets/definition-C7fTOFJ3.js';
 import { RX_KV } from './packs.js';
 
@@ -56,9 +56,9 @@ async function telaArena(raiz) {
     const f = m.forming, max = m.rules.maxPlayers, n = f?.players || 0;
     const top = [...(m.pack.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor).slice(0, 3);
     const estado = f ? (n ? `${n} de ${max} na mesa` : 'Esperando jogadores') : 'Em andamento';
-    return `<a class="ar-row" href="arena.html?mesa=${encodeURIComponent(m.id)}">
+    return `<a class="ar-row${f && n ? ' hot' : ''}" href="arena.html?mesa=${encodeURIComponent(m.id)}">
       <span class="ar-pk">${BOLSA}</span>
-      <span class="ar-t"><b>${escH(m.presentation.name)}</b><small>Até ${m.rules.maxPacks} pacotes por jogador</small></span>
+      <span class="ar-t"><b>${escH(m.presentation.name)}</b><small class="rx-mx">Até ${m.rules.maxPacks} pacotes por jogador</small>${top[0] ? `<small class="rx-bm">Carta até <b class="money">${brl(top[0].referenceMinor)}</b></small>` : ''}</span>
       <span class="ar-top" aria-label="Melhor carta: ${escH(top[0]?.name || '')}, ${brlC(top[0]?.referenceMinor || 0)}"><span class="ar-fan">${top.map((c, i) => `<img src="${escH(img(c.image, 120))}" alt="" loading="lazy" style="--i: ${i};">`).join('')}</span>${top[0] ? `<span class="ar-best"><small>até</small><b class="money">${brl(top[0].referenceMinor)}</b></span>` : ''}</span>
       <span class="ar-seats" aria-label="${n} de ${max} lugares ocupados"><span class="ar-dots">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="${i < n ? `--c:${CORES[i % CORES.length]}` : ''}"></i>`).join('')}</span><small>${estado}</small></span>
       <span class="ar-pr"><b class="money">${brlC(m.pack.priceMinor)}</b><small>por pacote</small></span>
@@ -66,11 +66,13 @@ async function telaArena(raiz) {
   };
   raiz.className = 'ar';
   raiz.innerHTML = `
-    <section class="ar-hero">
-      <div class="ar-copy"><h1>Arena</h1>
+    <section class="ar-hero rx-arh">
+      <div class="ar-copy">
+        ${mesas.length ? `<p class="rx-live"><i aria-hidden="true"></i>Ao vivo · ${mesas.length} mesas abertas</p>` : ''}
+        <h1>Arena</h1>
+        <button class="rx-como ar-link" type="button"><span aria-hidden="true">?</span>Como funciona</button>
         <p>Até 10 jogadores abrem pacotes juntos. As cartas viram de costas e quem bater primeiro leva.</p>
-        ${mesas.length ? `<p class="ar-now">${mesas.length} mesas abertas${sentados ? `, ${sentados} ${sentados > 1 ? 'jogadores sentados' : 'jogador sentado'}` : ''}. Pacotes de <b class="money">${brl(Math.min(...precos))}</b> a <b class="money">${brl(Math.max(...precos))}</b>.</p>` : ''}
-        <div class="ar-cta"><a class="btn white lg" href="#mesas">Escolher mesa</a><button class="btn ghost lg ar-link">Como funciona</button></div>
+        ${mesas.length ? `<ul class="rx-arstats">${sentados ? `<li><b>${sentados}</b> ${sentados > 1 ? 'jogadores sentados' : 'jogador sentado'}</li>` : ''}<li>Pacotes de <b class="money">${brl(Math.min(...precos))}</b> a <b class="money">${brl(Math.max(...precos))}</b></li></ul>` : ''}
       </div>
       <div class="ar-art" aria-hidden="true"><i class="ar-rays"></i><i class="ar-floor"></i>
         ${melhor ? `<div class="ar-prize"><div class="ar-card"><img src="${escH(img(melhor.image, 400))}" alt=""><i class="ar-holo"></i></div><span class="ar-val money">${brlC(melhor.referenceMinor)}</span></div>` : ''}
@@ -79,7 +81,7 @@ async function telaArena(raiz) {
       </div>
     </section>
     <section class="ar-tables" id="mesas">
-      <div class="ar-bar"><h2>Mesas</h2><div class="pk-tabs" role="tablist" aria-label="Filtrar mesas">
+      <div class="ar-bar"><h2>Entre numa mesa</h2><div class="pk-tabs" role="tablist" aria-label="Filtrar mesas">
         ${[['all', 'Todas'], ['forming', 'Aguardando'], ['live', 'Em andamento']].map(([k, t]) => `<button role="tab" data-f="${k}" aria-selected="${k === 'all'}">${t}</button>`).join('')}
       </div></div>
       <div class="ar-list"></div>
@@ -105,7 +107,6 @@ async function telaArena(raiz) {
   dlg.querySelector('.modal-x').onclick = () => dlg.close();
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   raiz.querySelector('.ar-link').onclick = () => dlg.showModal();
-  raiz.querySelector('a[href="#mesas"]').onclick = e => { e.preventDefault(); raiz.querySelector('#mesas').scrollIntoView({ behavior: reduzido() ? 'auto' : 'smooth' }); };
 
 }
 
@@ -226,14 +227,17 @@ async function telaEvento(raiz) {
     raiz.className = 'ev';
     if (div) raiz.style.setProperty('--dc', div.color);
     raiz.innerHTML = `
-      <header class="ev-head">
-        <div class="ev-badge" aria-label="Nível ${nivel}"><i class="ev-gem big" style="--g:${divs[minha]?.color || '#CD7F32'}"></i><b>${nivel}</b></div>
-        <div class="ev-hcopy"><h1>Evento</h1>
-          <p>${nomeNivel ? `<b>${escH(nomeNivel)}</b>. ` : ''}Cada R$ 1 em pacotes vale 100 XP, e cada nível libera crédito para abrir mais.</p>
-          <div class="ev-xp"><div class="ev-bar" role="progressbar" aria-label="Progresso até o próximo nível" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="--w:${Math.max(2, prog * 100)}%"></i></div>
-            ${prox ? `<div class="ev-next">${moedas(1, 34)}<span><small>Nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span></div>` : ''}</div>
-          <p class="ev-left">${prox ? `Faltam <b class="money">${brlC(faltaR)}</b> em pacotes para o nível ${prox.level}.` : 'Você chegou ao topo.'} <span>${xp.toLocaleString('pt-BR')} XP</span></p>
+      <header class="ev-head rx-evh">
+        <p class="rx-evh-k">Evento</p>
+        <div class="rx-evh-top">
+          <div class="ev-badge" aria-hidden="true"><i class="ev-gem big" style="--g:${divs[minha]?.color || '#CD7F32'}"></i><b>${nivel}</b></div>
+          <div class="rx-evh-n"><h1>Nível ${nivel}</h1><span>${escH(divs[minha]?.name || '')}${nomeNivel ? ` · ${escH(nomeNivel)}` : ''}</span></div>
         </div>
+        <div class="rx-xpbar" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100">
+          <i style="--w:${(prog * 100).toFixed(1)}%"></i><span>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></div>
+        ${prox ? `<div class="rx-evh-prox">${moedas(1, 40)}<span><small>Prêmio do nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span><em>Faltam <b class="money">${brlC(faltaR)}</b> em pacotes</em></div>` : '<p class="rx-evh-top-msg">Você chegou ao topo.</p>'}
+        ${podePegar ? `<button class="btn white lg rx-ck rx-evh-ck">Pegar prêmio do dia ${ck.dia + 1}</button>` : ''}
+        <details class="rx-evh-how"><summary>Como ganho XP?</summary><p>Cada R$ 1 em pacotes (na loja ou na Arena) vale 100 XP. O prêmio diário dá +50 XP, e no 3º e no 7º dia um pacote. Cada nível libera crédito para abrir mais.</p></details>
       </header>
       <section class="ev-pass" aria-label="Divisão ${escH(div?.name || '')}">
         <div class="ev-stage"><div class="ev-scroll"><div class="ev-world">
@@ -255,7 +259,7 @@ async function telaEvento(raiz) {
           : `<button class="btn white rx-ck" ${podePegar ? '' : 'disabled'}>${podePegar ? `Pegar prêmio do dia ${ck.dia + 1}` : 'Volte amanhã'}</button>`}</div>
       </section>
       ${gratis.length ? `<section class="ev-sec"><div class="ev-sh"><h2>Pacotes grátis</h2><p>${gratis.length} ${gratis.length > 1 ? 'pacotes esperando' : 'pacote esperando'} para abrir.</p></div>
-        <div class="ev-grants">${gratis.map(g => `<a class="ev-grant" href="pacote.html?id=${encodeURIComponent(g.offerId)}"><span class="ev-gpk">${BOLSA}</span><span><b>${escH(g.nome)}</b><small>${escH(g.motivo || 'Prêmio diário')}</small></span><span class="ev-go">${c.depositou ? 'Abrir grátis' : 'Libera no 1º depósito'}</span></a>`).join('')}</div></section>` : ''}`;
+        <div class="ev-grants">${gratis.map(g => `<a class="ev-grant" href="pacote.html?id=${encodeURIComponent(g.offerId)}&presente=1" data-livre="${liberado(g, c) ? 1 : ''}"><span class="ev-gpk">${BOLSA}</span><span><b>${escH(g.nome)}</b><small>${escH(g.motivo || 'Prêmio diário')}</small></span><span class="ev-go">${liberado(g, c) ? 'Abrir grátis' : 'Libera no 1º depósito'}</span></a>`).join('')}</div></section>` : ''}`;
     // "Você" no próximo nível: o Rasguinho feliz
     raiz.querySelector('.rx-ev-me')?.replaceWith(mascote('', { size: 72, mood: 'happy' }));
     // artes que não existem no projeto ficam com o desenho de reserva do site
@@ -268,25 +272,13 @@ async function telaEvento(raiz) {
   };
   raiz.addEventListener('click', async e => {
     const g = e.target.closest('.ev-grant');
-    if (g && !le()?.depositou) { e.preventDefault(); toast('O pacote grátis libera no 1º depósito.'); abreDeposito(); return; }
+    if (g && !g.dataset.livre) { e.preventDefault(); toast('O pacote grátis libera no 1º depósito.'); abreDeposito(); return; }
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.div !== undefined) { divVista = Number(t.dataset.div); desenha(); return; }
     if (t.classList.contains('ev-arr')) { divVista = Math.max(0, Math.min(9, (divVista ?? minhaDiv) + (t.classList.contains('r') ? 1 : -1))); desenha(); return; }
     if (t.classList.contains('ev-mine')) { divVista = null; desenha(); return; }
     if (t.classList.contains('rx-dep')) { abreDeposito(); return; }
-    if (t.classList.contains('rx-ck')) {
-      const c = le(); if (!c) return;
-      const ck = c.checkin || { dia: 0, ultimo: null };
-      ck.dia += 1; ck.ultimo = new Date().toDateString(); c.checkin = ck;
-      if (ck.dia === 3 || ck.dia === 7) {
-        // dias 3 e 7: um pacote grátis (o mais barato), que abre pela página do pacote
-        const lista = await getJson('/v1/offers').catch(() => null);
-        const pk = (lista?.items || []).sort((a, b) => a.priceMinor - b.priceMinor)[0];
-        if (pk) (c.gratis ||= []).push({ offerId: pk.id, nome: pk.name, motivo: 'Prêmio diário' });
-        toast(`Dia ${ck.dia}: um pacote grátis.`);
-      } else { c.gasto = (c.gasto || 0) + 50; toast(`Dia ${ck.dia}: +50 XP.`); }
-      grava(c); desenha(); return;
-    }
+    if (t.classList.contains('rx-ck')) { t.disabled = true; await pegaPremio(); return; }   // estatico.js: o Evento se redesenha no rx-conta
   });
   desenha();
 }
@@ -297,6 +289,7 @@ async function telaEvento(raiz) {
 // navegador. Mesmas regras da mesa (contagem, cartas abertas, tempo para bater); o valor sai do
 // saldo de teste quando a rodada começa e as cartas que você pegar vão para a Pasta de teste.
 // Os bots usam o Rasguinho colorido e nomes de papelaria (nada de personagens de terceiros).
+const MAO = '<svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#14183f" d="M5 1h2v1h1v4h2v1h2v1h1v5h-1v2H5v-1H4v-2H3v-2H2V8h2v1h1z"/><path fill="#fff" d="M6 2h1v6h1V7h2v1h1v1h1v4h-1v1H6v-1H5v-2H4v-1H3V9h1v1h1v1h1z"/></svg>';
 const FASE = { waiting: 'Esperando jogadores', countdown: 'Começa em', reveal: 'Abrindo', picking: 'Bata!', settled: 'Fim da rodada' };
 const BOTS = ['Lasca', 'Vinco', 'Retalho', 'Serrilha', 'Dobra', 'Faísca', 'Grampo', 'Fita', 'Cola'];
 const ICONE = {
@@ -357,6 +350,8 @@ async function telaMesa(raiz, id) {
     <section class="at-stage"><i class="at-rays" aria-hidden="true"></i><div class="rx-palco"></div></section>
     <div class="at-foot"><button data-m="how">${ICONE.info}Como funciona</button><button data-m="fair">${ICONE.shield}Sorteio verificável</button></div>`;
   const $ = sel => raiz.querySelector(sel);
+  const vezBar = Object.assign(document.createElement('div'), { className: 'rx-vezbar', hidden: true });
+  vezBar.setAttribute('aria-hidden', 'true'); document.body.append(vezBar);
 
   const dlg = document.createElement('dialog');
   dlg.className = 'modal'; document.body.append(dlg);
@@ -375,7 +370,7 @@ async function telaMesa(raiz, id) {
     const el = $('.at-status');
     el.className = `at-status s-${st.status}`;
     el.innerHTML = `<b>${FASE[st.status]}</b>${f != null ? `<span class="at-ring" style="--p:${Math.min(1, f / total)}"><em>${f}</em></span>` : ''}`;
-    raiz.className = `at ph-${st.status}${st.status === 'reveal' && f != null && f <= 2 ? ' hiding' : ''}`;
+    raiz.className = `at ph-${st.status}${st.status === 'reveal' && f != null && f <= 2 ? ' hiding' : ''}${st.status === 'picking' && eu()?.tapsLeft > 0 ? ' rx-vez' : ''}`;
     return f;
   };
   const desenhaLugares = () => {
@@ -444,7 +439,14 @@ async function telaMesa(raiz, id) {
     }
     const r = eu(), say = $('.at-say.center'), f = restam(st.picksOpenAt);
     if (say && st.status === 'reveal') say.innerHTML = f <= 2 ? 'Embaralhando…' : `Saíram <b>${st.table.length} cartas</b>. Decore onde estão as melhores.`;
-    if (say && st.status === 'picking') say.innerHTML = r ? (r.tapsLeft > 0 ? `Você tem <b>${r.tapsLeft} ${r.tapsLeft > 1 ? 'batidas' : 'batida'}</b>. Toque numa carta!` : 'Suas batidas acabaram. Veja o que sobrou para os outros.') : 'Rodada em andamento.';
+    if (say && st.status === 'picking') {
+      const html = r ? (r.tapsLeft > 0 ? `Você tem <b>${r.tapsLeft} ${r.tapsLeft > 1 ? 'batidas' : 'batida'}</b>. Toque numa carta!` : 'Suas batidas acabaram. Veja o que sobrou para os outros.') : 'Rodada em andamento.';
+      if (say.dataset.k !== html) { say.innerHTML = html; say.dataset.k = html; }
+    }
+    // sua vez: aviso amarelo preso na tela (fora do palco, que corta o que passa da borda)
+    const vez = st.status === 'picking' && r?.tapsLeft > 0
+      ? `<span class="rx-mao" aria-hidden="true">${MAO}</span><span><b>Toque numa carta!</b><small>Você tem ${r.tapsLeft} ${r.tapsLeft > 1 ? 'batidas' : 'batida'}</small></span><span class="rx-fichas" aria-hidden="true">${'<i></i>'.repeat(r.tapsLeft)}</span>` : '';
+    if (vezBar.dataset.k !== vez) { vezBar.innerHTML = vez; vezBar.dataset.k = vez; vezBar.hidden = !vez; }
     if (say && st.status === 'settled') say.remove();
   };
   const desenhaFim = () => {
@@ -489,7 +491,7 @@ async function telaMesa(raiz, id) {
       if (!c || c.saldo < total) { // o saldo acabou antes de a rodada começar: sai da mesa
         st.seats = st.seats.filter(x => x !== r); st.mySeat = null;
         toast(`Saldo de teste insuficiente para ${brlC(total)}. Você saiu da mesa.`);
-      } else { c.saldo -= total; c.gasto = (c.gasto || 0) + total; c.abertos = (c.abertos || 0) + r.packs; grava(c); desenhaLogado(); }
+      } else { c.saldo -= total; c.gasto = (c.gasto || 0) + total; c.abertos = (c.abertos || 0) + r.packs; grava(c); desenhaLogado(); ganhaXp(total); }
     }
     st.table = Array.from({ length: pacotes() }, (_, i) => ({ position: i, card: sorteia(), takenBy: null }));
     st.melhor = st.table.reduce((m, s) => (!m || s.card.referenceMinor > m.card.referenceMinor ? s : m), null);
@@ -502,6 +504,7 @@ async function telaMesa(raiz, id) {
     s.takenBy = seat; x.tapsLeft -= 1; x.totalMinor += s.card.referenceMinor;
     ultimo = { pos, at: Date.now() };
     desenhaLugares(); atualizaCartas();
+    if (seat === st.mySeat) mostraPega(s);
     espera(1150, atualizaCartas);
     if (st.seats.every(y => y.tapsLeft <= 0) || st.table.every(t => t.takenBy)) espera(900, fecha);
     return true;
@@ -535,6 +538,7 @@ async function telaMesa(raiz, id) {
       grava(c);
     }
     desenha();
+    if (eu()) espera(700, mostraFim);
     espera(9000, () => { limpa(); novaRodada(); redesenhaTudo(); });
   };
   setInterval(() => {
@@ -543,6 +547,49 @@ async function telaMesa(raiz, id) {
     if (st.status === 'picking' && Date.now() >= st.picksCloseAt) fecha();
     desenha();
   }, 250);
+
+  /* ---------- carta grande ao pegar e tela de fim (por cima de tudo) ---------- */
+  let capa = null;
+  const fechaCapa = () => { capa?.remove(); capa = null; };
+  const mostraPega = s => {
+    fechaCapa();
+    capa = document.createElement('div');
+    capa.className = `rx-pegou r${faixaDe(s.card, faixas)}`; capa.setAttribute('role', 'status');
+    capa.innerHTML = `<div class="rx-pg-in"><span class="rx-pg-tag">Sua!</span><div class="rx-pg-card"><img src="${escH(img(s.card.image, 480))}" alt="${escH(s.card.name)}"></div>
+      <b class="money">${brlC(s.card.referenceMinor)}</b><small>${escH(s.card.name)}</small></div>`;
+    capa.onclick = fechaCapa; document.body.append(capa);
+    const esta = capa; setTimeout(() => { if (capa === esta) fechaCapa(); }, 1600);
+  };
+  const mostraFim = () => {
+    const r = eu(); if (!r || st.status !== 'settled') return;
+    fechaCapa();
+    const minhas = st.table.filter(t => t.takenBy === st.mySeat), soma = minhas.reduce((t, x) => t + x.card.referenceMinor, 0);
+    const lugar = st.result.ranking.find(x => x.seat === r.seat)?.place || 0, venceu = st.result.winner === r.seat;
+    const vencedor = st.result.ranking[0];
+    capa = document.createElement('div');
+    capa.className = `rx-fimov ${venceu ? 'win' : 'lose'}`;
+    capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-labelledby', 'rx-fim-t');
+    capa.innerHTML = `${venceu ? `<div class="rx-confete" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i * 13) % 10};--c:${CORES[i % CORES.length]}"></i>`).join('')}</div>` : ''}
+      <div class="rx-fo-box">
+        <div class="rx-fo-m"></div>
+        <p class="rx-fo-kick">Fim da rodada · ${lugar}º lugar</p>
+        <h2 id="rx-fim-t">${venceu ? 'Você venceu!' : 'Não foi dessa vez'}</h2>
+        <p class="rx-fo-sub">${minhas.length ? `Você levou ${minhas.length} ${minhas.length > 1 ? 'cartas' : 'carta'} · <b class="money">${brlC(soma)}</b>` : 'Você não levou cartas.'}${!venceu && vencedor ? `<br>Quem venceu: <b>${escH(vencedor.handle)}</b> com <b class="money">${brlC(vencedor.totalMinor)}</b>` : ''}</p>
+        ${minhas.length ? `<div class="rx-fo-cards">${minhas.slice(0, 5).map((t, i) => `<span class="r${faixaDe(t.card, faixas)}" style="--i:${i}"><img src="${escH(img(t.card.image, 240))}" alt="${escH(t.card.name)}"><b class="money">${brlC(t.card.referenceMinor)}</b></span>`).join('')}</div><p class="rx-fo-note">Já estão na sua Pasta.</p>` : ''}
+        <div class="rx-fo-cta"><button class="btn white lg" type="button" data-fo="denovo">Jogar de novo</button>${minhas.length ? '<a class="btn ghost lg" href="pasta.html">Ver na Pasta</a>' : ''}</div>
+        <button class="rx-fo-x" type="button" data-fo="fechar" aria-label="Fechar"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>`;
+    capa.querySelector('.rx-fo-m').append(mascote('', { size: 96, color: venceu ? '#FFD24A' : '#FFFFFF', eye: '#0A2A9A', mood: venceu ? 'happy' : 'idle' }));
+    capa.addEventListener('click', e => {
+      const b = e.target.closest('[data-fo]');
+      if (!b && e.target !== capa) return;
+      fechaCapa();
+      if (b?.dataset.fo === 'denovo') { limpa(); novaRodada(); redesenhaTudo(); entra(true); }
+    });
+    document.body.append(capa);
+    capa.querySelector('[data-fo="denovo"]').focus({ preventScroll: true });
+  };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && capa) fechaCapa(); });
 
   /* ---------- cliques ---------- */
   const entra = comBots => {
