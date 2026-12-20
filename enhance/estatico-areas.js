@@ -431,10 +431,16 @@ async function telaMesa(raiz, id) {
       b.className = c.cls; b.disabled = !c.pode;
       b.style.setProperty('--c', s.takenBy ? corDe(s.takenBy) : '#fff');
       b.setAttribute('aria-label', c.aberta ? `${s.card.name}, ${brlC(s.card.referenceMinor)}${dono ? `, de ${dono.seat === st.mySeat ? 'você' : dono.handle}` : ''}` : `Carta virada, posição ${s.position + 1}`);
-      b.querySelectorAll('.at-val, .at-who, .at-burst').forEach(x => x.remove());
-      if (c.aberta) b.insertAdjacentHTML('beforeend', `<b class="at-val money">${brlC(s.card.referenceMinor)}</b>`);
-      if (dono && c.aberta) b.insertAdjacentHTML('beforeend', `<span class="at-who">${c.minha ? 'Sua!' : `${avatar(corDe(dono.seat), 18)}${escH(dono.handle)}`}</span>`);
-      if (c.quente && c.minha) b.insertAdjacentHTML('beforeend', '<i class="at-burst" aria-hidden="true"></i>');
+      // só troca o que mudou: recriar o valor a cada 250 ms reiniciava a animação dele e o fazia piscar
+      const poe = (sel, quer, html) => {
+        const tem = b.querySelector(sel);
+        if (!quer) { tem?.remove(); return; }
+        if (tem?.dataset.k === html) return;
+        tem?.remove(); b.insertAdjacentHTML('beforeend', html); b.lastElementChild.dataset.k = html;
+      };
+      poe('.at-val', c.aberta, `<b class="at-val money">${brlC(s.card.referenceMinor)}</b>`);
+      poe('.at-who', dono && c.aberta, dono ? `<span class="at-who">${c.minha ? 'Sua!' : `${avatar(corDe(dono.seat), 18)}${escH(dono.handle)}`}</span>` : '');
+      poe('.at-burst', c.quente && c.minha, '<i class="at-burst" aria-hidden="true"></i>');
     }
     const r = eu(), say = $('.at-say.center'), f = restam(st.picksOpenAt);
     if (say && st.status === 'reveal') say.innerHTML = f <= 2 ? 'Embaralhando…' : `Saíram <b>${st.table.length} cartas</b>. Decore onde estão as melhores.`;
