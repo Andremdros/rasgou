@@ -42,72 +42,47 @@ const COMO = [
 const CORES = ['#8A4BF0', '#E8378F', '#5FB82A', '#F06A2A', '#3BC4FF', '#FFD24A', '#FF4FBF', '#7C8AA6', '#3BF0A0', '#FF8A3D'];
 const comoHtml = compacto => `<ol class="ar-how${compacto ? ' compact' : ''}">${COMO.map(([t, p], i) => `<li><span class="ar-how-n">${i + 1}</span><h3>${t}</h3><p>${p}</p></li>`).join('')}</ol>`;
 
+// Fila de prévia: quem está esperando em cada sala. Muda a cada 5 minutos e é a mesma na lista e na mesa.
+function fila(m) {
+  let h = 2166136261;
+  for (const ch of `${m.id}:${Math.floor(Date.now() / 300000)}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const n = m.forming?.players || [0, 1, 1, 2, 3, 3, 4, 5, 6, 0][h % 10];
+  const nomes = [...BOTS].sort((a, b) => ((h ^ a.length * 7919 ^ a.charCodeAt(0) * 31) % 97) - ((h ^ b.length * 7919 ^ b.charCodeAt(0) * 31) % 97));
+  return Array.from({ length: Math.min(n, m.rules.maxPlayers - 1) }, (_, i) => ({ nome: nomes[i % nomes.length], cor: CORES[(h + i * 3) % CORES.length] }));
+}
+const AVATAR = (j, i) => `<i class="ar-av" style="--c:${j.cor}; --i:${i}" title="${escH(j.nome)}"><img src="nyzor/mascote/rasguinho.svg" alt="" width="20" height="20"></i>`;
+
 async function telaArena(raiz) {
   let mesas = [];
   try { mesas = (await getJson('/v1/breaks/lobbies')).items || []; } catch {}
-  mesas.sort((a, b) => (b.forming?.players || 0) - (a.forming?.players || 0) || b.pack.priceMinor - a.pack.priceMinor);
-  const aoVivo = m => !m.forming && (m.live || m.liveCount > 0);
-  const precos = mesas.map(m => m.pack.priceMinor);
-  const melhor = mesas.flatMap(m => m.pack.showcase || []).sort((a, b) => b.referenceMinor - a.referenceMinor)[0];
-  const sentados = mesas.reduce((s, m) => s + (m.forming?.players || 0), 0);
-  let filtro = 'all';
+  const filas = new Map(mesas.map(m => [m, fila(m)]));
+  // salas com gente primeiro (as quase cheias no topo), depois pelo valor da entrada
+  mesas.sort((a, b) => filas.get(b).length - filas.get(a).length || b.pack.priceMinor - a.pack.priceMinor);
 
-  const linha = m => {
-    const f = m.forming, max = m.rules.maxPlayers, n = f?.players || 0;
-    const top = [...(m.pack.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor).slice(0, 3);
-    const estado = f ? (n ? `${n} de ${max} na mesa` : 'Esperando jogadores') : 'Em andamento';
-    return `<a class="ar-row${f && n ? ' hot' : ''}" href="arena.html?mesa=${encodeURIComponent(m.id)}">
-      <span class="ar-pk">${BOLSA}</span>
-      <span class="ar-t"><b>${escH(m.presentation.name)}</b><small class="rx-mx">Até ${m.rules.maxPacks} pacotes por jogador</small>${top[0] ? `<small class="rx-bm">Carta até <b class="money">${brl(top[0].referenceMinor)}</b></small>` : ''}</span>
-      <span class="ar-top" aria-label="Melhor carta: ${escH(top[0]?.name || '')}, ${brlC(top[0]?.referenceMinor || 0)}"><span class="ar-fan">${top.map((c, i) => `<img src="${escH(img(c.image, 120))}" alt="" loading="lazy" style="--i: ${i};">`).join('')}</span>${top[0] ? `<span class="ar-best"><small>até</small><b class="money">${brl(top[0].referenceMinor)}</b></span>` : ''}</span>
-      <span class="ar-seats" aria-label="${n} de ${max} lugares ocupados"><span class="ar-dots">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="${i < n ? `--c:${CORES[i % CORES.length]}` : ''}"></i>`).join('')}</span><small>${estado}</small></span>
-      <span class="ar-pr"><b class="money">${brlC(m.pack.priceMinor)}</b><small>por pacote</small></span>
-      <span class="ar-go">${f ? 'Entrar' : 'Assistir'}</span></a>`;
+  const sala = m => {
+    const max = m.rules.maxPlayers, js = filas.get(m), n = js.length;
+    const estado = n ? `${n === 1 ? '1 esperando' : `${n} esperando`}` : 'Sala vazia';
+    return `<a class="ar-sala${n ? ' cheia' : ''}" href="arena.html?mesa=${encodeURIComponent(m.id)}" aria-label="${escH(m.presentation.name)}: ${n} de ${max} jogadores, entrada ${brlC(m.pack.priceMinor)}">
+      <span class="ar-sala-t"><b>${escH(semPrefixo(m.presentation.name))}</b><small>${estado}</small></span>
+      <span class="ar-sala-fila" aria-hidden="true">${js.map(AVATAR).join('')}${Array.from({ length: max - n }, () => '<i class="ar-av vazio"></i>').join('')}</span>
+      <span class="ar-sala-n" aria-hidden="true"><b>${n}</b>/${max}</span>
+      <span class="ar-sala-p money">${brlC(m.pack.priceMinor)}</span>
+      <span class="ar-go">Entrar</span></a>`;
   };
-  raiz.className = 'ar';
+  raiz.className = 'ar rx-salas';
   raiz.innerHTML = `
-    <section class="ar-hero rx-arh">
-      <div class="ar-copy">
-        ${mesas.length ? `<p class="rx-live"><i aria-hidden="true"></i>Ao vivo · ${mesas.length} mesas abertas</p>` : ''}
-        <h1>Arena</h1>
-        <button class="rx-como ar-link" type="button"><span aria-hidden="true">?</span>Como funciona</button>
-        <p>Até 10 jogadores abrem pacotes juntos. As cartas viram de costas e quem bater primeiro leva.</p>
-        ${mesas.length ? `<ul class="rx-arstats">${sentados ? `<li><b>${sentados}</b> ${sentados > 1 ? 'jogadores sentados' : 'jogador sentado'}</li>` : ''}<li>Pacotes de <b class="money">${brl(Math.min(...precos))}</b> a <b class="money">${brl(Math.max(...precos))}</b></li></ul>` : ''}
-      </div>
-      <div class="ar-art" aria-hidden="true"><i class="ar-rays"></i><i class="ar-floor"></i>
-        ${melhor ? `<div class="ar-prize"><div class="ar-card"><img src="${escH(img(melhor.image, 400))}" alt=""><i class="ar-holo"></i></div><span class="ar-val money">${brlC(melhor.referenceMinor)}</span></div>` : ''}
-        <div class="ar-m l"></div><div class="ar-m r"></div>
-        <i class="ar-spark s1"></i><i class="ar-spark s2"></i><i class="ar-spark s3"></i><i class="ar-spark s4"></i>
-      </div>
-    </section>
-    <section class="ar-tables" id="mesas">
-      <div class="ar-bar"><h2>Entre numa mesa</h2><div class="pk-tabs" role="tablist" aria-label="Filtrar mesas">
-        ${[['all', 'Todas'], ['forming', 'Aguardando'], ['live', 'Em andamento']].map(([k, t]) => `<button role="tab" data-f="${k}" aria-selected="${k === 'all'}">${t}</button>`).join('')}
-      </div></div>
-      <div class="ar-list"></div>
-    </section>
-    <section class="ar-sec"><h2>Como funciona</h2>${comoHtml(false)}</section>`;
-  raiz.querySelector('.ar-m.l').append(mascote('', { size: 200, color: '#8A4BF0', eye: '#FFFFFF' }));
-  raiz.querySelector('.ar-m.r').append(mascote('', { size: 200, color: '#E8378F', eye: '#FFFFFF' }));
+    <h1 class="rx-so-leitor">Arena</h1>
+    <div class="ar-topo"><button class="ar-ajuda" type="button" aria-label="Como funciona a Arena">?</button></div>
+    <div class="ar-list">${mesas.length ? mesas.map(sala).join('') : '<p class="ar-empty">Nenhuma sala aberta agora.</p>'}</div>`;
 
-  const lista = raiz.querySelector('.ar-list');
-  const desenha = () => {
-    const vis = mesas.filter(m => filtro === 'all' || (filtro === 'live' ? aoVivo(m) : !aoVivo(m)));
-    lista.innerHTML = vis.length ? vis.map(linha).join('') : `<p class="ar-empty">Nenhuma mesa ${filtro === 'live' ? 'em andamento' : 'aguardando'} agora.</p>`;
-    raiz.querySelectorAll('.pk-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === filtro)));
-  };
-  raiz.querySelectorAll('.pk-tabs button').forEach(b => { b.onclick = () => { filtro = b.dataset.f; desenha(); }; });
-  desenha();
-
-  // "Como funciona": o mesmo modal do site
+  // "?": o mesmo modal do site, com o passo a passo
   const dlg = document.createElement('dialog');
   dlg.className = 'modal'; dlg.setAttribute('aria-label', 'Como funciona a Arena');
   dlg.innerHTML = `<div class="modal-box"><button class="modal-x" aria-label="Fechar"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>Como funciona</h2>${comoHtml(true)}</div>`;
   document.body.append(dlg);
   dlg.querySelector('.modal-x').onclick = () => dlg.close();
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
-  raiz.querySelector('.ar-link').onclick = () => dlg.showModal();
-
+  raiz.querySelector('.ar-ajuda').onclick = () => dlg.showModal();
 }
 
 /* ================================ PASTA ================================ */
@@ -361,7 +336,10 @@ async function telaMesa(raiz, id) {
   };
 
   let st, qtd = R.minPacks, ocupado = false, ultimo = null, aberto = null, faseDesenhada = null, timers = [];
-  const novaRodada = () => { st = { status: 'waiting', seats: [], mySeat: null, table: [], bots: { called: false }, result: null, seed: crypto.getRandomValues(new Uint8Array(32)) }; };
+  const novaRodada = () => {
+    st = { status: 'waiting', seats: [], mySeat: null, table: [], bots: { called: false }, result: null, seed: crypto.getRandomValues(new Uint8Array(32)) };
+    fila(mesa).forEach((j, i) => st.seats.push({ seat: `f${i}`, handle: j.nome, bot: true, packs: 1 + (i % 3), tapsLeft: 0, totalMinor: 0 }));
+  };
   novaRodada();
   const hashHex = async () => [...new Uint8Array(await crypto.subtle.digest('SHA-256', st.seed))].map(b => b.toString(16).padStart(2, '0')).join('');
   const eu = () => st.seats.find(x => x.seat === st.mySeat);
@@ -508,7 +486,7 @@ async function telaMesa(raiz, id) {
   const chamaBots = () => {
     st.bots.called = true; redesenhaTudo();
     const livres = R.maxPlayers - st.seats.length, n = Math.max(R.minPlayers - st.seats.length, Math.min(livres, 2 + Math.floor(Math.random() * 4)));
-    const nomes = [...BOTS].sort(() => Math.random() - 0.5);
+    const nomes = [...BOTS].filter(n => !st.seats.some(x => x.handle === n)).sort(() => Math.random() - 0.5);
     for (let i = 0; i < n; i++) espera(700 + i * 450, () => {
       if (st.status !== 'waiting' && st.status !== 'countdown') return;
       st.seats.push({ seat: `b${i}`, handle: nomes[i], bot: true, packs: 1 + Math.floor(Math.random() * 3), tapsLeft: 0, totalMinor: 0 });
@@ -630,6 +608,8 @@ async function telaMesa(raiz, id) {
     const total = qtd * preco;
     if (c.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para jogar.`); abreDeposito(); return; }
     st.seats.push({ seat: 'eu', handle: 'Você', packs: qtd, tapsLeft: 0, totalMinor: 0 }); st.mySeat = 'eu';
+    // já tinha gente na fila: a contagem começa assim que você senta
+    if (st.status === 'waiting' && st.seats.length >= R.minPlayers) { st.status = 'countdown'; st.startsAt = Date.now() + R.countdownSeconds * 1000; }
     if (comBots) chamaBots(); else redesenhaTudo();
   };
   raiz.addEventListener('click', e => {

@@ -29,7 +29,7 @@ function bip(freq, dur, { type = 'square', gain = .05, f2 } = {}) {
     o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
   } catch {}
 }
-const vibra = ms => { try { navigator.vibrate?.(ms); } catch {} };
+const vibra = ms => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch {} };
 
 /* ---------- aura no verso */
 export function aura(host, nv) {

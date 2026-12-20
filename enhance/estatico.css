@@ -171,3 +171,13 @@ html.rx-logado:not(#_) .rp .mobile-nav { grid-template-columns: repeat(4, minmax
 @media (max-width: 359px) { .rp .pa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* cabeçalho com fundo depois de rolar (estatico.js põe html.rx-rolou) */
 html.rx-rolou .rp .header { background: #0A2A9A; box-shadow: 0 3px 0 #041A52; }
+
+/* Sem título e subtítulo nas páginas do app: o menu já diz onde a pessoa está.
+   Os títulos ficam só para leitor de tela. */
+.rx-so-leitor { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+html:not(#_) .pk-head p, html:not(#_) .pa-title p, html:not(#_) .ev .ev-sh p { display: none; }
+html:not(#_) .pk-head h1, html:not(#_) .pa-title h1, html:not(#_) .ev h1.rx-evh-k, html:not(#_) .ev .ev-sh h2 {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* página do pacote: a linha fica só com o "O que pode vir" à direita */
+html.rx-pd:not(#_) .pd > .rx-pd-titulo { font-size: 0; color: transparent; text-shadow: none; }
