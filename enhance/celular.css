@@ -216,3 +216,25 @@ html:not(#_) .modal-box.am .am-top > * { display: none; }
   }
   html:not(#_) .rp .mobile-nav a:not(.on):not([aria-current=page]):hover { background: #E6ECFF; color: #041A52; }
 }
+
+/* ===========================================================================
+   Teclado do celular nas folhas de Entrar / Criar conta e Depositar.
+   No iPhone (e no Chrome do Android) o teclado não encolhe a página: ele cobre o fundo da tela
+   e a folha ficava atrás dele. O conta.js mede a área que sobra visível (visualViewport) e põe
+   em --rx-vv-top / --rx-vv-h; aqui o diálogo ocupa só essa área e a folha fica presa no fundo
+   dela, logo acima do teclado. Se a folha for mais alta que a área, ela rola por dentro.
+   Sem teclado os valores são a tela inteira, então nada muda.
+   ========================================================================= */
+@media (max-width: 639px) {
+  html:not(#_) dialog.modal[open]:is(:has(> .modal-box.am), :has(> .modal-box.dm)) {
+    position: fixed; inset: auto 0; top: var(--rx-vv-top, 0px); height: var(--rx-vv-h, 100dvh);
+    max-height: none; margin: 0; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  html:not(#_) dialog.modal[open] > :is(.modal-box.am, .modal-box.dm) {
+    flex: none; max-height: calc(var(--rx-vv-h, 100dvh) - 3dvh); overflow-y: auto; overscroll-behavior: contain;
+  }
+}
+
+/* Toque duplo não dá zoom (pedido para o celular). O zoom de pinça com dois dedos continua,
+   por acessibilidade. touch-action vale para a página inteira a partir do html. */
+html { touch-action: manipulation; }

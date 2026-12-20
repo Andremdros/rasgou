@@ -163,3 +163,35 @@ window.fetch = function (input, init) {
   }
   return fetchCpf.apply(this, [input, init]);
 };
+
+// Teclado do celular (estilo em celular.css): o teclado cobre o fundo da tela sem encolher a
+// página, então a folha de Entrar / Criar conta / Depositar ficava atrás dele. Aqui a área que
+// sobra visível (visualViewport) vira --rx-vv-top / --rx-vv-h, e o campo em que a pessoa tocou
+// rola para dentro da folha quando o teclado termina de subir.
+const vv = window.visualViewport;
+if (vv) {
+  const raiz = document.documentElement;
+  let quadro = 0;
+  const mede = () => {
+    quadro = 0;
+    raiz.style.setProperty('--rx-vv-top', `${Math.max(0, vv.offsetTop)}px`);
+    raiz.style.setProperty('--rx-vv-h', `${vv.height}px`);
+  };
+  const agenda = () => { if (!quadro) quadro = requestAnimationFrame(mede); };
+  vv.addEventListener('resize', agenda);
+  vv.addEventListener('scroll', agenda);
+  mede();
+  const mostraCampo = campo => {
+    const box = campo.closest('.modal-box'); if (!box) return;
+    const c = campo.getBoundingClientRect(), b = box.getBoundingClientRect(), folga = 16;
+    if (c.bottom > b.bottom - folga) box.scrollTop += c.bottom - b.bottom + folga;
+    else if (c.top < b.top + folga) box.scrollTop -= b.top + folga - c.top;
+  };
+  document.addEventListener('focusin', e => {
+    const campo = e.target.closest?.('dialog.modal[open] :is(input, select, textarea)');
+    if (!campo || innerWidth >= 640) return;
+    // o teclado leva uns 300 ms para subir; confere de novo quando a área visível muda
+    setTimeout(() => mostraCampo(campo), 350);
+    vv.addEventListener('resize', () => setTimeout(() => mostraCampo(campo), 60), { once: true });
+  });
+}
