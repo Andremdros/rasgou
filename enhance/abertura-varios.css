@@ -82,6 +82,21 @@ html.rx-multi main, html.rx-multi .actions, html.rx-multi #hint, html.rx-multi .
   animation: rx-mv-brilho 1.6s steps(1, end) infinite; }
 @keyframes rx-mv-brilho { 50% { opacity: 0; } }
 
+/* ---------- suspense (enhance/suspense.js): segurar para virar, borda antes da carta */
+.rx-mv-carta .costas { position: relative; }
+.rx-mv-carta .costas .rx-segura { position: absolute; left: 12%; right: 12%; bottom: 3%; width: auto; margin: 0; z-index: 2; }
+.rx-mv-carta .costas .rx-segura b { font-size: 8px; }
+.rx-mv-carta .costas .rx-segura i { height: 8px; box-shadow: 0 0 0 2px #fff, 3px 3px 0 2px #0008; }
+.rx-mv-carta.rx-segurando, .rx-mv-carta.foco { z-index: 40; }
+.rx-mv-carta .arte .q { display: none; }
+.rx-mv-carta.borda .arte { background: color-mix(in srgb, var(--cor) 35%, #041A52); }
+.rx-mv-carta.borda .arte img { visibility: hidden; }
+.rx-mv-carta.borda .arte .q { display: grid; place-items: center; position: absolute; inset: 0; font: 400 34px/1 var(--px, monospace);
+  color: var(--cor); text-shadow: 3px 3px 0 #041A52; }
+.rx-mv-carta.borda .txt b, .rx-mv-carta.borda .txt small { visibility: hidden; }
+.rx-mv-carta.aberta .arte img { animation: rx-mv-arte .3s steps(3, end) both; }
+@keyframes rx-mv-arte { from { opacity: 0; scale: 1.08; } }
+
 /* ---------- botões e fim */
 .rx-mv-acoes { display: grid; justify-items: center; align-content: start; gap: 12px; width: 100%; }
 .rx-mv-acoes .torn { width: min(100%, 340px); text-decoration: none; text-align: center; box-sizing: border-box; }

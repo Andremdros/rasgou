@@ -5,6 +5,10 @@
 // As cartas já estão no Inventário da conta de teste (enhance/estatico.js grava antes de vir para cá).
 // Com 1 carta nada muda: segue a abertura de sempre (propostas/vfx/opening.js).
 
+import { aura, tiraAura, segurar, nivelDe, contaValor, festa, silencio, clareia } from './suspense.js';
+import { createSound } from '../propostas/vfx/sound.js';
+import { pref } from '../propostas/vfx/prefs.js';
+
 const lista = (() => {
   if (!new URLSearchParams(location.search).has('compra')) return null;
   try { const j = JSON.parse(sessionStorage.getItem('rx-abrindo') || 'null'); return Array.isArray(j) && j.length > 1 ? j : null; } catch { return null; }
@@ -39,7 +43,7 @@ function iniciar(itens) {
       const [rot, nv] = FAIXA[it.faixa] || ['', 0];
       return `<button type="button" class="rx-mv-carta" data-i="${i}" data-nv="${nv}" style="--i:${i}" aria-label="Carta ${i + 1} de ${N}, de costas. Toque para virar">
         <span class="costas"><canvas></canvas></span>
-        <span class="frente"><span class="arte">${it.imagem ? `<img alt="" decoding="async" src="${esc(it.imagem)}${it.imagem.includes('?') ? '&' : '?'}w=320">` : ''}</span>
+        <span class="frente"><span class="arte"><i class="q" aria-hidden="true">?</i>${it.imagem ? `<img alt="" decoding="async" src="${esc(it.imagem)}${it.imagem.includes('?') ? '&' : '?'}w=320">` : ''}</span>
           <span class="txt"><b>${esc(it.nome)}</b><em>${brl(it.valor)}</em>${rot ? `<small>${rot}</small>` : ''}</span></span>
       </button>`; }).join('')}
     </div>
@@ -94,50 +98,79 @@ function iniciar(itens) {
     } catch {}
   });
 
+  const sfx = createSound(() => pref('som', true));
   /* ---------- 1. rasgar todos: um arrasto que atravesse os pacotes, ou o botão */
   let rasgado = false;
   const area = q('.rx-mv-pacotes');
   let ini = null;
-  area.addEventListener('pointerdown', e => { if (!rasgado) { ini = { x: e.clientX, y: e.clientY, max: 0 }; area.setPointerCapture?.(e.pointerId); } });
+  area.addEventListener('pointerdown', e => { if (!rasgado) { sfx.unlock(); ini = { x: e.clientX, y: e.clientY, max: 0 }; area.setPointerCapture?.(e.pointerId); } });
   area.addEventListener('pointermove', e => {
     if (!ini || rasgado) return;
     const dx = Math.abs(e.clientX - ini.x);
     // o picote dos pacotes por onde o dedo passa já acende
-    for (const p of pacs) { const r = p.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right) p.classList.add('tocado'); }
+    for (const p of pacs) {
+      const r = p.getBoundingClientRect();
+      if (e.clientX > r.left && e.clientX < r.right && !p.classList.contains('tocado')) { p.classList.add('tocado'); sfx.grain(dx / 200); }
+    }
     if (dx > Math.min(120, area.clientWidth * .35)) { ini = null; rasgaTodos(); }
   });
   const solta = () => { ini = null; if (!rasgado) for (const p of pacs) p.classList.remove('tocado'); };
   area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
-  btRasgar.onclick = rasgaTodos;
+  btRasgar.onclick = () => { sfx.unlock(); rasgaTodos(); };
 
   async function rasgaTodos() {
     if (rasgado) return; rasgado = true;
     btRasgar.hidden = true; sec.dataset.fase = 'rasgando';
     fala('Rasgando…', `${N} pacotes`);
     // cada pacote perde a tira de cima, um logo depois do outro
-    pacs.forEach((p, i) => setTimeout(() => p.classList.add('aberto'), parado() ? 0 : i * 90));
+    sfx.tear();
+    pacs.forEach((p, i) => setTimeout(() => { p.classList.add('aberto'); if (i) sfx.grain(.4 + i / N * .6); }, parado() ? 0 : i * 90));
     await espera(N * 90 + 520);
     sec.dataset.fase = 'cartas';
     q('.rx-mv-cartas').hidden = false; btTodas.hidden = false;
-    fala('Suas cartas', 'Toque numa carta para virar, ou vire todas');
+    fala('Suas cartas', 'Segure uma carta para virar, ou vire todas');
+    // cada carta de costas já mostra a aura da raridade e espera ser segurada
+    for (const c of cartas) {
+      const nv = +c.dataset.nv, costas = c.querySelector('.costas');
+      aura(costas, nv);
+      c._segura = segurar(c, { nv, treme: costas, auraHost: costas, barraEm: costas, podeSom: () => pref('som', true),
+        texto: 'Segure', aoTerminar: () => vira(c) });
+    }
     btTodas.focus({ preventScroll: true });
   }
 
-  /* ---------- 2. virar: uma de cada vez, a que quiser, ou todas */
+  /* ---------- 2. virar: segurando a que quiser, ou todas (da mais fraca para a mais forte) */
   let abertas = 0;
   async function vira(c) {
     if (c.classList.contains('aberta') || c.classList.contains('virando')) return;
+    const nv = +c.dataset.nv, it = itens[c.dataset.i];
+    c.classList.add('foco');
+    await silencio(nv);                                    // Mítico e Lendário: um instante de silêncio
+    sfx.flip();
     c.classList.add('virando');
     await espera(130);
-    c.classList.add('aberta'); c.classList.remove('virando');
-    const it = itens[c.dataset.i];
+    // primeiro só a borda na cor da raridade, depois a carta
+    tiraAura(c.querySelector('.costas'));
+    c.classList.add('aberta', 'borda'); c.classList.remove('virando');
+    const em = c.querySelector('.txt em'); em.textContent = brl(0);
+    await espera(260 + nv * 90);
+    c.classList.remove('borda');
+    clareia();
+    if (nv >= 1) sfx.reveal(Math.min(4, nv - 1));
+    festa(c, nv, { sacode: sec });
+    await contaValor(em, it.valor, nv);
+    c.classList.remove('foco');
     c.setAttribute('aria-label', `${it.nome}, ${brl(it.valor)}`);
     if (++abertas === N) fim();
   }
-  sec.addEventListener('click', e => { const c = e.target.closest('.rx-mv-carta'); if (c && sec.dataset.fase === 'cartas') vira(c); });
   btTodas.onclick = async () => {
     btTodas.disabled = true;
-    for (const c of cartas) { if (!c.classList.contains('aberta')) { vira(c); await espera(170); } }
+    const resta = cartas.filter(c => !c.classList.contains('aberta') && !c._segura?.feito)
+      .sort((a, b) => (+a.dataset.nv - +b.dataset.nv) || (itens[a.dataset.i].valor - itens[b.dataset.i].valor));
+    for (const [i, c] of resta.entries()) {
+      c.scrollIntoView({ block: 'nearest', behavior: parado() ? 'auto' : 'smooth' });
+      await c._segura.auto(.45 + .25 * (i / Math.max(1, resta.length - 1)));   // vai ficando mais lento até a melhor
+    }
   };
 
   /* ---------- 3. fim: vender todas, guardar todas ou decidir depois */

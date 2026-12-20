@@ -11,6 +11,7 @@ import { pickPokemon, loadPokemon, renderPokemon } from './cards.js';
 import { loadKvFont, fitKv } from './fit.js';
 import { pref, savePref } from './prefs.js';
 import { CARD, renderFront, renderBack, loadImage, loadCardArt } from '../carta/carta.js';
+import { aura, tiraAura, segurar, nivelDe, contaValor, festa, silencio } from '../../enhance/suspense.js';
 
 const $ = id => document.getElementById(id);
 const asked = new URLSearchParams(location.search).get('pack');
@@ -216,7 +217,7 @@ const GLOW = [
 let LV = 0, IDLE = GLOW[0];
 async function emerge(id) {
   const lean = side * 2;
-  LV = glowLevel(); IDLE = GLOW[LV];
+  LV = glowLevel(); IDLE = null;   // o brilho da carta de costas agora é a aura pixel por raridade (enhance/suspense.js)
   cw.style.setProperty('--cglow', PACK_GLOW);
   if (IDLE) { cw.classList.add('glow');
     cw.style.setProperty('--rim', `${IDLE.rim}px`); cw.style.setProperty('--aura', `${IDLE.aura}px`); cw.style.setProperty('--halo', IDLE.halo); }
@@ -305,16 +306,28 @@ async function open() {
   state = 'ready'; card.classList.add('ready'); idleGlow(true); guia(2);
   card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Carta virada para baixo. Toque para revelar.');
   if (turbo) return reveal();
-  say('Toque na carta para revelar.'); flipBtn.hidden = false;
+  // segure para virar: a barrinha enche, a carta treme, a tela escurece e a aura sobe nível por nível
+  NV = nivelCarta();
+  aura(cw, NV);
+  if (!barHost) { barHost = document.createElement('div'); barHost.className = 'rx-barra-host'; flipBtn.before(barHost); }
+  segura = segurar(card, { nv: NV, treme: cw, auraHost: cw, barraEm: barHost, podeSom: () => soundOn,
+    escurecer: v => { dim.style.opacity = String(v); }, aoTerminar: () => reveal(true) });
+  say('Segure a carta para virar.'); flipBtn.hidden = false;
 }
+// raridade da carta (0 Comum … 5 Lendário): a faixa em que a carta comprada caiu; sem compra, a do pacote
+let NV = 0, segura = null, barHost = null;
+const nivelCarta = () => (pokemon?.c?.compra ? nivelDe(pokemon.c.compra.faixa) : Math.min(5, TIER));
 
-async function reveal() {
+async function reveal(segurou) {
   if (state !== 'ready') return;
   const id = run; state = 'revealing'; flipBtn.hidden = true; say(''); card.classList.remove('ready'); hoverOff(); idleGlow(false);
+  if (segura && !segura.feito) segura.destroy();
+  segura = null;
   card.removeAttribute('tabindex'); card.setAttribute('role', 'img'); card.setAttribute('aria-label', `${C.title}, raridade ${rarityLabel}`);
   try {
     // carga antes de virar (Raro para cima): a carta treme, a aura cresce, a luz é sugada para ela e a tela escurece
-    if (FXR.charge && !turbo) {
+    if (segurou) await silencio(NV);                  // Mítico e Lendário: um instante de silêncio antes de virar
+    if (FXR.charge && !turbo && !segurou) {
       sfx.charge(FXR.charge / 1000 * T(), PAL.tier);
       if (FXR.dim) play(dim, [{ opacity: 0 }, { opacity: FXR.dim }], FXR.charge, { easing: 'ease-in' });
       cw.style.setProperty('--cglow', PAL.glow); cw.classList.add('aura');
@@ -335,6 +348,9 @@ async function reveal() {
     const flip = play(card, [{ transform: 'rotateY(180deg) scale(1)' }, { transform: 'rotateY(90deg) scale(1.12)', offset: .5 },
       { transform: 'rotateY(0deg) scale(1)' }], 900, { easing: 'cubic-bezier(.45,0,.2,1)' });
     await wait(430); if (!alive(id)) return;
+    tiraAura(cw);
+    if (segurou) { play(dim, [{ opacity: dim.style.opacity || 0 }, { opacity: 0 }], 600); dim.style.opacity = '0'; }
+    festa(cw, NV, { placa: false, sacode: stage.closest('.scene') });
     sfx.reveal(TIER);
     flash.style.setProperty('--glow', PAL.glow);
     // um único flash suave (sem piscar), mais longo nas raridades altas — seguro para quem é sensível a luz
@@ -366,6 +382,7 @@ async function reveal() {
   // resultado
   showingPack = false; title.removeAttribute('aria-label'); title.textContent = C.title; fitTitle(); meta.hidden = false;
   play(meta, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 400);
+  if (pokemon?.c?.compra) contaValor($('price'), pokemon.c.compra.valor, NV);   // valor sobe rolando
   done.hidden = false; state = 'revealed'; sparkle();
   $('again').focus({ preventScroll: true });
   if (COMPRA) mostraDecisao();
@@ -387,7 +404,7 @@ function rain(id, n) {
 }
 
 function reset() {
-  run++; hoverOff(); idleGlow(false); cw.classList.remove('glow', 'aura'); clearInterval(rainTimer);
+  run++; segura?.destroy(); segura = null; tiraAura(cw); dim.style.opacity = '0'; hoverOff(); idleGlow(false); cw.classList.remove('glow', 'aura'); clearInterval(rainTimer);
   cw.style.removeProperty('--cglow'); rays.classList.remove('double');
   anims.forEach(a => a.cancel()); anims = []; clearInterval(sparkTimer); fx.clear();
   card.classList.remove('revealed', 'live', 'ready'); card.removeAttribute('tabindex'); card.setAttribute('role', 'img');
@@ -415,10 +432,10 @@ bindTearGesture(pack, stage, {
   onLeave: () => { if (state === 'idle') pack.style.transform = ''; },
 });
 openBtn.onclick = autoTear;
-flipBtn.onclick = reveal;
+flipBtn.onclick = () => (segura ? segura.auto() : reveal());
 $('again').onclick = reset;
-card.addEventListener('click', () => state === 'ready' ? reveal() : state === 'revealed' && openZoom());
-card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && state === 'ready') { e.preventDefault(); reveal(); } });
+card.addEventListener('click', () => state === 'ready' ? (segura ? null : reveal()) : state === 'revealed' && openZoom());
+card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && state === 'ready' && !segura) { e.preventDefault(); reveal(); } });
 
 function tilt(el, e, box) {
   const r = box.getBoundingClientRect();

@@ -59,7 +59,11 @@ export function createSound(isOn = () => true) {
   const CHORD = [1046.5, 1318.5, 1568, 2093];
   return {
     /** Destrava o áudio dentro de um gesto do usuário. */
-    unlock() { if (isOn()) ac(); },
+    // No iPhone o áudio só fica liberado se algo tocar dentro do próprio toque: um som mudo de 1 amostra resolve.
+    unlock() {
+      if (!isOn()) return;
+      try { const a = ac(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch {}
+    },
     blip: () => tones([880], { len: .15, gain: .1 }),
     /** Pedacinho do rasgo durante o arraste; fica mais agudo conforme avança (p 0..1). */
     grain(p = 0) {
