@@ -5,7 +5,7 @@
 // As cartas já estão no Inventário da conta de teste (enhance/estatico.js grava antes de vir para cá).
 // Com 1 carta nada muda: segue a abertura de sempre (propostas/vfx/opening.js).
 
-import { aura, tiraAura, segurar, nivelDe, contaValor, festa, silencio, clareia } from './suspense.js';
+import { aura, tiraAura, nivelDe, contaValor, festa, silencio, clareia } from './suspense.js';
 import { createSound, audioCtx } from '../propostas/vfx/sound.js';
 import { pref } from '../propostas/vfx/prefs.js';
 
@@ -142,18 +142,16 @@ function iniciar(itens) {
     await espera(N * 90 + 520);
     sec.dataset.fase = 'cartas';
     q('.rx-mv-cartas').hidden = false; btTodas.hidden = false;
-    fala('Suas cartas', 'Segure uma carta para virar, ou vire todas');
-    // cada carta de costas já mostra a aura da raridade e espera ser segurada
+    fala('Suas cartas', 'Toque numa carta para virar, ou vire todas');
+    // cada carta de costas já mostra a aura da raridade; um toque vira
     for (const c of cartas) {
-      const nv = +c.dataset.nv, costas = c.querySelector('.costas');
-      aura(costas, nv);
-      c._segura = segurar(c, { nv, treme: costas, auraHost: costas, barraEm: costas, podeSom: () => pref('som', true),
-        texto: 'Segure', aoTerminar: () => vira(c) });
+      aura(c.querySelector('.costas'), +c.dataset.nv);
+      c.onclick = () => vira(c);
     }
     btTodas.focus({ preventScroll: true });
   }
 
-  /* ---------- 2. virar: segurando a que quiser, ou todas (da mais fraca para a mais forte) */
+  /* ---------- 2. virar: tocando na que quiser, ou todas (da mais fraca para a mais forte) */
   let abertas = 0;
   async function vira(c) {
     if (c.classList.contains('aberta') || c.classList.contains('virando')) return;
@@ -179,11 +177,12 @@ function iniciar(itens) {
   }
   btTodas.onclick = async () => {
     btTodas.disabled = true;
-    const resta = cartas.filter(c => !c.classList.contains('aberta') && !c._segura?.feito)
+    const resta = cartas.filter(c => !c.classList.contains('aberta') && !c.classList.contains('virando') && !c.classList.contains('foco'))
       .sort((a, b) => (+a.dataset.nv - +b.dataset.nv) || (itens[a.dataset.i].valor - itens[b.dataset.i].valor));
     for (const [i, c] of resta.entries()) {
       c.scrollIntoView({ block: 'nearest', behavior: parado() ? 'auto' : 'smooth' });
-      await c._segura.auto(.45 + .25 * (i / Math.max(1, resta.length - 1)));   // vai ficando mais lento até a melhor
+      await vira(c);
+      if (i < resta.length - 1) await espera(180 + 220 * (i / Math.max(1, resta.length - 1)));   // vai ficando mais lento até a melhor
     }
   };
 

@@ -11,7 +11,7 @@ import { pickPokemon, loadPokemon, renderPokemon } from './cards.js';
 import { loadKvFont, fitKv } from './fit.js';
 import { pref, savePref } from './prefs.js';
 import { CARD, renderFront, renderBack, loadImage, loadCardArt } from '../carta/carta.js';
-import { aura, tiraAura, segurar, nivelDe, contaValor, festa, silencio } from '../../enhance/suspense.js';
+import { aura, tiraAura, nivelDe, contaValor, festa, silencio } from '../../enhance/suspense.js';
 
 const $ = id => document.getElementById(id);
 const asked = new URLSearchParams(location.search).get('pack');
@@ -306,16 +306,13 @@ async function open() {
   state = 'ready'; card.classList.add('ready'); idleGlow(true); guia(2);
   card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Carta virada para baixo. Toque para revelar.');
   if (turbo) return reveal();
-  // segure para virar: a barrinha enche, a carta treme, a tela escurece e a aura sobe nível por nível
+  // a carta de costas mostra a aura da raridade; um toque (ou "Virar carta") vira
   NV = nivelCarta();
   aura(cw, NV);
-  if (!barHost) { barHost = document.createElement('div'); barHost.className = 'rx-barra-host'; flipBtn.before(barHost); }
-  segura = segurar(card, { nv: NV, treme: cw, auraHost: cw, barraEm: barHost, podeSom: () => soundOn,
-    escurecer: v => { dim.style.opacity = String(v); }, aoTerminar: () => reveal(true) });
-  say('Segure a carta para virar.'); flipBtn.hidden = false;
+  say('Toque na carta para virar.'); flipBtn.hidden = false;
 }
 // raridade da carta (0 Comum … 5 Lendário): a faixa em que a carta comprada caiu; sem compra, a do pacote
-let NV = 0, segura = null, barHost = null;
+let NV = 0, segura = null;
 const nivelCarta = () => (pokemon?.c?.compra ? nivelDe(pokemon.c.compra.faixa) : Math.min(5, TIER));
 
 async function reveal(segurou) {
@@ -447,10 +444,10 @@ bindTearGesture(pack, stage, {
 });
 openBtn.onclick = autoTear;
 armaPegar();
-flipBtn.onclick = () => (segura ? segura.auto() : reveal());
+flipBtn.onclick = () => reveal();
 $('again').onclick = reset;
-card.addEventListener('click', () => state === 'ready' ? (segura ? null : reveal()) : state === 'revealed' && openZoom());
-card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && state === 'ready' && !segura) { e.preventDefault(); reveal(); } });
+card.addEventListener('click', () => state === 'ready' ? reveal() : state === 'revealed' && openZoom());
+card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && state === 'ready') { e.preventDefault(); reveal(); } });
 
 function tilt(el, e, box) {
   const r = box.getBoundingClientRect();
