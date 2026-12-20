@@ -195,6 +195,15 @@ const CHECK = '<i class="ev-check"><svg viewBox="0 0 24 24" aria-hidden="true"><
 const SETA = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
 const premio = nv => (nv?.rewards?.[0]?.label || '').replace(/ em crédito para (packs|pacotes)/, '');
 
+// fogo em pixel (8×10) dos dias seguidos: v = vermelho, l = laranja, a = amarelo, b = branco quente
+const FOGO = (() => {
+  const arte = ['...v....', '..vv..v.', '..vlv.v.', '.vvllvv.', '.vlllvvv', 'vvlallvv', 'vllaallv', 'vlaabalv', 'vlaaaalv', '.vllllv.'];
+  const cor = { v: '#E8402A', l: '#FF8A1F', a: '#FFD23A', b: '#FFF6C2' };
+  let r = '';
+  arte.forEach((linha, y) => [...linha].forEach((k, x) => { if (cor[k]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${cor[k]}"/>`; }));
+  return `<svg viewBox="0 0 8 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+})();
+
 /* Carteira do jogador (topo do Evento): a "carteirinha" da conta, em pixel, na cor da divisão.
    Rasguinho na foto, nome, número de sócio (sai do nome, sempre igual), divisão e nível, barra de XP
    em blocos, três números da conta e o próximo prêmio. */
@@ -209,7 +218,8 @@ function carteira({ c, nivel, prog, xp, prox, faltaR, ck, div, nomeNivel }) {
     <div class="rx-ct-id">
       <div class="rx-ct-foto"><img src="${MASC}" alt="" width="72" height="72"><span class="rx-ct-nv" aria-label="Nível ${nivel}"><b>${nivel}</b></span></div>
       <div class="rx-ct-quem">
-        <h2 class="rx-ct-nome">${escH(c.nome || 'Jogador')}</h2>
+        <div class="rx-ct-linha"><h2 class="rx-ct-nome">${escH(c.nome || 'Jogador')}</h2>
+          <span class="rx-ct-fogo${ck.dia ? '' : ' apagado'}" title="Dias seguidos" aria-label="${ck.dia || 0} ${ck.dia === 1 ? 'dia seguido' : 'dias seguidos'}">${FOGO}<b aria-hidden="true">${ck.dia || 0}</b></span></div>
         <p class="rx-ct-num">Nº ${num}</p>
         <p class="rx-ct-div"><span>${escH(div?.name || '')}</span>${nomeNivel ? `<em>${escH(nomeNivel)}</em>` : '<em>Nível 0</em>'}</p>
       </div>
@@ -218,9 +228,8 @@ function carteira({ c, nivel, prog, xp, prox, faltaR, ck, div, nomeNivel }) {
       <p><span>Nível <b>${nivel}</b>${prox ? ` <i aria-hidden="true">▸</i> <b>${prox.level}</b>` : ''}</span><span>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></p>
       <div class="rx-ct-barra" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100">${Array.from({ length: blocos }, (_, i) => `<i class="${i < cheios ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>
     </div>
-    <ul class="rx-ct-stats">${stat(c.abertos || 0, 'pacotes abertos')}${stat(guardadas, guardadas === 1 ? 'carta na Pasta' : 'cartas na Pasta')}${stat(ck.dia || 0, ck.dia === 1 ? 'dia seguido' : 'dias seguidos')}</ul>
+    <ul class="rx-ct-stats">${stat(c.abertos || 0, 'pacotes abertos')}${stat(guardadas, guardadas === 1 ? 'carta na Pasta' : 'cartas na Pasta')}</ul>
     ${prox ? `<div class="rx-ct-prox">${moedas(1, 34)}<span><small>Prêmio do nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span><em>faltam<b class="money">${brlC(faltaR)}</b>em pacotes</em></div>` : '<p class="rx-ct-prox topo">Você chegou ao topo do Evento.</p>'}
-    <div class="rx-ct-cod" aria-hidden="true"></div>
   </article>`;
 }
 

@@ -327,8 +327,8 @@ function passoPix(dlg, valor) {
   box.classList.add('rx-pix');
   box.innerHTML = `<button class="modal-x" aria-label="Fechar">${XIS}</button>
     <h2>Pague com Pix</h2>
-    <div class="rx-px-val"><small>Valor</small><b>R$ ${valor.toLocaleString('pt-BR')},00</b></div>
     <div class="rx-px-tempo" role="timer" aria-live="off"><span>Pague em até <b>05:00</b></span><i aria-hidden="true"><i></i></i></div>
+    <div class="rx-px-val"><small>Valor</small><b>R$ ${valor.toLocaleString('pt-BR')},00</b></div>
     <ol class="rx-px-passos"><li><span>Abra o app do seu banco e escolha <b>Pix copia e cola</b>.</span></li><li><span>Cole o código e confirme o pagamento.</span></li></ol>
     <div class="rx-px-cod"><code>${codigo}</code></div>
     <button type="button" class="me-btn gold lg block rx-px-copiar">Copiar código</button>
