@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rasgou · Homepage: Cartaz</title>
 <link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <link rel="stylesheet" href="base.css">
 <style>
 /* Estética: Cartaz */
@@ -32,9 +35,12 @@
 .h-ic { background: #FFD25A; color: #111; border: 2px solid #111; }
 .h-card-im { border-width: 2px; }
 .h-hero .h-bt.pri { background: #FFD25A; color: #111; border-color: #111; }
+:root { --h-font: Anton, Impact, sans-serif; --h-weight: 400; }
+.h-logo span, .h-sis-tipo .t1 { font-family: Anton, Impact, sans-serif; }
+.h-hero h1 { line-height: .92; letter-spacing: 0; font-size: clamp(56px, 17vw, 132px); } .h-sh h2 { letter-spacing: .005em; font-size: clamp(34px, 8vw, 56px); }
 </style>
 <script src="../../enhance/nomes.js"></script>
-<script type="application/json" id="estetica">{"nome": "Cartaz", "descricao": "Editorial e gráfico, como um cartaz: fundo creme, tinta preta, bordas de 2 px e cantos retos. O azul da marca aparece em blocos grandes e chapados. Títulos enormes em caixa alta e seções numeradas. Tem personalidade forte sem perder a sobriedade.", "cores": [["Fundo", "#F3EEE4"], ["Superfície", "#FBF8F2"], ["Azul marca", "#0A3FD0"], ["Tinta", "#111111"], ["Texto 2", "#5C5547"], ["Destaque", "#FFD25A"]], "tipo": "Inter 900 em caixa alta e entrelinha curta nos títulos; Inter 400/600 no texto."}</script>
+<script type="application/json" id="estetica">{"nome": "Cartaz", "descricao": "Editorial e gráfico, como um cartaz: fundo creme, tinta preta, bordas de 2 px e cantos retos. O azul da marca aparece em blocos grandes e chapados. Títulos enormes em caixa alta e seções numeradas. Tem personalidade forte sem perder a sobriedade.", "cores": [["Fundo", "#F3EEE4"], ["Superfície", "#FBF8F2"], ["Azul marca", "#0A3FD0"], ["Tinta", "#111111"], ["Texto 2", "#5C5547"], ["Destaque", "#FFD25A"]], "tipo": "Anton (condensada de cartaz) em caixa alta nos títulos; Inter no texto."}</script>
 </head>
 <body>
 <script type="module" src="homes.js"></script>

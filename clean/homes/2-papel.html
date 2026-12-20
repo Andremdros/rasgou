@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rasgou · Homepage: Papel azul</title>
 <link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&display=swap">
 <link rel="stylesheet" href="base.css">
 <style>
 /* Estética: Papel azul */
@@ -19,9 +22,13 @@
 .h-premio { background: #DCE6FF; }
 .h-dias li { background: #EEF3FF; }
 .h-hero .h-bt.pri { background: #F8FAFF; color: #0A3FD0; border-color: #F8FAFF; }
+.h-hero h1 { font-size: clamp(30px, 8vw, 56px); letter-spacing: -.03em; line-height: 1.08; }
+:root { --h-font: Unbounded, Inter, sans-serif; --h-weight: 700; }
+.h-logo span, .h-sis-tipo .t1 { font-family: Unbounded, Inter, sans-serif; }
+
 </style>
 <script src="../../enhance/nomes.js"></script>
-<script type="application/json" id="estetica">{"nome": "Papel azul", "descricao": "Claro e sóbrio, sem branco puro: o fundo é um papel levemente azulado e as superfícies são um tom acima. O azul da marca entra em blocos chapados (cabeçalho, herói, ícones e botões). Linhas finas, cantos médios, muito respiro. É a evolução direta da versão clean.", "cores": [["Fundo", "#EEF3FF"], ["Superfície", "#F8FAFF"], ["Azul marca", "#0A3FD0"], ["Azul escuro", "#041A52"], ["Texto", "#0B1B4D"], ["Linha", "#CCD8F5"]], "tipo": "Inter 800 nos títulos, Inter 400/600 no texto."}</script>
+<script type="application/json" id="estetica">{"nome": "Papel azul", "descricao": "Claro e sóbrio, sem branco puro: o fundo é um papel levemente azulado e as superfícies são um tom acima. O azul da marca entra em blocos chapados (cabeçalho, herói, ícones e botões). Linhas finas, cantos médios, muito respiro. É a evolução direta da versão clean.", "cores": [["Fundo", "#EEF3FF"], ["Superfície", "#F8FAFF"], ["Azul marca", "#0A3FD0"], ["Azul escuro", "#041A52"], ["Texto", "#0B1B4D"], ["Linha", "#CCD8F5"]], "tipo": "Unbounded 700 nos títulos (larga e geométrica, cara de app de jogo); Inter no texto."}</script>
 </head>
 <body>
 <script type="module" src="homes.js"></script>

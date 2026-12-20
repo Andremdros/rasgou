@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rasgou · Homepage: Noite azul</title>
 <link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
 <link rel="stylesheet" href="base.css">
 <style>
 /* Estética: Noite azul */
@@ -26,9 +29,12 @@
 .h-dias .hoje { border-color: #FFD25A; box-shadow: 0 0 0 1px #FFD25A; }
 .h-chip { background: #041A52; color: #F2F5FF; border-color: #173A9E; }
 .h-pacotes .h-pk-tx strong { color: #FFD25A; }
+:root { --h-font: "Dela Gothic One", Inter, sans-serif; --h-weight: 400; }
+.h-logo span, .h-sis-tipo .t1 { font-family: "Dela Gothic One", Inter, sans-serif; }
+.h-hero h1, .h-sh h2 { letter-spacing: -.01em; line-height: 1.1; }
 </style>
 <script src="../../enhance/nomes.js"></script>
-<script type="application/json" id="estetica">{"nome": "Noite azul", "descricao": "Modo escuro do produto todo, no azul profundo da marca. Superfícies em camadas de azul, texto claro e o amarelo só nas ações principais. É o visual mais \"app de jogo de cartas\": as cartas e as embalagens brilham sobre o fundo escuro.", "cores": [["Fundo", "#041A52"], ["Superfície", "#0A2A9A"], ["Azul marca", "#0A3FD0"], ["Ação", "#FFD25A"], ["Texto", "#F2F5FF"], ["Texto 2", "#9FB3EE"]], "tipo": "Inter 800 nos títulos, Inter 400/600 no texto."}</script>
+<script type="application/json" id="estetica">{"nome": "Noite azul", "descricao": "Modo escuro do produto todo, no azul profundo da marca. Superfícies em camadas de azul, texto claro e o amarelo só nas ações principais. É o visual mais \"app de jogo de cartas\": as cartas e as embalagens brilham sobre o fundo escuro.", "cores": [["Fundo", "#041A52"], ["Superfície", "#0A2A9A"], ["Azul marca", "#0A3FD0"], ["Ação", "#FFD25A"], ["Texto", "#F2F5FF"], ["Texto 2", "#9FB3EE"]], "tipo": "Dela Gothic One (japonesa, pôster, ultra-pesada) nos títulos; Inter no texto."}</script>
 </head>
 <body>
 <script type="module" src="homes.js"></script>

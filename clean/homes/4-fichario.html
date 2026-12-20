@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rasgou · Homepage: Fichário</title>
 <link rel="icon" href="../../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap">
 <link rel="stylesheet" href="base.css">
 <style>
 /* Estética: Fichário */
@@ -30,9 +33,12 @@ body { background-image: linear-gradient(#D4DBE8 1px, transparent 1px), linear-g
 .h-premio .h-dias .ok span { background: #F4F6FA; color: #0A3FD0; }
 .h-premio .h-bt.pri { background: #F4F6FA; color: #0A3FD0; }
 .h-premio .h-dias .hoje { border-color: #F4F6FA; box-shadow: 0 0 0 1px #F4F6FA; }
+:root { --h-font: "Chakra Petch", Inter, sans-serif; --h-weight: 700; }
+.h-logo span, .h-sis-tipo .t1 { font-family: "Chakra Petch", Inter, sans-serif; }
+.h-num, .h-stats b { font-family: "Chakra Petch", Inter, sans-serif; }
 </style>
 <script src="../../enhance/nomes.js"></script>
-<script type="application/json" id="estetica">{"nome": "Fichário", "descricao": "Inspirado no fichário de colecionador: fundo cinza-azulado com uma grade fina, como folha quadriculada, e cada cartão parece uma capinha de carta, com borda interna. O azul fica nas ações e nas abas; o cabeçalho é um azul-grafite. Organizado e técnico.", "cores": [["Fundo", "#E3E8F2"], ["Superfície", "#F4F6FA"], ["Azul marca", "#0A3FD0"], ["Grafite", "#141B2D"], ["Texto 2", "#56607A"], ["Linha", "#C5CDDD"]], "tipo": "Inter 800 nos títulos, números grandes em Inter 700 tabular."}</script>
+<script type="application/json" id="estetica">{"nome": "Fichário", "descricao": "Inspirado no fichário de colecionador: fundo cinza-azulado com uma grade fina, como folha quadriculada, e cada cartão parece uma capinha de carta, com borda interna. O azul fica nas ações e nas abas; o cabeçalho é um azul-grafite. Organizado e técnico.", "cores": [["Fundo", "#E3E8F2"], ["Superfície", "#F4F6FA"], ["Azul marca", "#0A3FD0"], ["Grafite", "#141B2D"], ["Texto 2", "#56607A"], ["Linha", "#C5CDDD"]], "tipo": "Chakra Petch 700 nos títulos (cantos cortados, cara de ficha técnica); Inter no texto."}</script>
 </head>
 <body>
 <script type="module" src="homes.js"></script>
