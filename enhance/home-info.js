@@ -52,7 +52,7 @@ function render(tiles) {
       </${tag}>`;
     }).join('')}</div>
     <ul class="rx-trust" aria-label="Garantias">
-      <li>1 carta física por pacote</li><li>Chances antes de abrir</li><li>Sorteio verificável</li><li>Guarde no Acervo, aceite a Oferta de volta ou peça envio</li><li>18+</li>
+      <li>1 carta física por pacote</li><li>Chances antes de abrir</li><li class="rx-par"><span>Sorteio verificável</span><span>18+</span></li><li>Guarde no Acervo, aceite a Oferta de volta ou peça envio</li>
     </ul>`;
   return sec;
 }

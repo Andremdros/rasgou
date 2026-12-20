@@ -164,3 +164,6 @@ html:not(#_) .modal-box.am .me-in { box-shadow: none; transition: box-shadow .12
 html:not(#_) .modal-box.am .me-in:hover { box-shadow: inset 0 0 0 2px #fff; }
 html:not(#_) .modal-box.am .me-in:focus,
 html:not(#_) .modal-box.am .me-in:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px #fff; }
+
+/* link dentro da mensagem de erro/aviso (ex.: aviso de prévia na home estática) */
+html:not(#_) .modal-box.am :is(.me-err, .rx-esq-msg) a { color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
