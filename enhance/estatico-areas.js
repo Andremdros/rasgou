@@ -7,6 +7,7 @@
 // Nada é enviado: vender, guardar e pegar prêmio só mudam a conta de teste neste navegador.
 import { le, grava, abreConta, abreDeposito, desenhaLogado, toast, brl, brlC, escH } from './estatico.js';
 import { M as DEFINICAO, m as criaMascote } from '../assets/definition-C7fTOFJ3.js';
+import { RX_KV } from './packs.js';
 
 const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = (u, w) => (!u ? '' : (u.startsWith('/') ? 'https://rasgou.com' + u : u) + (u.startsWith('/') && w ? `?w=${w}` : ''));
@@ -55,7 +56,7 @@ async function telaArena(raiz) {
     const f = m.forming, max = m.rules.maxPlayers, n = f?.players || 0;
     const top = [...(m.pack.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor).slice(0, 3);
     const estado = f ? (n ? `${n} de ${max} na mesa` : 'Esperando jogadores') : 'Em andamento';
-    return `<a class="ar-row" href="#mesa" data-mesa="${escH(m.id)}">
+    return `<a class="ar-row" href="arena.html?mesa=${encodeURIComponent(m.id)}">
       <span class="ar-pk">${BOLSA}</span>
       <span class="ar-t"><b>${escH(m.presentation.name)}</b><small>Até ${m.rules.maxPacks} pacotes por jogador</small></span>
       <span class="ar-top" aria-label="Melhor carta: ${escH(top[0]?.name || '')}, ${brlC(top[0]?.referenceMinor || 0)}"><span class="ar-fan">${top.map((c, i) => `<img src="${escH(img(c.image, 120))}" alt="" loading="lazy" style="--i: ${i};">`).join('')}</span>${top[0] ? `<span class="ar-best"><small>até</small><b class="money">${brl(top[0].referenceMinor)}</b></span>` : ''}</span>
@@ -106,13 +107,6 @@ async function telaArena(raiz) {
   raiz.querySelector('.ar-link').onclick = () => dlg.showModal();
   raiz.querySelector('a[href="#mesas"]').onclick = e => { e.preventDefault(); raiz.querySelector('#mesas').scrollIntoView({ behavior: reduzido() ? 'auto' : 'smooth' }); };
 
-  // a mesa ao vivo é um jogo em tempo real com o servidor: na prévia ela não abre
-  lista.addEventListener('click', e => {
-    const a = e.target.closest('.ar-row'); if (!a) return;
-    e.preventDefault();
-    if (!le()) { abreConta('entrar'); return; }
-    toast('As mesas ao vivo ainda não abrem na prévia de teste.');
-  });
 }
 
 /* ================================ PASTA ================================ */
@@ -226,7 +220,8 @@ async function telaEvento(raiz) {
     const ck = c.checkin || { dia: 0, ultimo: null };
     const hoje = new Date().toDateString();
     const podePegar = c.depositou && ck.ultimo !== hoje && ck.dia < 7;
-    const dias = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, state: i < ck.dia ? 'claimed' : i === ck.dia && podePegar ? 'available' : 'locked', pacote: i === 6 }));
+    // como no site: +50 XP por dia, pacote no 3º e no 7º dia
+    const dias = Array.from({ length: 7 }, (_, i) => ({ day: i + 1, state: i < ck.dia ? 'claimed' : i === ck.dia && ck.ultimo !== hoje ? 'available' : 'upcoming', pacote: i === 2 || i === 6 }));
     const gratis = c.gratis || [];
     raiz.className = 'ev';
     if (div) raiz.style.setProperty('--dc', div.color);
@@ -255,16 +250,12 @@ async function telaEvento(raiz) {
         <div class="ev-divs" role="tablist" aria-label="Divisões">${divs.map((s, r) => `<button role="tab" aria-selected="${r === d}" class="${r <= minha ? 'open' : ''}" data-div="${r}" style="--g:${s.color}">${arteOu(`emblema-${n2(r)}`, 'ev-demb', '<i class="ev-gem"></i>')}<small>${escH(s.name)}</small></button>`).join('')}</div>
       </section>
       <section class="ev-sec"><div class="ev-sh"><h2>Prêmio diário</h2><p>Entre 7 dias seguidos. No sétimo, o prêmio é um pacote.</p></div>
-        <div class="ev-days">${dias.map(s => `<div class="ev-day ${s.state}"><small>Dia ${s.day}</small><span class="ev-dicon">${s.pacote ? arteOu('presente', 'ev-dart', '<span class="ev-xpgem">XP</span>') : arteOu('xp', 'ev-dart', '<span class="ev-xpgem">XP</span>')}${s.state === 'claimed' ? CHECK : ''}</span><b>${s.pacote ? 'Pacote' : '+100 XP'}</b></div>`).join('')}</div>
+        <div class="ev-days">${dias.map(s => `<div class="ev-day ${s.state}"><small>Dia ${s.day}</small><span class="ev-dicon">${s.pacote ? arteOu('presente', 'ev-dart', '<span class="ev-xpgem">XP</span>') : arteOu('xp', 'ev-dart', '<span class="ev-xpgem">XP</span>')}${s.state === 'claimed' ? CHECK : ''}</span><b>${s.pacote ? 'Pacote' : '+50 XP'}</b></div>`).join('')}</div>
         <div class="ev-dcta">${!c.depositou ? '<button class="btn white rx-dep">Fazer primeiro depósito</button><small>O prêmio diário libera depois do primeiro depósito.</small>'
           : `<button class="btn white rx-ck" ${podePegar ? '' : 'disabled'}>${podePegar ? `Pegar prêmio do dia ${ck.dia + 1}` : 'Volte amanhã'}</button>`}</div>
       </section>
       ${gratis.length ? `<section class="ev-sec"><div class="ev-sh"><h2>Pacotes grátis</h2><p>${gratis.length} ${gratis.length > 1 ? 'pacotes esperando' : 'pacote esperando'} para abrir.</p></div>
-        <div class="ev-grants">${gratis.map(g => `<a class="ev-grant" href="pacote.html?id=${encodeURIComponent(g.offerId)}"><span class="ev-gpk">${BOLSA}</span><span><b>${escH(g.nome)}</b><small>${escH(g.motivo || 'Prêmio diário')}</small></span><span class="ev-go">Abrir grátis</span></a>`).join('')}</div></section>` : ''}
-      <section class="ev-sec ev-more">
-        <button class="ev-line rx-mina"><span class="ev-licon mine">${SETA(1)}</span><span><b>Campo minado</b><small>${c.depositou ? '0 de 15 fragmentos para um pacote' : 'Libera depois do primeiro depósito'}</small></span>${SETA(1)}</button>
-        <button class="ev-line rx-convite"><span class="ev-licon inv">★</span><span><b>Convide amigos</b><small>Ganhe crédito quando quem você convidou abrir pacotes. Toque para copiar o link.</small></span>${SETA(1)}</button>
-      </section>`;
+        <div class="ev-grants">${gratis.map(g => `<a class="ev-grant" href="pacote.html?id=${encodeURIComponent(g.offerId)}"><span class="ev-gpk">${BOLSA}</span><span><b>${escH(g.nome)}</b><small>${escH(g.motivo || 'Prêmio diário')}</small></span><span class="ev-go">${c.depositou ? 'Abrir grátis' : 'Libera no 1º depósito'}</span></a>`).join('')}</div></section>` : ''}`;
     // "Você" no próximo nível: o Rasguinho feliz
     raiz.querySelector('.rx-ev-me')?.replaceWith(mascote('', { size: 72, mood: 'happy' }));
     // artes que não existem no projeto ficam com o desenho de reserva do site
@@ -276,6 +267,8 @@ async function telaEvento(raiz) {
     if (sc && nx && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = nx.offsetLeft + nx.parentElement.offsetLeft - sc.clientWidth / 2 + nx.offsetWidth / 2;
   };
   raiz.addEventListener('click', async e => {
+    const g = e.target.closest('.ev-grant');
+    if (g && !le()?.depositou) { e.preventDefault(); toast('O pacote grátis libera no 1º depósito.'); abreDeposito(); return; }
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.div !== undefined) { divVista = Number(t.dataset.div); desenha(); return; }
     if (t.classList.contains('ev-arr')) { divVista = Math.max(0, Math.min(9, (divVista ?? minhaDiv) + (t.classList.contains('r') ? 1 : -1))); desenha(); return; }
@@ -285,26 +278,299 @@ async function telaEvento(raiz) {
       const c = le(); if (!c) return;
       const ck = c.checkin || { dia: 0, ultimo: null };
       ck.dia += 1; ck.ultimo = new Date().toDateString(); c.checkin = ck;
-      if (ck.dia === 7) {
-        // dia 7: um pacote grátis (o mais barato), que abre pela página do pacote
+      if (ck.dia === 3 || ck.dia === 7) {
+        // dias 3 e 7: um pacote grátis (o mais barato), que abre pela página do pacote
         const lista = await getJson('/v1/offers').catch(() => null);
         const pk = (lista?.items || []).sort((a, b) => a.priceMinor - b.priceMinor)[0];
         if (pk) (c.gratis ||= []).push({ offerId: pk.id, nome: pk.name, motivo: 'Prêmio diário' });
-        toast('Dia 7: um pacote grátis.');
-      } else { c.gasto = (c.gasto || 0) + 100; toast(`Dia ${ck.dia}: +100 XP.`); }
+        toast(`Dia ${ck.dia}: um pacote grátis.`);
+      } else { c.gasto = (c.gasto || 0) + 50; toast(`Dia ${ck.dia}: +50 XP.`); }
       grava(c); desenha(); return;
     }
-    if (t.classList.contains('rx-mina')) { toast(c_dep() ? 'O Campo minado ainda não está na prévia de teste.' : 'O Campo minado libera depois do primeiro depósito.'); return; }
-    if (t.classList.contains('rx-convite')) { toast('O convite ainda não está na prévia de teste.'); }
   });
-  const c_dep = () => !!le()?.depositou;
+  desenha();
+}
+
+
+/* ================================ MESA DA ARENA ================================ */
+// arena.html?mesa=<id>: a mesa do build (assets/tapa-table-*), jogada contra bots no próprio
+// navegador. Mesmas regras da mesa (contagem, cartas abertas, tempo para bater); o valor sai do
+// saldo de teste quando a rodada começa e as cartas que você pegar vão para a Pasta de teste.
+// Os bots usam o Rasguinho colorido e nomes de papelaria (nada de personagens de terceiros).
+const FASE = { waiting: 'Esperando jogadores', countdown: 'Começa em', reveal: 'Abrindo', picking: 'Bata!', settled: 'Fim da rodada' };
+const BOTS = ['Lasca', 'Vinco', 'Retalho', 'Serrilha', 'Dobra', 'Faísca', 'Grampo', 'Fita', 'Cola'];
+const ICONE = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+};
+const avatar = (cor, size) => `<span class="av" aria-hidden="true" style="--c:${cor};--s:${size}px"><img src="nyzor/mascote/rasguinho.svg" alt="" draggable="false"></span>`;
+const faixaDe = (c, faixas) => { if (!c || !faixas) return 0; const i = faixas.findIndex(b => c.referenceMinor >= b.minMinor && c.referenceMinor <= b.maxMinor); return Math.max(0, Math.min(4, i < 0 ? 4 : i)); };
+const semPrefixo = (n = '') => n.replace(/^(Pacote|Mesa) (do |da |de )?/, '');
+
+async function telaMesa(raiz, id) {
+  let lista = [];
+  try { lista = (await getJson('/v1/breaks/lobbies')).items || []; } catch {}
+  const ordem = [...lista].sort((a, b) => (b.forming?.players || 0) - (a.forming?.players || 0) || b.pack.priceMinor - a.pack.priceMinor);
+  const mesa = lista.find(m => m.id === id);
+  if (!mesa) {
+    raiz.className = 'empty';
+    raiz.innerHTML = '<h3>Mesa indisponível</h3><p class="muted">Essa mesa não está na prévia.</p><a class="btn white" href="arena.html">Ver mesas</a>';
+    return;
+  }
+  const R = mesa.rules, pk = mesa.pack, preco = pk.priceMinor;
+  const faixas = pk.odds?.slots?.[0]?.bands || [];
+  const vitrine = [...(pk.showcase || [])].sort((a, b) => b.referenceMinor - a.referenceMinor);
+  const kv = RX_KV[semPrefixo(pk.name)] || RX_KV[semPrefixo(mesa.presentation?.name)];
+  const numero = ordem.indexOf(mesa) + 1;
+  document.title = `${semPrefixo(pk.name)} | Arena | Rasgou`;
+
+  // sorteia uma carta do pacote: a faixa pela chance publicada e, dentro dela, uma das cartas da vitrine
+  const sorteia = () => {
+    let r = Math.random() * (faixas.reduce((t, b) => t + b.chanceBps, 0) || 1), f = faixas[0];
+    for (const b of faixas) { f = b; if ((r -= b.chanceBps) < 0) break; }
+    const dentro = vitrine.filter(c => f && c.referenceMinor >= f.minMinor && c.referenceMinor <= f.maxMinor);
+    const pool = dentro.length ? dentro : [...vitrine].sort((a, b) => Math.abs(a.referenceMinor - (f?.minMinor || 0)) - Math.abs(b.referenceMinor - (f?.minMinor || 0))).slice(0, 3);
+    const c = pool[Math.floor(Math.random() * pool.length)] || vitrine[0];
+    return { name: c.name, image: c.image, referenceMinor: c.referenceMinor };
+  };
+
+  let st, qtd = R.minPacks, ocupado = false, ultimo = null, aberto = null, faseDesenhada = null, timers = [];
+  const novaRodada = () => { st = { status: 'waiting', seats: [], mySeat: null, table: [], bots: { called: false }, result: null, seed: crypto.getRandomValues(new Uint8Array(32)) }; };
+  novaRodada();
+  const hashHex = async () => [...new Uint8Array(await crypto.subtle.digest('SHA-256', st.seed))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const eu = () => st.seats.find(x => x.seat === st.mySeat);
+  const corDe = seat => CORES[Math.max(0, st.seats.findIndex(x => x.seat === seat)) % CORES.length];
+  const restam = iso => (iso ? Math.max(0, Math.ceil((iso - Date.now()) / 1000)) : 0);
+  const espera = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const limpa = () => { timers.forEach(clearTimeout); timers = []; };
+  const pacotes = () => st.seats.reduce((t, x) => t + x.packs, 0);
+
+  raiz.className = 'at';
+  if (kv) raiz.style.cssText = `--fc:${kv.fc};--fc2:${kv.fc2}`;
+  raiz.innerHTML = `
+    <header class="at-head"><a class="at-back" href="arena.html" aria-label="Voltar para as mesas">${ICONE.back}</a>
+      <span class="at-pk ar-pk">${BOLSA}</span>
+      <div class="at-name"><h1>${escH(semPrefixo(pk.name))}</h1><p>Mesa ${numero} · <span class="money">${brlC(preco)}</span> por pacote</p></div>
+      <div class="at-status" role="status"></div></header>
+    <ol class="at-seats"></ol>
+    <section class="at-stage"><i class="at-rays" aria-hidden="true"></i><div class="rx-palco"></div></section>
+    <div class="at-foot"><button data-m="how">${ICONE.info}Como funciona</button><button data-m="fair">${ICONE.shield}Sorteio verificável</button></div>`;
+  const $ = sel => raiz.querySelector(sel);
+
+  const dlg = document.createElement('dialog');
+  dlg.className = 'modal'; document.body.append(dlg);
+  dlg.onclick = e => { if (e.target === dlg || e.target.closest('.modal-x')) dlg.close(); };
+  const X = '<button class="modal-x" aria-label="Fechar"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  const abreModal = async qual => {
+    if (qual === 'how') { dlg.setAttribute('aria-label', 'Como funciona a Arena'); dlg.innerHTML = `<div class="modal-box">${X}<h2>Como funciona</h2>${comoHtml(true)}</div>`; }
+    else { dlg.setAttribute('aria-label', 'Sorteio verificável'); dlg.innerHTML = `<div class="modal-box">${X}<h2>Sorteio verificável</h2><p class="at-fairp">Antes da rodada, a mesa publica o hash do seed. Quando a rodada acaba, o seed é revelado e você confere que as cartas não mudaram.</p><code class="at-hash">${await hashHex()}</code><a class="btn white rx-fair" href="#">Conferir uma abertura</a></div>`; }
+    dlg.showModal();
+  };
+
+  /* ---------- desenho ---------- */
+  const desenhaStatus = () => {
+    const f = st.status === 'countdown' ? restam(st.startsAt) : st.status === 'reveal' ? restam(st.picksOpenAt) : st.status === 'picking' ? restam(st.picksCloseAt) : null;
+    const total = st.status === 'countdown' ? R.countdownSeconds : st.status === 'reveal' ? R.revealSeconds : R.pickSeconds;
+    const el = $('.at-status');
+    el.className = `at-status s-${st.status}`;
+    el.innerHTML = `<b>${FASE[st.status]}</b>${f != null ? `<span class="at-ring" style="--p:${Math.min(1, f / total)}"><em>${f}</em></span>` : ''}`;
+    raiz.className = `at ph-${st.status}${st.status === 'reveal' && f != null && f <= 2 ? ' hiding' : ''}`;
+    return f;
+  };
+  const desenhaLugares = () => {
+    const ol = $('.at-seats');
+    ol.setAttribute('aria-label', `${st.seats.length} de ${R.maxPlayers} jogadores`);
+    ol.innerHTML = Array.from({ length: R.maxPlayers }, (_, i) => {
+      const n = st.seats[i];
+      if (!n) return '<li class="free"><span class="at-av"></span><small>Livre</small></li>';
+      const ganhou = st.status === 'settled' && st.result?.winner === n.seat, cor = CORES[i % CORES.length];
+      const contando = st.status === 'picking' || st.status === 'settled';
+      return `<li class="${n.seat === st.mySeat ? 'me ' : ''}${ganhou ? 'won' : ''}" style="--c:${cor}"><span class="at-av">${avatar(cor, 56)}${ganhou ? '<i class="at-crown" aria-hidden="true"></i>' : ''}</span>
+        <small>${n.seat === st.mySeat ? 'Você' : escH(n.handle)}</small>
+        <span class="at-taps" aria-label="${n.packs} pacote(s)">${Array.from({ length: n.packs }, (_, j) => `<i class="${contando ? (j < n.tapsLeft ? 'on' : '') : 'on'}"></i>`).join('')}</span>
+        ${n.totalMinor > 0 ? `<b class="money">${brlC(n.totalMinor)}</b>` : ''}</li>`;
+    }).join('');
+  };
+  const botoesBot = '<span class="at-botav" aria-hidden="true">' + ['#FF5A5F', '#FFB547', '#3BC77E'].map(c => `<i>${avatar(c, 36)}</i>`).join('') + '</span>';
+  const desenhaLobby = () => {
+    const r = eu(), n = st.seats.length;
+    const fala = st.status === 'countdown'
+      ? `<b>${n} jogadores</b> e <b>${pacotes()} pacotes</b> na mesa. Começa em <span class="rx-f">${restam(st.startsAt)}</span>s.`
+      : n ? `<b>${n} de ${R.maxPlayers}</b> na mesa. Precisa de ${R.minPlayers} para começar.` : 'Mesa vazia. Entre e chame os bots para jogar agora.';
+    const entrar = r
+      ? `<div class="at-join"><span class="at-in-note">Você entrou com ${r.packs} ${r.packs > 1 ? 'pacotes' : 'pacote'}</span>
+          ${!st.bots.called ? `<button class="at-bot" data-a="bots" ${ocupado ? 'disabled' : ''}>${botoesBot}Chamar bots</button>` : st.status === 'waiting' ? '<span class="at-in-note">Os bots estão chegando…</span>' : ''}
+          <button class="at-leave" data-a="sair" ${ocupado ? 'disabled' : ''}>Sair</button></div>`
+      : `<div class="at-join"><div class="at-qty" role="group" aria-label="Pacotes"><button data-a="menos" ${qtd <= R.minPacks ? 'disabled' : ''} aria-label="Menos um pacote">−</button><output>${qtd} ${qtd > 1 ? 'pacotes' : 'pacote'}</output><button data-a="mais" ${qtd >= R.maxPacks ? 'disabled' : ''} aria-label="Mais um pacote">+</button></div>
+          <button class="at-go" data-a="entrar">Entrar · <span class="money">${brlC(qtd * preco)}</span></button>
+          ${!n ? `<button class="at-bot" data-a="entrar-bots">${botoesBot}Entrar com bots</button>` : ''}</div>`;
+    $('.rx-palco').innerHTML = `<div class="at-lobby"><div class="at-hero">
+        <div class="at-fan" aria-label="Melhores cartas deste pacote">${vitrine.slice(0, 5).map((c, t) => `<span class="at-fc r${4 - Math.min(4, t)}" style="--k:${t - 2}"><img src="${escH(img(c.image, 240))}" alt="${escH(c.name)}">${t < 3 ? `<b class="money">${brlC(c.referenceMinor)}</b>` : ''}</span>`).join('')}</div>
+        <span class="at-bigpack">${BOLSA}</span></div>
+      <div class="at-cta"><p class="at-say">${fala}</p>${entrar}</div></div>`;
+    const orb = $('.at-bigpack .pouch-orb');
+    if (orb) { orb.innerHTML = ''; orb.append(mascote('', { size: 72 })); }
+  };
+  const cardClasse = s => {
+    const st2 = st.status, aberta = st2 === 'settled' || (st2 === 'reveal' && !raiz.classList.contains('hiding')) || !!s.takenBy;
+    const minha = s.takenBy && s.takenBy === st.mySeat, r = eu();
+    const pode = st2 === 'picking' && !s.takenBy && r && r.tapsLeft > 0;
+    const quente = ultimo && ultimo.pos === s.position && Date.now() - ultimo.at < 1100;
+    const melhor = st2 !== 'picking' && st.melhor === s;
+    return { cls: `at-card r${faixaDe(s.card, faixas)}${aberta ? ' up' : ''}${minha ? ' mine' : ''}${s.takenBy && !minha ? ' theirs' : ''}${quente ? ' hot' : ''}${melhor ? ' best' : ''}${pode ? ' can' : ''}`, aberta, minha, pode, quente };
+  };
+  const desenhaMesa = () => {
+    const k = st.table.length;
+    $('.rx-palco').innerHTML = `<div class="at-grid" style="--n:${k};--cw:${k <= 8 ? 150 : k <= 16 ? 128 : k <= 30 ? 108 : 92}px">${st.table.map(s => `<button style="--i:${s.position};--sx:${s.position * 37 % 7 - 3};--sy:${s.position * 53 % 5 - 2}" data-pos="${s.position}"><span class="at-in"><span class="at-face front"><img src="${escH(img(s.card.image, 260))}" alt="" draggable="false"><i class="at-shine"></i></span><span class="at-face back"><i class="at-glint"></i></span></span></button>`).join('')}</div><p class="at-say center"></p><div class="rx-fim"></div>`;
+    atualizaCartas();
+  };
+  const atualizaCartas = () => {
+    for (const b of raiz.querySelectorAll('.at-grid > button')) {
+      const s = st.table[b.dataset.pos], c = cardClasse(s), dono = s.takenBy && st.seats.find(x => x.seat === s.takenBy);
+      b.className = c.cls; b.disabled = !c.pode;
+      b.style.setProperty('--c', s.takenBy ? corDe(s.takenBy) : '#fff');
+      b.setAttribute('aria-label', c.aberta ? `${s.card.name}, ${brlC(s.card.referenceMinor)}${dono ? `, de ${dono.seat === st.mySeat ? 'você' : dono.handle}` : ''}` : `Carta virada, posição ${s.position + 1}`);
+      b.querySelectorAll('.at-val, .at-who, .at-burst').forEach(x => x.remove());
+      if (c.aberta) b.insertAdjacentHTML('beforeend', `<b class="at-val money">${brlC(s.card.referenceMinor)}</b>`);
+      if (dono && c.aberta) b.insertAdjacentHTML('beforeend', `<span class="at-who">${c.minha ? 'Sua!' : `${avatar(corDe(dono.seat), 18)}${escH(dono.handle)}`}</span>`);
+      if (c.quente && c.minha) b.insertAdjacentHTML('beforeend', '<i class="at-burst" aria-hidden="true"></i>');
+    }
+    const r = eu(), say = $('.at-say.center'), f = restam(st.picksOpenAt);
+    if (say && st.status === 'reveal') say.innerHTML = f <= 2 ? 'Embaralhando…' : `Saíram <b>${st.table.length} cartas</b>. Decore onde estão as melhores.`;
+    if (say && st.status === 'picking') say.innerHTML = r ? (r.tapsLeft > 0 ? `Você tem <b>${r.tapsLeft} ${r.tapsLeft > 1 ? 'batidas' : 'batida'}</b>. Toque numa carta!` : 'Suas batidas acabaram. Veja o que sobrou para os outros.') : 'Rodada em andamento.';
+    if (say && st.status === 'settled') say.remove();
+  };
+  const desenhaFim = () => {
+    const r = eu(), minhas = st.table.filter(s => s.takenBy === st.mySeat), soma = minhas.reduce((t, s) => t + s.card.referenceMinor, 0);
+    $('.rx-fim').outerHTML = `<div class="at-end">
+      <h2>${r ? (st.result.winner === r.seat ? 'Você venceu a mesa!' : minhas.length ? `Você levou ${minhas.length} ${minhas.length > 1 ? 'cartas' : 'carta'}` : 'Fim da rodada') : 'Fim da rodada'}</h2>
+      ${r && soma > 0 ? `<p class="at-sum">Total <b class="money">${brlC(soma)}</b></p>` : ''}
+      <ol class="at-pod">${st.result.ranking.slice(0, 3).map(x => `<li class="p${x.place}" style="--c:${corDe(x.seat)}"><span class="at-av">${avatar(corDe(x.seat), 72)}</span><b>${x.seat === st.mySeat ? 'Você' : escH(x.handle)}</b><span class="money">${brlC(x.totalMinor)}</span><i>${x.place}</i></li>`).join('')}</ol>
+      <div class="at-endcta">${r ? '<a class="btn white lg" href="pasta.html">Ver na Pasta</a>' : ''}<span class="at-next">A próxima rodada abre em instantes</span></div></div>`;
+  };
+  const desenha = () => {
+    const f = desenhaStatus();
+    const lobby = st.status === 'waiting' || st.status === 'countdown';
+    if (faseDesenhada !== st.status) {
+      desenhaLugares();
+      if (lobby) desenhaLobby();
+      else if (faseDesenhada === 'waiting' || faseDesenhada === 'countdown' || faseDesenhada === null) desenhaMesa();
+      else atualizaCartas();
+      if (st.status === 'settled') { atualizaCartas(); desenhaFim(); }
+      faseDesenhada = st.status;
+    } else if (st.status === 'countdown') { const el = $('.rx-f'); if (el) el.textContent = f; }
+    else if (st.status === 'reveal') atualizaCartas();
+  };
+  const redesenhaTudo = () => { faseDesenhada = null; desenha(); };
+
+  /* ---------- a rodada ---------- */
+  const chamaBots = () => {
+    st.bots.called = true; redesenhaTudo();
+    const livres = R.maxPlayers - st.seats.length, n = Math.max(R.minPlayers - st.seats.length, Math.min(livres, 2 + Math.floor(Math.random() * 4)));
+    const nomes = [...BOTS].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < n; i++) espera(700 + i * 450, () => {
+      if (st.status !== 'waiting' && st.status !== 'countdown') return;
+      st.seats.push({ seat: `b${i}`, handle: nomes[i], bot: true, packs: 1 + Math.floor(Math.random() * 3), tapsLeft: 0, totalMinor: 0 });
+      if (st.status === 'waiting' && st.seats.length >= R.minPlayers) { st.status = 'countdown'; st.startsAt = Date.now() + R.countdownSeconds * 1000; }
+      redesenhaTudo();
+    });
+  };
+  const comeca = () => {
+    const c = le(), r = eu();
+    if (r) {
+      const total = r.packs * preco;
+      if (!c || c.saldo < total) { // o saldo acabou antes de a rodada começar: sai da mesa
+        st.seats = st.seats.filter(x => x !== r); st.mySeat = null;
+        toast(`Saldo de teste insuficiente para ${brlC(total)}. Você saiu da mesa.`);
+      } else { c.saldo -= total; c.gasto = (c.gasto || 0) + total; c.abertos = (c.abertos || 0) + r.packs; grava(c); desenhaLogado(); }
+    }
+    st.table = Array.from({ length: pacotes() }, (_, i) => ({ position: i, card: sorteia(), takenBy: null }));
+    st.melhor = st.table.reduce((m, s) => (!m || s.card.referenceMinor > m.card.referenceMinor ? s : m), null);
+    for (const x of st.seats) x.tapsLeft = x.packs;
+    st.status = 'reveal'; st.picksOpenAt = Date.now() + R.revealSeconds * 1000;
+  };
+  const pega = (seat, pos) => {
+    const s = st.table[pos], x = st.seats.find(y => y.seat === seat);
+    if (!s || s.takenBy || !x || x.tapsLeft <= 0) return false;
+    s.takenBy = seat; x.tapsLeft -= 1; x.totalMinor += s.card.referenceMinor;
+    ultimo = { pos, at: Date.now() };
+    desenhaLugares(); atualizaCartas();
+    espera(1150, atualizaCartas);
+    if (st.seats.every(y => y.tapsLeft <= 0) || st.table.every(t => t.takenBy)) espera(900, fecha);
+    return true;
+  };
+  const abreBatidas = () => {
+    st.status = 'picking'; st.picksCloseAt = Date.now() + R.pickSeconds * 1000;
+    // os bots batem em momentos sorteados; às vezes miram numa das cartas melhores
+    for (const x of st.seats.filter(y => y.bot)) for (let t = 0; t < x.packs; t++) espera(1200 + Math.random() * (R.pickSeconds * 1000 * 0.55), () => {
+      if (st.status !== 'picking') return;
+      const livres = st.table.filter(s => !s.takenBy);
+      if (!livres.length) return;
+      const alvo = Math.random() < 0.4 ? livres.sort((a, b) => b.card.referenceMinor - a.card.referenceMinor)[0] : livres[Math.floor(Math.random() * livres.length)];
+      pega(x.seat, alvo.position);
+    });
+  };
+  const fecha = () => {
+    if (st.status !== 'picking') return;
+    // batidas que sobraram no fim do tempo pegam cartas livres ao acaso
+    for (const x of st.seats) while (x.tapsLeft > 0) {
+      const livres = st.table.filter(s => !s.takenBy); if (!livres.length) break;
+      const s = livres[Math.floor(Math.random() * livres.length)]; s.takenBy = x.seat; x.tapsLeft -= 1; x.totalMinor += s.card.referenceMinor;
+    }
+    const ranking = [...st.seats].sort((a, b) => b.totalMinor - a.totalMinor).map((x, i) => ({ seat: x.seat, handle: x.handle, totalMinor: x.totalMinor, place: i + 1 }));
+    st.result = { ranking, winner: ranking[0]?.seat };
+    st.status = 'settled';
+    // as cartas que você levou vão para a Pasta de teste
+    const c = le(), minhas = st.table.filter(s => s.takenBy === st.mySeat);
+    if (c && minhas.length) {
+      const agora = Date.now();
+      c.pasta = [...minhas.map((s, i) => ({ id: `a${agora.toString(36)}${i}${Math.random().toString(36).slice(2, 6)}`, card: { name: s.card.name, image: s.card.image }, referenceMinor: s.card.referenceMinor, bandIndex: faixaDe(s.card, faixas), decision: 'pending', decisionEndsAt: new Date(agora + 12 * 3600e3).toISOString(), quote: { amountMinor: s.card.referenceMinor }, createdAt: new Date(agora).toISOString(), pacote: semPrefixo(pk.name) })), ...(c.pasta || [])];
+      grava(c);
+    }
+    desenha();
+    espera(9000, () => { limpa(); novaRodada(); redesenhaTudo(); });
+  };
+  setInterval(() => {
+    if (st.status === 'countdown' && Date.now() >= st.startsAt) { comeca(); }
+    if (st.status === 'reveal' && Date.now() >= st.picksOpenAt) abreBatidas();
+    if (st.status === 'picking' && Date.now() >= st.picksCloseAt) fecha();
+    desenha();
+  }, 250);
+
+  /* ---------- cliques ---------- */
+  const entra = comBots => {
+    const c = le();
+    if (!c) { abreConta('entrar'); return; }
+    const total = qtd * preco;
+    if (c.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para jogar.`); abreDeposito(); return; }
+    st.seats.push({ seat: 'eu', handle: 'Você', packs: qtd, tapsLeft: 0, totalMinor: 0 }); st.mySeat = 'eu';
+    if (comBots) chamaBots(); else redesenhaTudo();
+  };
+  raiz.addEventListener('click', e => {
+    const b = e.target.closest('button, a'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'menos') { qtd = Math.max(R.minPacks, qtd - 1); desenhaLobby(); }
+    else if (a === 'mais') { qtd = Math.min(R.maxPacks, qtd + 1); desenhaLobby(); }
+    else if (a === 'entrar') entra(false);
+    else if (a === 'entrar-bots') entra(true);
+    else if (a === 'bots') chamaBots();
+    else if (a === 'sair') {
+      st.seats = st.seats.filter(x => x.seat !== st.mySeat); st.mySeat = null;
+      if (!st.seats.some(x => !x.bot)) { limpa(); novaRodada(); } // sem ninguém de verdade, os bots saem e a mesa volta a esperar
+      redesenhaTudo();
+    } else if (b.dataset.m) abreModal(b.dataset.m);
+    else if (b.dataset.pos !== undefined && st.status === 'picking') pega(st.mySeat, Number(b.dataset.pos));
+  });
+  dlg.addEventListener('click', e => { if (e.target.closest('.rx-fair')) { e.preventDefault(); toast('A conferência de abertura ainda não está na prévia de teste.'); } });
   desenha();
 }
 
 /* ---------- liga a tela da página ---------- */
 const tela = document.documentElement.dataset.tela;
 const raiz = document.querySelector('[data-rx-area]');
-const liga = el => (tela === 'arena' ? telaArena(el) : tela === 'pasta' ? telaPasta(el) : tela === 'evento' ? telaEvento(el) : null);
+const mesaId = new URLSearchParams(location.search).get('mesa');
+const liga = el => (tela === 'arena' ? (mesaId ? telaMesa(el, mesaId) : telaArena(el)) : tela === 'pasta' ? telaPasta(el) : tela === 'evento' ? telaEvento(el) : null);
 if (raiz) {
   let atual = raiz;
   liga(atual);

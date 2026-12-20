@@ -394,7 +394,7 @@ async function telaPacote(raiz) {
     if (!e.target.closest('.rx-abrir') || !atual) return;
     const conta = le();
     if (!conta) { abreConta('entrar'); return; }
-    const gratis = (conta.gratis || []).findIndex(g => g.offerId === atual.id);
+    const gratis = conta.depositou ? (conta.gratis || []).findIndex(g => g.offerId === atual.id) : -1;
     const total = gratis >= 0 ? 0 : atual.priceMinor * qtd;
     if (conta.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para abrir.`); abreDeposito(); return; }
     // as cartas sorteadas (pelas chances do pacote) vão para a Pasta da conta de teste
@@ -427,7 +427,7 @@ async function telaPacote(raiz) {
   // pacote grátis da conta de teste: o botão abre sem cobrar
   const marcaGratis = () => {
     const b = raiz.querySelector('.rx-abrir'), c = le();
-    if (b && atual && c?.gratis?.some(g => g.offerId === atual.id)) b.innerHTML = 'Abrir grátis <span class="money">R$ 0,00</span>';
+    if (b && atual && c?.depositou && c.gratis?.some(g => g.offerId === atual.id)) b.innerHTML = 'Abrir grátis <span class="money">R$ 0,00</span>';
   };
   new MutationObserver(marcaGratis).observe(raiz, { childList: true });
   marcaGratis();
