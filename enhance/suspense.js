@@ -9,6 +9,8 @@
 // Pixel: degraus, cor chapada, sem desfoque. Sem piscar rápido (no máximo ~3 trocas de cor por segundo)
 // e sem giro. Com "reduzir movimento": nada treme e o valor aparece direto; ficam as cores e o texto.
 
+import { audioCtx } from '../propostas/vfx/sound.js';
+
 export const NIVEIS = [
   { nome: 'Comum', cor: '#B9C3DE' }, { nome: 'Incomum', cor: '#50C878' }, { nome: 'Raro', cor: '#4D78FF' },
   { nome: 'Épico', cor: '#B78CFF' }, { nome: 'Mítico', cor: '#FFD25A' }, { nome: 'Lendário', cor: '#F060C0' },
@@ -19,8 +21,7 @@ const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const brl = v => (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /* ---------- som: tique de cada degrau e batida de coração (WebAudio, sem arquivo) */
-let actx;
-const ac = () => { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; };
+const ac = audioCtx;   // o mesmo áudio da abertura (sound.js), já destravado no primeiro toque
 function bip(freq, dur, { type = 'square', gain = .05, f2 } = {}) {
   try {
     const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();

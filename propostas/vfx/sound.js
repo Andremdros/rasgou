@@ -1,13 +1,29 @@
 // Rasgou VFX — sons sintetizados com WebAudio (sem arquivos de áudio).
 // `isOn` é uma função para o botão Som valer na hora, sem recriar nada.
 
+// Um só AudioContext para a página toda (o iPhone limita quantos podem existir).
+let compartilhado;
+const ligados = new Set();          // o "isOn" de cada createSound: só destrava se o som estiver ligado
+export function audioCtx() {
+  compartilhado ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (compartilhado.state !== 'running') compartilhado.resume?.().catch?.(() => {});
+  return compartilhado;
+}
+// iPhone: o áudio só é liberado num gesto que solta a tela (touchend, pointerup, click, tecla),
+// não no toque que encosta. E som de página segue a chave de silencioso, a não ser que a sessão
+// de áudio seja de "reprodução" (Safari 16.4+).
+const GESTOS = ['touchend', 'pointerup', 'click', 'keydown'];
+function destrava() {
+  if (![...ligados].some(f => { try { return f(); } catch { return false; } })) return;
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
+  const a = audioCtx();
+  try { const src = a.createBufferSource(); src.buffer = a.createBuffer(1, 1, 22050); src.connect(a.destination); src.start(0); } catch {}
+}
+if (typeof document !== 'undefined') GESTOS.forEach(t => document.addEventListener(t, destrava, { capture: true, passive: true }));
+
 export function createSound(isOn = () => true) {
-  let actx;
-  function ac() {
-    actx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
-    return actx;
-  }
+  ligados.add(isOn);
+  const ac = audioCtx;
 
   function noise(dur, { f0 = 800, f1 = 3000, q = 1, type = 'bandpass', gain = .4, delay = 0 } = {}) {
     if (!isOn()) return;
@@ -60,10 +76,7 @@ export function createSound(isOn = () => true) {
   return {
     /** Destrava o áudio dentro de um gesto do usuário. */
     // No iPhone o áudio só fica liberado se algo tocar dentro do próprio toque: um som mudo de 1 amostra resolve.
-    unlock() {
-      if (!isOn()) return;
-      try { const a = ac(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch {}
-    },
+    unlock() { if (isOn()) destrava(); },
     blip: () => tones([880], { len: .15, gain: .1 }),
     /** Pedacinho do rasgo durante o arraste; fica mais agudo conforme avança (p 0..1). */
     grain(p = 0) {
