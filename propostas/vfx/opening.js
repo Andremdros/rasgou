@@ -528,7 +528,7 @@ if (COMPRA) {
   decide.classList.add('rx-dec'); decide.append(vender, guardar, casa); row.before(decide);
   casa.onclick = () => decideCarta('shipping');
   guia(1);
-  verPasta = Object.assign($('back2').cloneNode(), { textContent: 'Ver minha Pasta' });
+  verPasta = Object.assign($('back2').cloneNode(), { textContent: 'Ver meu Inventário' });
   verPasta.removeAttribute('id'); verPasta.href = $('back2').getAttribute('href').replace(/[^/?]*(\?.*)?$/, 'pasta.html');
   $('back2').before(verPasta);
   $('back2').textContent = 'Voltar ao pacote';
@@ -547,8 +547,8 @@ function mostraDecisao() {
     }
   } catch {}
   guia(3);
-  done.querySelector('.note').textContent = GUIA ? 'Vender põe o valor no seu saldo. Guardar deixa na Pasta. Pedir envio manda a carta física para sua casa.'
-    : COMPRA.length > 1 ? `Carta ${it.i + 1} de ${COMPRA.length}. Venda agora, guarde na sua Pasta ou receba em casa.` : 'Venda agora, guarde na sua Pasta ou receba em casa.';
+  done.querySelector('.note').textContent = GUIA ? 'Vender põe o valor no seu saldo. Guardar deixa no Inventário. Pedir envio manda a carta física para sua casa.'
+    : COMPRA.length > 1 ? `Carta ${it.i + 1} de ${COMPRA.length}. Venda agora, guarde no seu Inventário ou receba em casa.` : 'Venda agora, guarde no seu Inventário ou receba em casa.';
   vender.textContent = `Vender por ${brlC(it.valor)}`;
   decide.hidden = false; rowNav.hidden = true;
   vender.focus({ preventScroll: true });
@@ -572,7 +572,7 @@ function decideCarta(decisao) {
   } catch {}
   const resta = COMPRA.length - it.i - 1;
   done.querySelector('.note').textContent = decisao === 'sold' ? `Vendida por ${brlC(it.valor)}. O valor entrou no seu saldo.`
-    : decisao === 'shipping' ? 'Pedido de envio feito. Acompanhe na sua Pasta.' : 'Guardada na sua Pasta.';
+    : decisao === 'shipping' ? 'Pedido de envio feito. Acompanhe no seu Inventário.' : 'Guardada no seu Inventário.';
   guia(4);
   decide.hidden = true;
   rowNav.hidden = false;

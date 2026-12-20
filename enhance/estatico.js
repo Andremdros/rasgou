@@ -326,7 +326,7 @@ function passoPix(dlg, valor) {
   const box = dlg.querySelector('.modal-box');
   box.classList.add('rx-pix');
   box.innerHTML = `<button class="modal-x" aria-label="Fechar">${XIS}</button>
-    <h2>Pague com Pix</h2>
+    <div class="rx-px-topo"><button type="button" class="rx-px-voltar" aria-label="Voltar e trocar o valor"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v2H4v1H3v2h1v1h2v2H4V7H3V6H2V5H1V3h1V2h1V1h1z"/></svg></button><h2>Pague com Pix</h2></div>
     <div class="rx-px-tempo" role="timer" aria-live="off"><span>Pague em até <b>05:00</b></span><i aria-hidden="true"><i></i></i></div>
     <div class="rx-px-val"><small>Valor</small><b>R$ ${valor.toLocaleString('pt-BR')},00</b></div>
     <ol class="rx-px-passos"><li><span>Abra o app do seu banco e escolha <b>Pix copia e cola</b>.</span></li><li><span>Cole o código e confirme o pagamento.</span></li></ol>
@@ -334,9 +334,8 @@ function passoPix(dlg, valor) {
     <button type="button" class="me-btn gold lg block rx-px-copiar">Copiar código</button>
     <button type="button" class="rx-px-qrbtn" aria-expanded="false">Mostrar QR code</button>
     <div class="rx-px-qr" hidden>${qrFalso(codigo)}<small>Aponte a câmera do app do banco</small></div>
-    <button type="button" class="me-btn white lg block rx-px-paguei" disabled>Já paguei</button>
-    <p class="rx-px-dica">Copie o código para liberar o “Já paguei”.</p>
-    <button type="button" class="rx-px-volta">Trocar valor</button>`;
+    <button type="button" class="me-btn white lg block rx-px-paguei" hidden>Já paguei</button>
+    <p class="rx-px-dica" hidden>Pagou no app do banco? Toque em “Já paguei”.</p>`;
   const $ = s => box.querySelector(s), relogio = $('.rx-px-tempo b'), barra = $('.rx-px-tempo > i > i');
   let resta = PRAZO;
   const conta = () => {
@@ -357,7 +356,8 @@ function passoPix(dlg, valor) {
   dlg._relogio = setInterval(() => { resta--; conta(); }, 1000);
   conta();
   $('.modal-x').onclick = () => dlg.close();
-  $('.rx-px-volta').onclick = () => { clearInterval(dlg._relogio); dlg.close(); abreDeposito(); };
+  // a seta ao lado do título volta para a escolha do valor
+  $('.rx-px-voltar').onclick = () => { clearInterval(dlg._relogio); dlg.close(); abreDeposito(); };
   $('.rx-px-qrbtn').onclick = e => {
     const qr = $('.rx-px-qr'), abre = qr.hidden;
     qr.hidden = !abre; e.currentTarget.setAttribute('aria-expanded', String(abre));
@@ -370,8 +370,12 @@ function passoPix(dlg, valor) {
       try { document.execCommand('copy'); } catch {} sel.removeAllRanges();
     }
     b.classList.add('ok'); b.textContent = 'Código copiado';
-    $('.rx-px-paguei').disabled = false;
-    $('.rx-px-dica').textContent = 'Pagou no app do banco? Toque em “Já paguei”.';
+    // o "Já paguei" só aparece depois de copiar: sobe na tela e fica à vista
+    const pg = $('.rx-px-paguei'), dica = $('.rx-px-dica');
+    if (pg.hidden) {
+      pg.hidden = false; dica.hidden = false; pg.classList.add('sobe');
+      pg.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
   };
   $('.rx-px-paguei').onclick = e => {
     const b = e.currentTarget; b.disabled = true; b.classList.add('espera'); b.textContent = 'Confirmando o pagamento…';
@@ -542,7 +546,7 @@ async function telaPacote(raiz) {
       </section>
       <section class="pd-sec pd-faqs"><h2>Dúvidas</h2>
         <details class="pd-faq"><summary>O que é a revenda?</summary><p>Após abrir, você pode vender a carta de volta por ${taxa.toLocaleString('pt-BR')}% do valor de referência por até ${horas} horas. Cartas pendentes são vendidas automaticamente ao fim do prazo; cartas guardadas continuam suas.</p></details>
-        <details class="pd-faq"><summary>A carta é física?</summary><p>Sim. Cada carta é real e fica na sua Pasta. Você pode pedir o envio para casa quando quiser.</p></details>
+        <details class="pd-faq"><summary>A carta é física?</summary><p>Sim. Cada carta é real e fica no seu Inventário. Você pode pedir o envio para casa quando quiser.</p></details>
         <details class="pd-faq"><summary>Como as chances funcionam?</summary><p>O sorteio escolhe a faixa de valor pela chance publicada e, dentro dela, uma carta com chance igual entre as disponíveis. Valor esperado por abertura: ${brlC(o.evMinor)}. Não é promessa de retorno.</p></details>
         <details class="pd-faq"><summary>Como sei que o sorteio é justo?</summary><p>Cada abertura usa uma semente comprometida antes da compra. Na página <a class="link" href="https://rasgou.com/fairness">Sorteio verificável</a> você confere o resultado.</p></details>
       </section>`;
@@ -568,7 +572,7 @@ async function telaPacote(raiz) {
     const guia = gratis >= 0 && conta.gratis[gratis].motivo === 'Boas-vindas';
     const total = gratis >= 0 ? 0 : atual.priceMinor * qtd;
     if (conta.saldo < total) { toast(`Saldo de teste insuficiente para ${brlC(total)}. Deposite para abrir.`); abreDeposito(); return; }
-    // as cartas sorteadas (pelas chances do pacote) vão para a Pasta da conta de teste
+    // as cartas sorteadas (pelas chances do pacote) vão para o Inventário da conta de teste
     const n = gratis >= 0 ? 1 : qtd;
     if (gratis >= 0) conta.gratis.splice(gratis, 1);
     conta.saldo -= total; conta.gasto = (conta.gasto || 0) + total; conta.abertos = (conta.abertos || 0) + n;
@@ -599,10 +603,10 @@ async function telaPacote(raiz) {
   });
   addEventListener('popstate', desenha);
   await desenha();
-  // voltou da abertura: avisa quais cartas foram para a Pasta
+  // voltou da abertura: avisa quais cartas foram para o Inventário
   try {
     const tirou = JSON.parse(sessionStorage.getItem('rx-tirou') || 'null');
-    if (tirou?.length) { sessionStorage.removeItem('rx-tirou'); toast(`${tirou.length > 1 ? `${tirou.length} cartas foram` : `${tirou[0]} foi`} para a sua Pasta.`); }
+    if (tirou?.length) { sessionStorage.removeItem('rx-tirou'); toast(`${tirou.length > 1 ? `${tirou.length} cartas foram` : `${tirou[0]} foi`} para o seu Inventário.`); }
   } catch {}
   // pacote grátis da conta de teste: o botão abre sem cobrar
   const marcaGratis = () => {
@@ -645,6 +649,35 @@ document.addEventListener('click', async e => {
 
 ligaBotoes(document);
 desenhaLogado();
+/* ---------- Diagnóstico de toque (?diag=1 liga, ?diag=0 desliga; vale para as próximas páginas da aba) ----------
+   Caixinha no topo que não pega toque: mostra em que elemento caiu cada toque, se o clique chegou,
+   diálogos abertos, elementos "inert" e erros de JavaScript. Serve para achar o que trava no iPhone. */
+{
+  const q = new URLSearchParams(location.search).get('diag');
+  try { if (q === '1') sessionStorage.setItem('rx-diag', '1'); if (q === '0') sessionStorage.removeItem('rx-diag'); } catch {}
+  let ligado = false; try { ligado = sessionStorage.getItem('rx-diag') === '1'; } catch {}
+  if (ligado) {
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;margin:0;padding:6px 8px;max-height:42vh;overflow:hidden;pointer-events:none;white-space:pre-wrap;word-break:break-all;font:11px/1.35 ui-monospace,Menlo,monospace;color:#0f0;background:#000d;border:1px solid #0f0';
+    const log = [], quem = el => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}` : '—';
+    const linha = t => { log.unshift(`${(performance.now() / 1000).toFixed(1)}s ${t}`); log.length = Math.min(log.length, 9); pinta(); };
+    const pinta = () => {
+      const abertos = [...document.querySelectorAll('dialog[open]')].map(quem).join(',') || 'nenhum';
+      const inert = document.querySelectorAll('[inert]').length;
+      box.textContent = `DIAG ${location.pathname.split('/').pop() || '/'}${location.search} · rolagem ${Math.round(scrollY)} · tela ${innerWidth}x${innerHeight}\ndiálogos: ${abertos} · inert: ${inert} · html: ${document.documentElement.className.slice(0, 80)}\n` + log.join('\n');
+    };
+    addEventListener('touchstart', e => { const t = e.touches[0]; linha(`toque ${Math.round(t.clientX)},${Math.round(t.clientY)} em ${quem(e.target)} → topo: ${quem(document.elementFromPoint(t.clientX, t.clientY))}`); }, { capture: true, passive: true });
+    addEventListener('click', e => linha(`clique em ${quem(e.target)}${e.target.closest?.('a[href]') ? ' → ' + e.target.closest('a[href]').getAttribute('href') : ''}${e.defaultPrevented ? ' (bloqueado)' : ''}`), true);
+    addEventListener('click', e => { if (e.defaultPrevented) linha(`clique bloqueado depois: ${quem(e.target)}`); }, false);
+    addEventListener('error', e => linha(`ERRO ${e.message} ${String(e.filename).split('/').pop()}:${e.lineno}`));
+    addEventListener('unhandledrejection', e => linha(`ERRO promessa ${e.reason?.message || e.reason}`));
+    addEventListener('pagehide', () => linha('saindo da página'));
+    addEventListener('scroll', () => pinta(), { passive: true });
+    (document.body ? Promise.resolve() : new Promise(r => addEventListener('DOMContentLoaded', r))).then(() => { document.body.append(box); linha('página carregada'); });
+    setInterval(pinta, 1000);
+  }
+}
+
 // rolou a página: o cabeçalho (transparente sobre o topo) ganha fundo, para o conteúdo não passar por baixo dele
 { const rolou = () => document.documentElement.classList.toggle('rx-rolou', scrollY > 8); addEventListener('scroll', rolou, { passive: true }); rolou(); }
 

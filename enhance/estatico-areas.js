@@ -37,7 +37,7 @@ const COMO = [
   ['Escolha a mesa e os pacotes', 'Entre com até 5 pacotes. O valor só é cobrado quando a rodada começa.'],
   ['Veja tudo que saiu', 'Todos os pacotes da mesa abrem juntos e as cartas aparecem por alguns segundos.'],
   ['Bata nas cartas', 'As cartas viram de costas e embaralham. Cada pacote seu vale uma batida.'],
-  ['Leve o que pegou', 'As cartas que você pegou vão para a sua Pasta, para guardar, revender ou receber em casa.'],
+  ['Leve o que pegou', 'As cartas que você pegou vão para o seu Inventário, para guardar, revender ou receber em casa.'],
 ];
 const CORES = ['#8A4BF0', '#E8378F', '#5FB82A', '#F06A2A', '#3BC4FF', '#FFD24A', '#FF4FBF', '#7C8AA6', '#3BF0A0', '#FF8A3D'];
 const comoHtml = compacto => `<ol class="ar-how${compacto ? ' compact' : ''}">${COMO.map(([t, p], i) => `<li><span class="ar-how-n">${i + 1}</span><h3>${t}</h3><p>${p}</p></li>`).join('')}</ol>`;
@@ -111,11 +111,11 @@ async function telaArena(raiz) {
 }
 
 /* ================================ PASTA ================================ */
-const ABAS = [['', 'Na Pasta'], ['pending', 'Para decidir'], ['shipping', 'Em envio'], ['sold', 'Vendidas']];
+const ABAS = [['', 'No Inventário'], ['pending', 'Para decidir'], ['shipping', 'Em envio'], ['sold', 'Vendidas']];
 const VAZIO = {
-  '': ['Sua Pasta está vazia', 'Toda carta que você tirar fica guardada aqui.'],
+  '': ['Seu Inventário está vazio', 'Toda carta que você tirar fica guardada aqui.'],
   pending: ['Nada para decidir', 'Cartas novas aparecem aqui com a oferta de volta.'],
-  shipping: ['Nenhum envio', 'Escolha cartas na Pasta e peça para receber em casa.'],
+  shipping: ['Nenhum envio', 'Escolha cartas no Inventário e peça para receber em casa.'],
   sold: ['Nenhuma venda', 'As cartas que você vender aparecem aqui.'],
 };
 const falta = iso => { const s = Math.max(0, (Date.parse(iso) - Date.now()) / 1000); return s > 3600 ? `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}` : `${Math.floor(s / 60)} min`; };
@@ -146,7 +146,7 @@ function telaPasta(raiz) {
     // a entrada das cartas só anima na primeira vez (selecionar não faz a grade piscar)
     raiz.className = primeira ? 'pa' : 'pa rx-sem-entrada'; primeira = false;
     raiz.innerHTML = `
-      <header class="pa-head"><div class="pa-title"><h1>Pasta</h1>
+      <header class="pa-head"><div class="pa-title"><h1>Inventário</h1>
         <p>${guardadas.length ? `<b>${guardadas.length} ${guardadas.length > 1 ? 'cartas' : 'carta'}</b> guardadas${!aba ? ` · <b class="money">${brlC(soma)}</b> em cartas` : ''} · ${abertos} ${abertos === 1 ? 'pacote aberto' : 'pacotes abertos'}` : 'Suas cartas físicas ficam aqui. Guarde, venda ou receba em casa.'}</p></div>
         ${best ? `<a class="pa-best" href="#pa-grid" aria-label="Sua melhor carta: ${escH(best.card.name)}, ${brlC(best.referenceMinor)}"><i class="pa-rays" aria-hidden="true"></i><img src="${escH(img(best.card.image, 320))}" alt=""><span><small>Sua melhor carta</small><b>${escH(best.card.name)}</b><em class="money">${brlC(best.referenceMinor)}</em></span></a>` : ''}
       </header>
@@ -171,7 +171,7 @@ function telaPasta(raiz) {
     if (t.dataset.a !== undefined) { aba = t.dataset.a; sel.clear(); desenha(); return; }
     if (t.classList.contains('pa-sort')) { ordem = ordem === 'value' ? 'date' : 'value'; desenha(); return; }
     if (t.dataset.sel) { sel.has(t.dataset.sel) ? sel.delete(t.dataset.sel) : sel.add(t.dataset.sel); desenha(); return; }
-    if (t.dataset.guardar) { muda([t.dataset.guardar], x => { x.decision = 'kept'; }); toast('Guardada na Pasta.'); desenha(); return; }
+    if (t.dataset.guardar) { muda([t.dataset.guardar], x => { x.decision = 'kept'; }); toast('Guardada no Inventário.'); desenha(); return; }
     const vende = ids => { let soma = 0; muda(ids, (x, c) => { x.decision = 'sold'; x.soldAmountMinor = x.quote.amountMinor; soma += x.quote.amountMinor; c.saldo += x.quote.amountMinor; }); return soma; };
     if (t.dataset.vender) { const v = vende([t.dataset.vender]); toast(`Vendida por ${brlC(v)} (saldo de teste).`); desenha(); return; }
     if (t.classList.contains('pa-sell')) { const n = sel.size, v = vende([...sel]); sel.clear(); toast(`${n} ${n > 1 ? 'cartas vendidas' : 'carta vendida'} por ${brlC(v)} (saldo de teste).`); desenha(); return; }
@@ -228,7 +228,7 @@ function carteira({ c, nivel, prog, xp, prox, faltaR, ck, div, nomeNivel }) {
       <p><span>Nível <b>${nivel}</b>${prox ? ` <i aria-hidden="true">▸</i> <b>${prox.level}</b>` : ''}</span><span>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</span></p>
       <div class="rx-ct-barra" role="progressbar" aria-label="XP até o nível ${prox?.level ?? nivel}" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100">${Array.from({ length: blocos }, (_, i) => `<i class="${i < cheios ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>
     </div>
-    <ul class="rx-ct-stats">${stat(c.abertos || 0, 'pacotes abertos')}${stat(guardadas, guardadas === 1 ? 'carta na Pasta' : 'cartas na Pasta')}</ul>
+    <ul class="rx-ct-stats">${stat(c.abertos || 0, 'pacotes abertos')}${stat(guardadas, guardadas === 1 ? 'carta no Inventário' : 'cartas no Inventário')}</ul>
     ${prox ? `<div class="rx-ct-prox">${moedas(1, 34)}<span><small>Prêmio do nível ${prox.level}</small><b class="money">${escH(premio(prox))}</b></span><em>faltam<b class="money">${brlC(faltaR)}</b>em pacotes</em></div>` : '<p class="rx-ct-prox topo">Você chegou ao topo do Evento.</p>'}
   </article>`;
 }
@@ -319,7 +319,7 @@ async function telaEvento(raiz) {
 /* ================================ MESA DA ARENA ================================ */
 // arena.html?mesa=<id>: a mesa do build (assets/tapa-table-*), jogada contra bots no próprio
 // navegador. Mesmas regras da mesa (contagem, cartas abertas, tempo para bater); o valor sai do
-// saldo de teste quando a rodada começa e as cartas que você pegar vão para a Pasta de teste.
+// saldo de teste quando a rodada começa e as cartas que você pegar vão para o Inventário de teste.
 // Os bots usam o Rasguinho colorido e nomes de papelaria (nada de personagens de terceiros).
 const MAO = '<svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="#14183f" d="M5 1h2v1h1v4h2v1h2v1h1v5h-1v2H5v-1H4v-2H3v-2H2V8h2v1h1z"/><path fill="#fff" d="M6 2h1v6h1V7h2v1h1v1h1v4h-1v1H6v-1H5v-2H4v-1H3V9h1v1h1v1h1z"/></svg>';
 const FASE = { waiting: 'Esperando jogadores', countdown: 'Começa em', reveal: 'Abrindo', picking: 'Bata!', settled: 'Fim da rodada' };
@@ -487,7 +487,7 @@ async function telaMesa(raiz, id) {
       <h2>${r ? (st.result.winner === r.seat ? 'Você venceu a mesa!' : minhas.length ? `Você levou ${minhas.length} ${minhas.length > 1 ? 'cartas' : 'carta'}` : 'Fim da rodada') : 'Fim da rodada'}</h2>
       ${r && soma > 0 ? `<p class="at-sum">Total <b class="money">${brlC(soma)}</b></p>` : ''}
       <ol class="at-pod">${st.result.ranking.slice(0, 3).map(x => `<li class="p${x.place}" style="--c:${corDe(x.seat)}"><span class="at-av">${avatar(corDe(x.seat), 72)}</span><b>${x.seat === st.mySeat ? 'Você' : escH(x.handle)}</b><span class="money">${brlC(x.totalMinor)}</span><i>${x.place}</i></li>`).join('')}</ol>
-      <div class="at-endcta">${r ? '<a class="btn white lg" href="pasta.html">Ver na Pasta</a>' : ''}<span class="at-next">A próxima rodada abre em instantes</span></div></div>`;
+      <div class="at-endcta">${r ? '<a class="btn white lg" href="pasta.html">Ver no Inventário</a>' : ''}<span class="at-next">A próxima rodada abre em instantes</span></div></div>`;
   };
   const desenha = () => {
     const f = desenhaStatus();
@@ -562,7 +562,7 @@ async function telaMesa(raiz, id) {
     const ranking = [...st.seats].sort((a, b) => b.totalMinor - a.totalMinor).map((x, i) => ({ seat: x.seat, handle: x.handle, totalMinor: x.totalMinor, place: i + 1 }));
     st.result = { ranking, winner: ranking[0]?.seat };
     st.status = 'settled';
-    // as cartas que você levou vão para a Pasta de teste
+    // as cartas que você levou vão para o Inventário de teste
     const c = le(), minhas = st.table.filter(s => s.takenBy === st.mySeat);
     if (c && minhas.length) {
       const agora = Date.now();
@@ -607,8 +607,8 @@ async function telaMesa(raiz, id) {
         <p class="rx-fo-kick">Fim da rodada · ${lugar}º lugar</p>
         <h2 id="rx-fim-t">${venceu ? 'Você venceu!' : 'Não foi dessa vez'}</h2>
         <p class="rx-fo-sub">${minhas.length ? `Você levou ${minhas.length} ${minhas.length > 1 ? 'cartas' : 'carta'} · <b class="money">${brlC(soma)}</b>` : 'Você não levou cartas.'}${!venceu && vencedor ? `<br>Quem venceu: <b>${escH(vencedor.handle)}</b> com <b class="money">${brlC(vencedor.totalMinor)}</b>` : ''}</p>
-        ${minhas.length ? `<div class="rx-fo-cards">${minhas.slice(0, 5).map((t, i) => `<span class="r${faixaDe(t.card, faixas)}" style="--i:${i}"><img src="${escH(img(t.card.image, 240))}" alt="${escH(t.card.name)}"><b class="money">${brlC(t.card.referenceMinor)}</b></span>`).join('')}</div><p class="rx-fo-note">Já estão na sua Pasta.</p>` : ''}
-        <div class="rx-fo-cta"><button class="btn white lg" type="button" data-fo="denovo">Jogar de novo</button>${minhas.length ? '<a class="btn ghost lg" href="pasta.html">Ver na Pasta</a>' : ''}</div>
+        ${minhas.length ? `<div class="rx-fo-cards">${minhas.slice(0, 5).map((t, i) => `<span class="r${faixaDe(t.card, faixas)}" style="--i:${i}"><img src="${escH(img(t.card.image, 240))}" alt="${escH(t.card.name)}"><b class="money">${brlC(t.card.referenceMinor)}</b></span>`).join('')}</div><p class="rx-fo-note">Já estão no seu Inventário.</p>` : ''}
+        <div class="rx-fo-cta"><button class="btn white lg" type="button" data-fo="denovo">Jogar de novo</button>${minhas.length ? '<a class="btn ghost lg" href="pasta.html">Ver no Inventário</a>' : ''}</div>
         <button class="rx-fo-x" type="button" data-fo="fechar" aria-label="Fechar"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>`;
     capa.querySelector('.rx-fo-m').append(mascote('', { size: 96, color: venceu ? '#FFD24A' : '#FFFFFF', eye: '#0A2A9A', mood: venceu ? 'happy' : 'idle' }));
