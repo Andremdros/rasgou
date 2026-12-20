@@ -648,3 +648,7 @@ html.rx-pd .pd-buy .btn.white:not(:has(.money)) {
   font: 400 calc(200px / 7) / 1 "Totem Pixel", "Press Start 2P", monospace; text-transform: uppercase;
 }
 html.rx-pd .pd-buy .btn.white:not(:has(.money)):hover:not(:disabled) { background: #FFDD80; }
+
+/* aviso "Revenda por 100% do valor em até 12 h… Sorteio verificável": fora da página do pacote.
+   A revenda continua explicada nas Dúvidas e oferecida depois de abrir. */
+html.rx-pd .pd-buy .pd-note { display: none; }

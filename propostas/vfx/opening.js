@@ -1,7 +1,7 @@
 // Rasgou VFX — controlador da página de abertura (carta/abertura.html).
 // Abre qualquer pacote do catálogo: abertura.html?pack=<id> (sem ?pack abre o prata).
 
-import { getPack, paletteOf, DEFAULT_PACK } from './packs.js';
+import { getPack, paletteOf, DEFAULT_PACK, RARITY } from './packs.js';
 import { createParticles } from './particles.js';
 import { createSound } from './sound.js';
 import { createTear, bindTearGesture } from './tear.js';
@@ -26,13 +26,21 @@ if (asked) for (const a of [$('back'), $('back2')]) a.href = '../vfx/index.html'
 // ?volta=/packs/<id>: veio do "Testar grátis" do site; os botões de voltar levam de volta ao pacote.
 const volta = new URLSearchParams(location.search).get('volta');
 if (volta && /^\/[^/]/.test(volta)) for (const a of [$('back'), $('back2')]) a.href = volta;
+// ?compra=1: veio do "Abrir por" da prévia (enhance/estatico.js). As cartas já sorteadas estão em
+// sessionStorage 'rx-abrindo' e já estão na Pasta da conta de teste; a abertura mostra cada uma e,
+// no fim, oferece vender ou guardar.
+const COMPRA = (() => {
+  if (!new URLSearchParams(location.search).has('compra')) return null;
+  try { const j = JSON.parse(sessionStorage.getItem('rx-abrindo') || 'null'); return Array.isArray(j) && j.length ? j : null; } catch { return null; }
+})();
+let compraIdx = -1;
 
 // Carta revelada: por padrão, uma carta Pokémon real do site sorteada na raridade do pacote (muda a cada abertura).
 // ?carta=rasguinho (ou falha ao baixar a imagem) volta para a carta Rasguinho com a raridade do pacote.
 const BASE = PACK.id === 'prata' ? CARD : { ...CARD, rarity: PACK.rarity, line: `LINHA ${PACK.line}` };
 const USE_POKEMON = new URLSearchParams(location.search).get('carta') !== 'rasguinho';
 let C = BASE, pokemon = null, nextPokemon = null;
-const rarityLabel = PAL.label;
+let rarityLabel = PAL.label;
 
 document.documentElement.style.setProperty('--glow', PACK.glow);
 document.documentElement.style.setProperty('--rar', PAL.glow);
@@ -341,7 +349,11 @@ async function reveal() {
     await flip;
     anims.find(a => a.effect.target === card)?.cancel();
     card.classList.add('revealed');
-    // faixa da raridade atravessa a tela
+    // faixa da raridade atravessa a tela; no celular fica logo abaixo da carta, sem tapar o texto dela
+    if (innerWidth < 640) {
+      const r = cw.getBoundingClientRect(), h = banner.el.offsetHeight;
+      document.documentElement.style.setProperty('--vfx-fita-top', `${Math.round(Math.max(0, Math.min(r.bottom + 12, innerHeight - h - 8)))}px`);
+    }
     sfx.banner();
     if (FXR.rain) rain(id, FXR.rain);
     await banner.run({ play, wait, hold: turbo ? 900 : 1200 + TIER * 150,
@@ -354,6 +366,7 @@ async function reveal() {
   play(meta, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 400);
   done.hidden = false; state = 'revealed'; sparkle();
   $('again').focus({ preventScroll: true });
+  if (COMPRA) mostraDecisao();
 }
 let sparkTimer, rainTimer;
 function sparkle() { clearInterval(sparkTimer); if (reduced) return;
@@ -453,17 +466,31 @@ const zoom = $('zoom'), zcard = $('zcard'), zc = $('zCanvas');
 
 /* ---------- carta da vez (Pokémon do site ou Rasguinho) */
 async function preparePokemon(avoid) {
+  if (COMPRA) {
+    const it = COMPRA[++compraIdx]; if (!it) return null;
+    const c = { name: it.nome, price: brlC(it.valor), compra: { ...it, i: compraIdx } };
+    const src = it.imagem ? `${it.imagem}${it.imagem.includes('?') ? '&' : '?'}w=640` : '';
+    return { c, img: src ? await loadImage(src).catch(() => null) : null };
+  }
   const c = pickPokemon(PACK.rarity, avoid);
   try { return { c, img: await loadPokemon(c) }; }
   catch (e) { console.warn('[abertura]', e.message, '— usando a carta Rasguinho.'); return null; }
 }
 function applyCard(pk) {
-  if (pk) { C = { ...BASE, name: pk.c.name.toUpperCase(), title: pk.c.name, price: pk.c.price }; renderPokemon(cFront, pk.img); }
+  if (pk) { C = { ...BASE, name: pk.c.name.toUpperCase(), title: pk.c.name, price: pk.c.price }; pk.img ? renderPokemon(cFront, pk.img) : renderFront(cFront, icon, C); }
   else { C = BASE; renderFront(cFront, icon, C); }
   $('price').textContent = C.price; $('zcap').textContent = C.title;
+  // carta comprada: a raridade é a da faixa em que ela caiu (a da fita e a da plaquinha)
+  const r = pk?.c.compra && FAIXA[pk.c.compra.faixa];
+  if (r) { rarityLabel = r.label; $('rar').textContent = r.label; banner.set(r.label, C.title, paletteOf({ rarity: r.key })); return copyZoom(); }
   banner.set(C.rarity, C.title, PAL);
-  zc.width = cFront.width; zc.height = cFront.height; zc.getContext('2d').drawImage(cFront, 0, 0);
+  copyZoom();
 }
+function copyZoom() { zc.width = cFront.width; zc.height = cFront.height; zc.getContext('2d').drawImage(cFront, 0, 0); }
+// faixas de valor do site → raridade da abertura (cor da fita e nome)
+const FAIXA = { common: { key: 'COMUM' }, uncommon: { key: 'INCOMUM' }, rare: { key: 'RARO' }, epic: { key: 'ÉPICO' },
+  mythic: { key: 'MÍTICO' }, legendary: { key: 'MÍTICO', label: 'Lendário' } };
+for (const f of Object.values(FAIXA)) f.label ||= RARITY[f.key]?.label || f.key;
 applyCard(pokemon);
 // já deixa a próxima carta baixada para o "Abrir novamente" trocar na hora
 const queueNext = () => { if (USE_POKEMON) preparePokemon(pokemon?.c).then(n => { nextPokemon = n; }); };
@@ -476,3 +503,54 @@ zoom.addEventListener('close', () => untilt(zcard));
 // Ganchos para teste e para outras páginas.
 window.__open = { autoTear, reveal, reset, openZoom, open, setTear(v, s = 1) { side = s; setP(v); }, get side() { return side; }, pack: PACK, palette: PAL, get state() { return state; },
   get turbo() { return turbo; }, get sound() { return soundOn; }, get card() { return C.title; } };
+
+/* ---------- compra: vender ou guardar a carta que saiu (conta de teste da prévia, localStorage) */
+function brlC(v) { return (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+const vendidas = new Set();
+let decide, rowNav, vender, guardar, verPasta;
+if (COMPRA) {
+  document.querySelector('.ttl .demo').textContent = 'SUA ABERTURA';
+  const row = rowNav = done.querySelector('.row');
+  decide = row.cloneNode(false);
+  vender = Object.assign(document.createElement('button'), { className: 'torn wide', type: 'button' });
+  guardar = Object.assign(document.createElement('button'), { className: 'torn alt wide', type: 'button', textContent: 'Guardar na Pasta' });
+  decide.append(vender, guardar); row.before(decide);
+  verPasta = Object.assign($('back2').cloneNode(), { textContent: 'Ver minha Pasta' });
+  verPasta.removeAttribute('id'); verPasta.href = $('back2').getAttribute('href').replace(/[^/?]*(\?.*)?$/, 'pasta.html');
+  $('back2').before(verPasta);
+  $('back2').textContent = 'Voltar ao pacote';
+  vender.onclick = () => decideCarta('sold');
+  guardar.onclick = () => decideCarta('kept');
+}
+function mostraDecisao() {
+  const it = pokemon?.c?.compra; if (!it) return;
+  done.querySelector('.note').textContent = COMPRA.length > 1 ? `Carta ${it.i + 1} de ${COMPRA.length}. Venda agora ou guarde na sua Pasta.` : 'Venda agora ou guarde na sua Pasta.';
+  vender.textContent = `Vender por ${brlC(it.valor)}`;
+  decide.hidden = false; rowNav.hidden = true;
+  vender.focus({ preventScroll: true });
+}
+function decideCarta(decisao) {
+  const it = pokemon?.c?.compra; if (!it) return;
+  try {
+    const conta = JSON.parse(localStorage.getItem('rx-conta-teste') || 'null');
+    const x = conta?.pasta?.find(c => c.id === it.id);
+    if (x && (x.decision === 'pending' || x.decision === 'kept')) {
+      x.decision = decisao;
+      if (decisao === 'sold') { x.soldAmountMinor = x.quote?.amountMinor ?? it.valor; conta.saldo = (conta.saldo || 0) + x.soldAmountMinor; }
+      localStorage.setItem('rx-conta-teste', JSON.stringify(conta));
+    }
+  } catch {}
+  if (decisao === 'sold') vendidas.add(it.id);
+  // aviso ao voltar para o pacote: só as cartas que ficaram na Pasta
+  try {
+    const ficou = COMPRA.filter(c => !vendidas.has(c.id)).map(c => c.nome);
+    ficou.length ? sessionStorage.setItem('rx-tirou', JSON.stringify(ficou)) : sessionStorage.removeItem('rx-tirou');
+  } catch {}
+  const resta = COMPRA.length - it.i - 1;
+  done.querySelector('.note').textContent = decisao === 'sold' ? `Vendida por ${brlC(it.valor)}. O valor entrou no seu saldo.` : 'Guardada na sua Pasta.';
+  decide.hidden = true;
+  rowNav.hidden = false;
+  $('again').hidden = !resta; verPasta.hidden = !!resta;
+  if (resta) { $('again').textContent = `Abrir a próxima (${it.i + 2} de ${COMPRA.length})`; $('again').focus({ preventScroll: true }); }
+  else { sessionStorage.removeItem('rx-abrindo'); verPasta.focus({ preventScroll: true }); }
+}

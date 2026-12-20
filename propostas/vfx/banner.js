@@ -58,6 +58,12 @@ const CSS = `
 .stage { transition: scale .32s steps(4, end), translate .32s steps(4, end); }
 html.vfx-fita-on .stage { scale: 1.16; translate: 0 -5%; }
 @media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+/* celular: a fita fica logo abaixo da carta (o opening.js mede e põe em --vfx-fita-top) e a carta não cresce,
+   para a fita não tapar o nome e o texto da carta */
+@media (max-width: 639px) {
+  .vfx-banner { top: var(--vfx-fita-top, 58%); }
+  html.vfx-fita-on .stage { scale: none; translate: none; }
+}
 
 /* confete em pixel, atrás da carta e na frente do fundo */
 .vfx-confetti { position: fixed; inset: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; width: 100vw; height: 100vh; opacity: 0; transition: opacity .4s steps(4); }

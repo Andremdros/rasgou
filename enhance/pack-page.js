@@ -743,7 +743,7 @@ function demoOpening() {
     const back = location.pathname + location.search;
     // cor e cor2: o fundo da abertura fica nas cores do pacote (ceu-cartas.js), como a página dele
     const cores = kv.fc && kv.fc2 ? `&cor=${encodeURIComponent(kv.fc)}&cor2=${encodeURIComponent(kv.fc2)}` : '';
-    location.href = `${daqui('../propostas/carta/abertura.html')}?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}${cores}`;
+    location.href = `${daqui('../propostas/carta/abertura.html')}?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}${cores}${btn.dataset.compra ? '&compra=1' : ''}`;
   }, true);
 }
 

@@ -363,7 +363,6 @@ async function telaPacote(raiz) {
           <div class="pd-qty" role="radiogroup" aria-label="Quantidade de pacotes">${qtds.map(q => `<button role="radio" aria-checked="${q === 1}" data-q="${q}">${q}x</button>`).join('')}</div>
           <button class="btn white lg block rx-abrir">Abrir por <span class="money">${brlC(o.priceMinor)}</span></button>
           <div class="pd-sub"><button class="pd-demo">Testar grátis</button></div>
-          <p class="pd-note">Revenda por ${taxa.toLocaleString('pt-BR')}% do valor em até ${horas} h, ou guarde e peça o envio. <a href="https://rasgou.com/fairness">Sorteio verificável</a></p>
         </section>
       </div>
       <section class="pd-sec"><h2>O que pode vir</h2>
@@ -403,8 +402,16 @@ async function telaPacote(raiz) {
     const novas = Array.from({ length: n }, () => sorteia(atual));
     conta.pasta = [...novas, ...(conta.pasta || [])];
     grava(conta); desenhaLogado();
-    try { sessionStorage.setItem('rx-tirou', JSON.stringify(novas.map(x => x.card.name))); } catch {}
-    raiz.querySelector('.pd-demo')?.click();                   // abertura de teste nas cores do pacote
+    try {
+      sessionStorage.setItem('rx-tirou', JSON.stringify(novas.map(x => x.card.name)));
+      // a abertura (propostas/vfx/opening.js, com ?compra=1) mostra estas cartas e oferece vender ou guardar
+      const faixas = atual.slots?.[0]?.bands || [];
+      sessionStorage.setItem('rx-abrindo', JSON.stringify(novas.map(x => ({ id: x.id, nome: x.card.name,
+        imagem: x.card.image?.startsWith('/') ? 'https://rasgou.com' + x.card.image : x.card.image,
+        valor: x.quote.amountMinor, faixa: faixas[x.bandIndex]?.rarity || '' }))));
+    } catch {}
+    const demo = raiz.querySelector('.pd-demo');               // abertura nas cores do pacote
+    if (demo) { demo.dataset.compra = '1'; demo.click(); delete demo.dataset.compra; }
   });
 
   // troca de pacote sem recarregar (a fileira do pack-page.js e as setas passam por aqui)
