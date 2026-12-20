@@ -216,7 +216,6 @@ function abreDeposito() {
     <p class="dm-hint">De R$ 20 a R$ 50.000 por PIX</p>
     <div class="dm-chips">${valores.map(v => `<button type="button" data-v="${v}">R$ ${v.toLocaleString('pt-BR')}</button>`).join('')}</div>
     <button class="me-btn gold lg block rx-dep-ok">Depositar <span class="money"></span></button>
-    <p class="dm-local">Cai na hora · conta de teste, nenhum pagamento é feito</p>
   </div>`;
   const input = dlg.querySelector('input'), ok = dlg.querySelector('.rx-dep-ok');
   const mostra = () => {
