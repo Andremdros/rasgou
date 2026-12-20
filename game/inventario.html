@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventário | Rasgou</title>
+<meta name="theme-color" content="#041A52">
+<link rel="icon" href="../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="telas.css">
+<script src="../enhance/nomes.js"></script>
+</head>
+<body>
+<main class="pg" id="conteudo"></main>
+<script type="module">
+// Inventário da conta de teste: as mesmas cartas da Pasta da versão pixel (conta.pasta[].decision:
+// pending = para decidir, kept = guardada, shipping = em envio, sold = vendida).
+import { casca, le, grava, autoVende, decide, cardImg, brl, esc, toast, abreLogin, rasguinho, faixaDaCarta, RARIDADE, ICO } from './app.js';
+casca('inventario');
+
+const raiz = document.querySelector('main');
+const ABAS = [['', 'No Inventário'], ['pending', 'Para decidir'], ['shipping', 'Em envio'], ['sold', 'Vendidas']];
+const VAZIO = {
+  '': ['Seu Inventário está vazio', 'Toda carta que você tirar fica guardada aqui.'],
+  pending: ['Nada para decidir', 'Cartas novas aparecem aqui até você vender, guardar ou pedir envio.'],
+  shipping: ['Nenhum envio', 'Escolha cartas no Inventário e peça para receber em casa.'],
+  sold: ['Nenhuma venda', 'As cartas que você vender aparecem aqui.'],
+};
+const naAba = (x, a) => (a === '' ? x.decision === 'pending' || x.decision === 'kept' : x.decision === a);
+const decidivel = x => x.decision === 'pending' || x.decision === 'kept';
+const falta = iso => { const s = Math.max(0, (Date.parse(iso) - Date.now()) / 1000); return s > 3600 ? `${Math.floor(s / 3600)}h${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}` : `${Math.floor(s / 60)} min`; };
+let aba = new URLSearchParams(location.search).get('aba') || '';
+if (!ABAS.some(([k]) => k === aba)) aba = '';
+let ordem = 'value';
+const sel = new Set();
+
+function desenha() {
+  const c = le();
+  document.body.classList.toggle('tem-sel', !!sel.size);
+  document.querySelector('.selbar')?.remove();
+  if (!c) {
+    raiz.innerHTML = `<div class="vazio">${rasguinho('m')}<h2>Seu espaço está aqui</h2><p>Entre com a conta de teste para ver suas cartas.</p><button type="button" class="bt pri entrar">Entrar</button></div>`;
+    raiz.querySelector('.entrar').onclick = () => abreLogin('entrar');
+    return;
+  }
+  if (autoVende(c)) grava(c);
+  const todas = c.pasta || [];
+  const lista = todas.filter(x => naAba(x, aba)).sort((a, b) => (ordem === 'value' ? b.referenceMinor - a.referenceMinor : Date.parse(b.createdAt) - Date.parse(a.createdAt)));
+  for (const id of [...sel]) if (!lista.some(x => x.id === id && decidivel(x))) sel.delete(id);
+  const guardadas = todas.filter(decidivel), soma = guardadas.reduce((s, x) => s + x.referenceMinor, 0);
+  const best = [...guardadas].sort((a, b) => b.referenceMinor - a.referenceMinor)[0];
+  const abertos = c.abertos || 0;
+  const n = k => todas.filter(x => naAba(x, k)).length;
+  raiz.innerHTML = `
+    <div class="pg-h"><div><h1>Inventário</h1>
+      <p>${guardadas.length ? `${guardadas.length} ${guardadas.length > 1 ? 'cartas' : 'carta'} · <span class="money">${brl(soma)}</span> em cartas · ${abertos} ${abertos === 1 ? 'pacote aberto' : 'pacotes abertos'}` : 'Suas cartas físicas ficam aqui. Guarde, venda ou receba em casa.'}</p></div></div>
+    ${best ? `<a class="box best" href="#iv-grid"><img src="${esc(cardImg(best.card.image, 160))}" alt=""><div><small>Sua melhor carta</small><b>${esc(best.card.name)}</b><em class="money">${brl(best.referenceMinor)}</em></div></a>` : ''}
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="Filtrar cartas">${ABAS.map(([k, t]) => `<button type="button" role="tab" data-a="${k}" aria-selected="${aba === k}">${t}<span class="n">${n(k)}</span></button>`).join('')}</div>
+      <button type="button" class="sort" aria-label="Ordenado por ${ordem === 'value' ? 'maior valor' : 'mais recentes'}. Trocar">${ICO.ordenar}${ordem === 'value' ? 'Maior valor' : 'Mais recentes'}</button>
+    </div>
+    ${lista.length ? `<div class="iv-grid" id="iv-grid">${lista.map(x => {
+      const on = sel.has(x.id), d = decidivel(x), f = faixaDaCarta(x), r = RARIDADE[f];
+      const st = x.decision === 'pending' ? `<span class="st quente">Vende sozinha em ${falta(x.decisionEndsAt)}</span>`
+        : x.decision === 'kept' ? '<span class="st">Guardada</span>'
+        : x.decision === 'shipping' ? '<span class="st">A caminho de casa</span>'
+        : `<span class="st">Vendida por <span class="money">${brl(x.soldAmountMinor ?? x.quote?.amountMinor)}</span></span>`;
+      return `<div class="box iv r-${f}${on ? ' on' : ''}${x.decision === 'sold' ? ' sold' : ''}">
+        <button type="button" class="art" data-sel="${esc(x.id)}" ${d ? `aria-pressed="${on}"` : 'disabled'} aria-label="${esc(x.card.name)}, ${brl(x.referenceMinor)}${d ? (on ? ', selecionada' : ', selecionar') : ''}"><img src="${esc(cardImg(x.card.image, 320))}" alt="" loading="lazy" draggable="false">${d ? `<span class="tick" aria-hidden="true">${ICO.check}</span>` : ''}</button>
+        <div class="tx"><div class="top"><b class="money">${brl(x.referenceMinor)}</b>${r ? `<span class="chip r-${f}"><i></i>${r.nome}</span>` : ''}</div><span class="nm" title="${esc(x.card.name)}">${esc(x.card.name)}</span>${st}</div>
+        ${d ? `<div class="ac"><button type="button" class="bt pri full" data-vender="${esc(x.id)}" aria-label="Vender ${esc(x.card.name)} por ${brl(x.quote.amountMinor)}">Vender <span class="money">${brl(x.quote.amountMinor)}</span></button>
+          ${x.decision === 'pending' ? `<button type="button" class="bt" data-guardar="${esc(x.id)}">Guardar</button>` : ''}<button type="button" class="bt${x.decision === 'pending' ? '' : ' full'}" data-enviar="${esc(x.id)}">Pedir envio</button></div>` : ''}
+      </div>`; }).join('')}</div>`
+      : `<div class="vazio box">${rasguinho('m')}<h2>${VAZIO[aba][0]}</h2><p>${VAZIO[aba][1]}</p>${!aba ? '<a class="bt pri" href="pacotes.html">Abrir um pacote</a>' : ''}</div>`}`;
+  if (sel.size) {
+    const esc_ = lista.filter(x => sel.has(x.id));
+    const bar = document.createElement('div'); bar.className = 'selbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Cartas selecionadas');
+    bar.innerHTML = `<span class="t"><b>${sel.size} ${sel.size > 1 ? 'selecionadas' : 'selecionada'}</b><small class="money">${brl(esc_.reduce((s, x) => s + x.referenceMinor, 0))} em cartas</small></span>
+      <button type="button" class="bt ghost limpar">Limpar</button>
+      <span class="acts"><button type="button" class="bt enviar-sel">Pedir envio</button><button type="button" class="bt pri vender-sel">Vender por <span class="money">${brl(esc_.reduce((s, x) => s + x.quote.amountMinor, 0))}</span></button></span>`;
+    document.body.append(bar);
+  }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a'); if (!t || !(raiz.contains(t) || t.closest('.selbar'))) return;
+  if (t.dataset.a !== undefined) { aba = t.dataset.a; sel.clear(); history.replaceState(null, '', aba ? `?aba=${aba}` : location.pathname); desenha(); return; }
+  if (t.classList.contains('sort')) { ordem = ordem === 'value' ? 'date' : 'value'; desenha(); return; }
+  if (t.dataset.sel) { sel.has(t.dataset.sel) ? sel.delete(t.dataset.sel) : sel.add(t.dataset.sel); desenha(); return; }
+  if (t.dataset.guardar) { decide([t.dataset.guardar], 'kept'); toast('Guardada no Inventário.'); return; }
+  if (t.dataset.vender) { const v = decide([t.dataset.vender], 'sold'); toast(`Vendida por ${brl(v)} (saldo de teste).`); return; }
+  if (t.dataset.enviar) { decide([t.dataset.enviar], 'shipping'); toast('Envio pedido. A carta está em "Em envio".'); return; }
+  if (t.classList.contains('limpar')) { sel.clear(); desenha(); return; }
+  if (t.classList.contains('vender-sel')) { const n = sel.size, v = decide([...sel], 'sold'); sel.clear(); toast(`${n} ${n > 1 ? 'cartas vendidas' : 'carta vendida'} por ${brl(v)} (saldo de teste).`); return; }
+  if (t.classList.contains('enviar-sel')) { const n = sel.size; decide([...sel], 'shipping'); sel.clear(); toast(`Envio pedido para ${n} ${n > 1 ? 'cartas' : 'carta'}.`); return; }
+  if (t.classList.contains('best')) { e.preventDefault(); document.getElementById('iv-grid')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+});
+addEventListener('rx-conta', desenha);
+desenha();
+// o prazo de "vende sozinha" corre: atualiza a cada minuto
+setInterval(() => { if (!sel.size) desenha(); }, 60000);
+</script>
+</body>
+</html>

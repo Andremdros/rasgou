@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arena | Rasgou</title>
+<meta name="theme-color" content="#041A52">
+<link rel="icon" href="../nyzor/mascote/rasguinho.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="telas.css">
+<script src="../enhance/nomes.js"></script>
+</head>
+<body>
+<main class="pg" id="conteudo">
+  <section class="ar-hero" aria-label="Pacote em destaque">
+    <span class="ar-tag">Cartas físicas · abertas na tela</span>
+    <div class="ar-palco">
+      <button type="button" class="ar-seta ant" aria-label="Pacote anterior"></button>
+      <a class="ar-pkg" href="pacotes.html"><img alt="" width="672" height="1014"></a>
+      <button type="button" class="ar-seta prox" aria-label="Próximo pacote"></button>
+    </div>
+    <div class="ar-nome"><h1>&nbsp;</h1><span class="fita">Carregando…</span></div>
+    <div class="ar-cta">
+      <a class="bt pri lg abrir" href="pacotes.html">Abrir</a>
+      <a class="bt lg testar" href="pacotes.html">Testar</a>
+    </div>
+    <div class="ar-pontos" role="group" aria-label="Escolher pacote"></div>
+  </section>
+
+  <div class="ar-grid">
+    <section class="box ar-card dia-card" aria-labelledby="t-dia"></section>
+    <section class="box ar-card nv-card" aria-labelledby="t-nv"></section>
+  </div>
+
+  <section class="sec" aria-labelledby="t-loja">
+    <div class="toolbar" style="margin-bottom:10px"><h2 class="tit" id="t-loja" style="margin:0">Loja de pacotes</h2><a class="bt sm azul" href="pacotes.html">Ver todos</a></div>
+    <div class="prat pk-lista"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-achados">
+    <h2 class="tit" id="t-achados">Maiores achados</h2>
+    <div class="achados"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-como">
+    <h2 class="tit" id="t-como">Como jogar</h2>
+    <div class="passos3">
+      <div class="box passo"><span class="n">1</span><div><b>Escolha</b><p>Cada pacote tem 1 carta física. As chances de cada raridade estão na página dele.</p></div></div>
+      <div class="box passo"><span class="n">2</span><div><b>Rasgue</b><p>Arraste o dedo na linha do pacote e vire a carta. O valor sobe na hora.</p></div></div>
+      <div class="box passo"><span class="n">3</span><div><b>Decida</b><p>Venda pelo valor de referência, guarde no Inventário ou peça para receber em casa.</p></div></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+// Arena (início) da versão game: pacote em destaque no pedestal, prêmio diário em baús, próximo nível,
+// prateleira de pacotes e as cartas mais valiosas. Tudo com a mesma conta de teste ('rx-conta-teste').
+import { casca, pacotes, pacote, kvImg, corPacote, cardImg, brl, esc, le, niveis, nivelDe, premioLivre, pegaPremio, abreDeposito, abreLogin, liberado, hoje, ICO, GICO, MOEDA, RARIDADE } from './app.js';
+casca('inicio');
+
+const $ = s => document.querySelector(s);
+const lista = await pacotes();
+const n = await niveis();
+
+/* ---------- destaque: um pacote por vez, com setas e pontinhos */
+let i = Math.max(0, lista.findIndex(o => o.priceMinor >= 1000));
+$('.ar-seta.ant').innerHTML = ICO.voltar; $('.ar-seta.prox').innerHTML = ICO.seta;
+function destaque() {
+  const o = lista[i]; if (!o) return;
+  const c = le(), gr = (c?.gratis || []).some(g => g.offerId === o.id && liberado(g, c));
+  document.querySelector('.ar-hero').style.setProperty('--pc', corPacote(o.name));
+  const pkg = $('.ar-pkg'); pkg.href = `pacote.html?id=${encodeURIComponent(o.id)}`; pkg.setAttribute('aria-label', `Ver o pacote ${o.name}`);
+  $('.ar-pkg img').src = kvImg(o.name);
+  $('.ar-nome h1').textContent = o.name;
+  $('.ar-nome .fita').innerHTML = `Cartas de <span class="money">${brl(o.minMinor)}</span> a <span class="money">${brl(o.maxMinor, false)}</span>`;
+  const ab = $('.abrir'); ab.href = `pacote.html?id=${encodeURIComponent(o.id)}`;
+  ab.innerHTML = gr ? 'Abrir grátis' : `Abrir · <span class="money">${brl(o.priceMinor)}</span>`;
+  $('.testar').href = `pacote.html?id=${encodeURIComponent(o.id)}`;
+  $('.testar').setAttribute('aria-label', `Testar grátis o pacote ${o.name}`);
+  $('.ar-pontos').innerHTML = lista.map((p, k) => `<button type="button" data-k="${k}" aria-label="${esc(p.name)}"${k === i ? ' aria-current="true"' : ''}></button>`).join('');
+}
+$('.ar-seta.ant').onclick = () => { i = (i - 1 + lista.length) % lista.length; destaque(); };
+$('.ar-seta.prox').onclick = () => { i = (i + 1) % lista.length; destaque(); };
+$('.ar-pontos').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { i = Number(b.dataset.k); destaque(); } };
+// arrastar para o lado troca o pacote
+let x0 = null;
+$('.ar-palco').addEventListener('pointerdown', e => { x0 = e.clientX; });
+$('.ar-palco').addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { e.preventDefault(); (dx < 0 ? $('.ar-seta.prox') : $('.ar-seta.ant')).click(); } });
+// "Testar" abre a página do pacote já no teste grátis
+$('.testar').addEventListener('click', e => { e.preventDefault(); location.href = `${e.currentTarget.href}&testar=1`; });
+
+/* ---------- prêmio diário (baús) */
+function dia() {
+  const c = le(), box = $('.dia-card');
+  const ck = c?.checkin || { dia: 0, ultimo: null }, feitoHoje = ck.ultimo === hoje();
+  const baus = Array.from({ length: 7 }, (_, k) => {
+    const pac = k === 2 || k === 6, st = k < ck.dia ? 'feito' : k === ck.dia && !feitoHoje && c?.depositou ? 'agora' : '';
+    return `<li class="bau ${pac ? 'pac' : 'xp'} ${st}" aria-label="Dia ${k + 1}: ${pac ? 'pacote grátis' : '+50 XP'}${st === 'feito' ? ', resgatado' : st === 'agora' ? ', disponível hoje' : ''}">${pac ? GICO.premio : '<span class="x">XP</span>'}<span aria-hidden="true">D${k + 1}</span></li>`;
+  }).join('');
+  let cta;
+  if (!c) cta = '<button type="button" class="bt verde block entrar">Entrar para jogar</button>';
+  else if (!c.depositou) cta = '<button type="button" class="bt ouro block dep">Depositar e liberar</button>';
+  else if (ck.dia >= 7) cta = '<button type="button" class="bt block" disabled>Sequência completa</button>';
+  else if (premioLivre(c)) cta = `<button type="button" class="bt verde block pega">Resgatar dia ${ck.dia + 1}</button>`;
+  else cta = '<button type="button" class="bt block" disabled>Volte amanhã</button>';
+  box.innerHTML = `<h2 class="tit" id="t-dia">${GICO.premio}Prêmio diário<small>${ck.dia}/7</small></h2>
+    <ol class="baus">${baus}</ol>${cta}`;
+  box.querySelector('.entrar')?.addEventListener('click', () => abreLogin('cadastro'));
+  box.querySelector('.dep')?.addEventListener('click', abreDeposito);
+  box.querySelector('.pega')?.addEventListener('click', async e => { e.currentTarget.disabled = true; await pegaPremio(); });
+}
+
+/* ---------- próximo nível */
+function nivel() {
+  const c = le(), box = $('.nv-card');
+  const xp = Math.round(c?.gasto || 0), { nivel: nv, prog, prox } = nivelDe(xp, n);
+  const premio = (prox?.rewards?.[0]?.label || '').replace(/ em crédito para (packs|pacotes)/, ' em crédito');
+  box.innerHTML = `<h2 class="tit" id="t-nv"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 8v16l-12 6-12-6V8z" fill="#FFC93D" stroke="#041A52" stroke-width="2.2" stroke-linejoin="round"/><path d="m16 9 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#E08A00"/></svg>Seu nível<small>${c ? esc(c.nome) : 'Visitante'}</small></h2>
+    <div class="ar-nv"><span class="lv-esc" aria-hidden="true"><b>${nv}</b></span>
+      <div><p>${prox ? `Nível <b>${nv}</b> → <b>${prox.level}</b>` : 'Último nível'}</p>
+        <div class="barra" role="progressbar" aria-label="XP até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i><em>${xp.toLocaleString('pt-BR')}${prox ? ` / ${prox.xpRequired.toLocaleString('pt-BR')}` : ''} XP</em></div></div></div>
+    ${prox ? `<a class="ar-pr" href="premio.html" style="text-decoration:none">${MOEDA}<div>Prêmio do nível ${prox.level}<b>${esc(premio)}</b></div><span class="money" style="font-size:12.5px;color:var(--tinta-2);text-align:right">faltam<br><span style="color:#fff;font-size:14px">${brl(prox.xpRequired - xp)}</span></span></a>` : ''}`;
+}
+
+/* ---------- prateleira de pacotes */
+function loja() {
+  const c = le();
+  $('.pk-lista').innerHTML = lista.map(o => {
+    const gr = (c?.gratis || []).some(g => g.offerId === o.id && liberado(g, c));
+    return `<a class="pk" href="pacote.html?id=${encodeURIComponent(o.id)}" style="--pc:${corPacote(o.name)}" aria-label="Pacote ${esc(o.name)}, ${brl(o.priceMinor)}">
+      <span class="pk-art">${gr ? '<span class="gr">Grátis</span>' : ''}<img src="${kvImg(o.name)}" alt="" loading="lazy" decoding="async" width="672" height="1014"></span>
+      <span class="pk-tx"><b>${esc(o.name)}</b><span class="rg">Até <span class="money">${brl(o.maxMinor, false)}</span></span>
+        <span class="pr"><strong class="money">${gr ? 'Grátis' : brl(o.priceMinor)}</strong></span></span></a>`;
+  }).join('');
+}
+
+/* ---------- maiores achados (as cartas mais valiosas de todos os pacotes) */
+async function achados() {
+  const todos = (await Promise.all(lista.map(o => pacote(o.id)))).filter(Boolean);
+  const cartas = [];
+  for (const o of todos) {
+    const faixas = o.slots?.[0]?.bands || [];
+    for (const c of o.showcase || []) {
+      const f = faixas.find(b => c.referenceMinor >= b.minMinor && c.referenceMinor <= b.maxMinor);
+      cartas.push({ ...c, faixa: f?.rarity, pac: o.name });
+    }
+  }
+  const vistas = new Set();
+  const top = cartas.sort((a, b) => b.referenceMinor - a.referenceMinor).filter(c => !vistas.has(c.name) && vistas.add(c.name)).slice(0, 6);
+  $('.achados').innerHTML = top.map(c => { const r = RARIDADE[c.faixa];
+    return `<div class="cd${c.faixa ? ` r-${esc(c.faixa)}` : ''}"><span class="im"><img src="${esc(cardImg(c.image, 320))}" alt="${esc(c.name)}" loading="lazy" decoding="async"></span>
+      <span class="nm" title="${esc(c.name)}">${esc(c.name)}</span>
+      <span class="vl"><span class="money">${brl(c.referenceMinor)}</span>${r ? `<span class="chip r-${esc(c.faixa)}"><i></i>${r.nome}</span>` : ''}</span></div>`; }).join('');
+}
+
+addEventListener('rx-conta', () => { destaque(); dia(); nivel(); loja(); });
+destaque(); dia(); nivel(); loja(); achados();
+</script>
+</body>
+</html>
