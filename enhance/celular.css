@@ -198,3 +198,21 @@
 /* Entrar / Criar conta: sem as cartas e o mascote no topo (em todos os tamanhos).
    A faixa .am-top vira a linha do título (conta.css) e, no celular, a área de arrastar a folha. */
 html:not(#_) .modal-box.am .am-top > * { display: none; }
+
+/* ---------- Barra de baixo: itens inativos legíveis (2026-12-20) ----------
+   Antes: ícone e texto cinza #55555F. Na home estática (GitHub Pages) a camada branca da barra
+   (::after, que vem do CSS do build) não existe, e o cinza ficava sobre azul escuro, quase invisível.
+   Agora a barra tem fundo branco próprio, com linha de cima azul-marinho de 3 px, e o inativo é
+   azul-marinho #0A2A9A (contraste 11:1 no branco), na mesma família de cor do item escolhido. */
+@media (max-width: 639px) {
+  html:not(#_) .rp .mobile-nav {
+    background: #fff; box-shadow: inset 0 3px 0 #041A52;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  html:not(#_) .rp .mobile-nav::before,
+  html:not(#_) .rp .mobile-nav::after { display: none; }
+  html:not(#_) .rp .mobile-nav a:not(.on):not([aria-current=page]) {
+    color: #0A2A9A; opacity: 1; font-weight: 700;
+  }
+  html:not(#_) .rp .mobile-nav a:not(.on):not([aria-current=page]):hover { background: #E6ECFF; color: #041A52; }
+}

@@ -28,9 +28,15 @@
   const isApi = url => { try { return new URL(url, location.href).pathname.startsWith('/v1/'); } catch { return false; } };
 
   const fetch0 = window.fetch.bind(window);
+  // Sem API (GitHub Pages): a lista de pacotes vem da cópia em enhance/dados/offers.json,
+  // salva do rasgou.com em 2026-12-20. Só entra quando /v1/offers falha; no localhost a API manda.
+  const COPIA = new URL('dados/offers.json', document.currentScript?.src || location.href).href;
+  const ehLista = (url, init) => { try { return new URL(url, location.href).pathname === '/v1/offers' && !/post|put|patch|delete/i.test(init?.method || 'GET'); } catch { return false; } };
   window.fetch = async (input, init) => {
-    const res = await fetch0(input, init);
     const url = typeof input === 'string' ? input : input?.url;
+    let res;
+    try { res = await fetch0(input, init); } catch (err) { if (!ehLista(url, init)) throw err; }
+    if (ehLista(url, init) && !res?.ok) res = await fetch0(COPIA);
     if (!isApi(url) || !/json/i.test(res.headers.get('content-type') || '')) return res;
     const text = await res.clone().text();
     const novo = trocar(text);
