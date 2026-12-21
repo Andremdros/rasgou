@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Páginas da v3 | Rasgou</title>
+  <link rel="icon" href="../nyzor/mascote/rasguinho.svg" />
+  <link rel="stylesheet" href="../nyzor/fonts/kv.css" />
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("../nyzor/fonts/inter-latin.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      --azul: #0A3FD0;
+      --noite: #041A52;
+      --ceu: #1B54E8;
+      --amarelo: #FFD25A;
+      --papel: #FFFFFF;
+      --tinta: #0B1B3F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--azul);
+      color: var(--papel);
+      line-height: 1.45;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    header img { width: 40px; height: 40px; image-rendering: pixelated; }
+    h1 {
+      font-family: var(--font-kv);
+      font-weight: 400;
+      font-size: clamp(28px, 8vw, 48px);
+      line-height: 1;
+      margin: 0;
+      text-shadow: 3px 3px 0 var(--noite);
+    }
+    h1 span { color: var(--amarelo); }
+    .intro { margin: 8px 0 24px; max-width: 60ch; }
+    .intro a { color: var(--amarelo); }
+    h2 {
+      font-family: var(--font-kv);
+      font-weight: 400;
+      font-size: 20px;
+      margin: 32px 0 4px;
+      text-shadow: 2px 2px 0 var(--noite);
+    }
+    .sobre { margin: 0 0 12px; font-size: 15px; }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    @media (min-width: 640px) { ul { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { ul { grid-template-columns: repeat(3, 1fr); } }
+    li a {
+      display: block;
+      height: 100%;
+      padding: 12px 14px;
+      background: var(--papel);
+      color: var(--tinta);
+      text-decoration: none;
+      border: 3px solid var(--noite);
+      box-shadow: 4px 4px 0 var(--noite);
+    }
+    li a:hover { background: var(--amarelo); }
+    li a:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+    li a:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--noite); }
+    li strong { display: block; font-size: 16px; }
+    li small { display: block; font-size: 13px; color: #3A4A6B; margin-top: 2px; word-break: break-all; }
+    .selo {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--amarelo);
+      color: var(--tinta);
+      padding: 1px 6px;
+      margin-left: 6px;
+      border: 2px solid var(--noite);
+      vertical-align: 2px;
+    }
+    footer { margin-top: 40px; font-size: 13px; opacity: 0.9; }
+    @media (prefers-reduced-motion: reduce) { li a:active { transform: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../nyzor/mascote/rasguinho.svg" alt="" />
+    <h1>Páginas da <span>v3</span></h1>
+  </header>
+  <p class="intro">Todas as telas publicadas da branch <a href="https://github.com/Andremdros/rasgou/tree/v3">v3</a>, num lugar só. Se uma página aparecer desatualizada, recarregue: o GitHub Pages leva até 10 minutos para mostrar a versão nova.</p>
+
+  <h2>Versão de jogo</h2>
+  <p class="sobre">A mais nova: o Rasgou inteiro com interface de jogo de celular.</p>
+  <ul>
+    <li><a href="../game/index.html"><strong>Arena <span class="selo">início</span></strong><small>game/index.html</small></a></li>
+    <li><a href="../game/pacotes.html"><strong>Loja de pacotes</strong><small>game/pacotes.html</small></a></li>
+    <li><a href="../game/pacote.html"><strong>Pacote</strong><small>game/pacote.html</small></a></li>
+    <li><a href="../game/abrir.html"><strong>Abrindo o pacote</strong><small>game/abrir.html</small></a></li>
+    <li><a href="../game/premio.html"><strong>Prêmio diário</strong><small>game/premio.html</small></a></li>
+    <li><a href="../game/inventario.html"><strong>Inventário</strong><small>game/inventario.html</small></a></li>
+  </ul>
+
+  <h2>Versão clean</h2>
+  <p class="sobre">Versão sóbria do site, com as 5 propostas de homepage.</p>
+  <ul>
+    <li><a href="../clean/index.html"><strong>Pacotes <span class="selo">início</span></strong><small>clean/index.html</small></a></li>
+    <li><a href="../clean/pacote.html"><strong>Pacote</strong><small>clean/pacote.html</small></a></li>
+    <li><a href="../clean/abrir.html"><strong>Abrindo o pacote</strong><small>clean/abrir.html</small></a></li>
+    <li><a href="../clean/premio.html"><strong>Prêmio diário</strong><small>clean/premio.html</small></a></li>
+    <li><a href="../clean/inventario.html"><strong>Inventário</strong><small>clean/inventario.html</small></a></li>
+    <li><a href="../clean/homes/index.html"><strong>Comparar as 5 homepages</strong><small>clean/homes/index.html</small></a></li>
+    <li><a href="../clean/homes/1-noite.html"><strong>Homepage 1: Noite azul</strong><small>clean/homes/1-noite.html</small></a></li>
+    <li><a href="../clean/homes/2-papel.html"><strong>Homepage 2: Papel azul <span class="selo">escolhida</span></strong><small>clean/homes/2-papel.html</small></a></li>
+    <li><a href="../clean/homes/3-cartaz.html"><strong>Homepage 3: Cartaz</strong><small>clean/homes/3-cartaz.html</small></a></li>
+    <li><a href="../clean/homes/4-fichario.html"><strong>Homepage 4: Fichário</strong><small>clean/homes/4-fichario.html</small></a></li>
+    <li><a href="../clean/homes/5-duotone.html"><strong>Homepage 5: Azul e amarelo</strong><small>clean/homes/5-duotone.html</small></a></li>
+  </ul>
+
+  <h2>Site atual (pixel art)</h2>
+  <p class="sobre">Cópias estáticas das telas do site, com o leque de cartas na home.</p>
+  <ul>
+    <li><a href="../rasgou-home-estatico.html"><strong>Início <span class="selo">início</span></strong><small>rasgou-home-estatico.html</small></a></li>
+    <li><a href="../pacotes.html"><strong>Pacotes</strong><small>pacotes.html</small></a></li>
+    <li><a href="../pacote.html"><strong>Pacote</strong><small>pacote.html</small></a></li>
+    <li><a href="../arena.html"><strong>Arena</strong><small>arena.html</small></a></li>
+    <li><a href="../evento.html"><strong>Evento</strong><small>evento.html</small></a></li>
+    <li><a href="../pasta.html"><strong>Inventário (Pasta)</strong><small>pasta.html</small></a></li>
+  </ul>
+
+  <h2>Propostas visuais</h2>
+  <p class="sobre">Galerias de estudo: embalagens, cartas, aberturas e artes geradas.</p>
+  <ul>
+    <li><a href="../propostas/index.html"><strong>Propostas de embalagem <span class="selo">galeria</span></strong><small>propostas/index.html</small></a></li>
+    <li><a href="../propostas/3d/index.html"><strong>Embalagens 3D</strong><small>propostas/3d/index.html</small></a></li>
+    <li><a href="../propostas/pixel/index.html"><strong>Embalagens pixel</strong><small>propostas/pixel/index.html</small></a></li>
+    <li><a href="../propostas/vfx/index.html"><strong>Aberturas de pacote</strong><small>propostas/vfx/index.html</small></a></li>
+    <li><a href="../propostas/carta/index.html"><strong>Carta holo</strong><small>propostas/carta/index.html</small></a></li>
+    <li><a href="../propostas/carta/pacote.html"><strong>Pacote prata</strong><small>propostas/carta/pacote.html</small></a></li>
+    <li><a href="../propostas/carta/abertura.html"><strong>Abertura do pacote</strong><small>propostas/carta/abertura.html</small></a></li>
+    <li><a href="../propostas/fonte-kv.html"><strong>Fonte do KV: Bungee</strong><small>propostas/fonte-kv.html</small></a></li>
+    <li><a href="../propostas/assets-ia/02-cartas/index.html"><strong>Lote 02: arte das cartas</strong><small>propostas/assets-ia/02-cartas/</small></a></li>
+    <li><a href="../propostas/assets-ia/03-cartas-holo/index.html"><strong>Lote 03: cartas holográficas</strong><small>propostas/assets-ia/03-cartas-holo/</small></a></li>
+    <li><a href="../propostas/assets-ia/05-mockup-mewtwo/index.html"><strong>Lote 05: storyboard Dobra</strong><small>propostas/assets-ia/05-mockup-mewtwo/</small></a></li>
+    <li><a href="../propostas/assets-ia/06-hero/index.html"><strong>Lote 06: hero do celular</strong><small>propostas/assets-ia/06-hero/</small></a></li>
+  </ul>
+
+  <footer>Rasgou · branch v3 · páginas internas de trabalho, fora dos buscadores.</footer>
+</main>
+</body>
+</html>
