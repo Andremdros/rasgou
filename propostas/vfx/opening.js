@@ -16,6 +16,17 @@ const $ = id => document.getElementById(id);
 const asked = new URLSearchParams(location.search).get('pack');
 const PACK = getPack(asked || DEFAULT_PACK) || getPack(DEFAULT_PACK);
 if (asked && PACK.id !== asked && PACK.id !== `3d-${asked}`) console.warn(`[abertura] pacote "${asked}" não existe; abrindo o prata.`);
+
+// Versão holo: ?arte=<webp do pacote>&cor=<cor do nível> troca o KV pixel pela arte 3D metálica do site.
+const ARTE = new URLSearchParams(location.search).get('arte'), COR = new URLSearchParams(location.search).get('cor');
+if (ARTE && /^\/enhance\/packs-kv\/[\w-]+\.webp$/.test(ARTE)) {
+  PACK.build = async () => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 1536;
+    const img = await loadImage(ARTE); const k = Math.min(c.width / img.width, c.height / img.height);
+    const w = img.width * k, h = img.height * k; c.getContext('2d').drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h); return c;
+  };
+  if (COR && /^#[0-9a-f]{6}$/i.test(COR)) Object.assign(PACK, { glow: COR, sparks: ['#FFFFFF', COR, '#FFFFFF', COR], shape: 'stars' });
+}
 const PAL = paletteOf(PACK);
 // ?nome=<pacote do site>: o KV é um dos desenhos, mas o título mostra o nome do pacote que abriu o "Testar grátis".
 const nomeSite = new URLSearchParams(location.search).get('nome');

@@ -1,0 +1,369 @@
+/* =====================================================================
+   Rasgou · versão METAL HOLOGRÁFICO
+   - Fundo: arena 3D com cartas-surpresa flutuando (enhance/holo/arena*.webp).
+   - Pacotes: alumínio 3D por nível (enhance/packs-kv/*.webp); nomes e níveis em enhance/holo.js.
+   - Fontes: Luckiest Guy (títulos), Lexend (textos), Bungee (rótulos e preços).
+   - Blocos "gordinhos": cantos arredondados, luz em cima, degrau escuro embaixo.
+   Este arquivo vem por último e manda no visual; os outros enhance/*.css ficam só pelo
+   comportamento (pacotes KV, fileira de pacotes, painel do pacote).
+   ===================================================================== */
+@font-face { font-family: "Luckiest"; src: url(../nyzor/fonts/luckiest-guy.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 500; src: url(../nyzor/fonts/lexend-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 600; src: url(../nyzor/fonts/lexend-600.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 700; src: url(../nyzor/fonts/lexend-700.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 800; src: url(../nyzor/fonts/lexend-800.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Bungee"; src: url(../nyzor/fonts/bungee.woff2) format("woff2"); font-display: swap; }
+
+html:root {
+  --h-ink: #F4F5FA; --h-soft: #B4AFD6; --h-dim: #8C86B4;
+  --h-bg: #07051A; --h-panel: #15132E; --h-panel2: #1D1A3D; --h-edge: #ffffff16; --h-deep: #05040E;
+  --h-blue: #4D7CFF; --h-blue2: #2B4FE0; --h-blue-e: #15297A;
+  --h-gold: #FFD23F; --h-gold2: #F5B800; --h-gold-e: #9A6A00;
+  --h-pink: #FF4FA3; --h-mint: #3DDC84; --h-sky: #2FA8FF; --h-violet: #A46BFF;
+  --h-title: "Luckiest", "Lexend", sans-serif; --h-text: "Lexend", system-ui, sans-serif; --h-label: "Bungee", "Lexend", sans-serif;
+  --display: var(--h-title); --sans: var(--h-text); --body: var(--h-text);
+  --h-r: 22px;
+  color-scheme: dark;
+}
+html:not(#_) body { background: var(--h-bg) url(holo/arena-centro.webp) center top / cover fixed; color: var(--h-ink); font-family: var(--h-text); }
+html:not(#_) body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #07051A55 0%, #07051Acc 55%, #07051Af2 100%); }
+html:not(#_) #app { position: relative; z-index: 1; }
+html:not(#_) .rp, html:not(#_) .hm, html:not(#_) main, html:not(#_) .pd { background: transparent !important; }
+/* céus pixel do build ficam de fora */
+html:not(#_) :is(.px-sky, .pg-sky, .hx-bg, .ft-sky) { display: none !important; }
+
+/* tipografia */
+html:not(#_) :is(h1, h2, h3, .hx-title, .wordmark, .ft-word) { font-family: var(--h-title); font-weight: 400; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 4px 0 #000a; }
+html:not(#_) :is(p, li, span, a, button, small, label, input, summary, dd, dt) { font-family: inherit; }
+html:not(#_) body, html:not(#_) .rp { font-family: var(--h-text); letter-spacing: 0; }
+html:not(#_) .money { font-family: var(--h-label); letter-spacing: .01em; }
+
+/* ---------- botões gordinhos ---------- */
+html:not(#_) .btn { --b1: #7FA0FF; --b2: var(--h-blue); --b3: #3A63F0; --be: var(--h-blue-e); --bt: #fff;
+  border: 0; border-radius: 18px; padding: 0 24px; min-height: 50px; font: 800 16px/1 var(--h-text); letter-spacing: 0; color: var(--bt);
+  background: linear-gradient(180deg, var(--b1), var(--b2) 52%, var(--b3)); clip-path: none !important;
+  box-shadow: inset 0 2px 0 #ffffff66, inset 0 -3px 0 #0002, 0 6px 0 var(--be), 0 16px 28px -12px color-mix(in srgb, var(--b2) 80%, transparent);
+  transition: translate .12s ease, box-shadow .12s ease, filter .15s; translate: 0 0; }
+html:not(#_) .btn:hover { filter: brightness(1.06); }
+html:not(#_) .btn:active { translate: 0 4px; box-shadow: inset 0 2px 0 #ffffff66, 0 2px 0 var(--be); }
+html:not(#_) .btn:is(.white, .cyan) { --b1: #fff; --b2: #F0F2F8; --b3: #DDE1EC; --be: #7F86A0; --bt: #0E1020; }
+html:not(#_) .btn.primary { --b1: #FFE680; --b2: var(--h-gold); --b3: var(--h-gold2); --be: var(--h-gold-e); --bt: #3A2600; }
+html:not(#_) .btn.sm { min-height: 42px; padding: 0 16px; border-radius: 14px; font-size: 14px; box-shadow: inset 0 2px 0 #ffffff66, 0 4px 0 var(--be); }
+html:not(#_) .btn.lg { min-height: 58px; font-size: 18px; padding: 0 28px; }
+
+/* ---------- faixa de drops ---------- */
+html:not(#_) .header__live-drops, html:not(#_) .live-drops { background: #0B0920cc !important; border-bottom: 1px solid var(--h-edge); backdrop-filter: blur(8px); }
+html:not(#_) .live-drops__online-title, html:not(#_) .live-drops__online-value { color: var(--h-soft) !important; font-family: var(--h-text) !important; }
+
+/* ---------- cabeçalho ---------- */
+html:not(#_) .header { background: #0A0820b3 !important; backdrop-filter: blur(14px); border-bottom: 1px solid var(--h-edge); box-shadow: none !important; }
+html:not(#_) .header::after { content: none !important; }
+html:not(#_) .header .wordmark { font-size: 28px; color: #fff; }
+html:not(#_) :is(.header .nav, .mobile-nav) { background: #ffffff0a !important; border-radius: 18px !important; padding: 5px !important; box-shadow: inset 0 0 0 1.5px var(--h-edge) !important; clip-path: none !important; }
+html:not(#_) :is(.header .nav, .mobile-nav)::before, html:not(#_) :is(.header .nav, .mobile-nav)::after { content: none !important; }
+html:not(#_) :is(.header .nav, .mobile-nav) a { font: 700 15px var(--h-text) !important; color: var(--h-soft) !important; border-radius: 13px !important; padding: 9px 16px !important; }
+html:not(#_) :is(.header .nav, .mobile-nav) a:hover { background: #ffffff10 !important; color: #fff !important; }
+html:not(#_) :is(.header .nav, .mobile-nav) :is(a.on, a[aria-current=page]) { color: #fff !important; background: linear-gradient(180deg, #6F95FF, var(--h-blue)) !important; box-shadow: inset 0 2px 0 #ffffff55, 0 4px 0 var(--h-blue-e) !important; }
+html:not(#_) .mobile-nav { background: #0A0820f5 !important; backdrop-filter: blur(14px); }
+html:not(#_) .mobile-nav a { font-size: 11px !important; }
+
+/* ---------- início: hero ---------- */
+html:not(#_) .hx { background: url(holo/arena.webp) center / cover !important; border-radius: 0; }
+html:not(#_) .hx::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(90deg, #07051Aee 0%, #07051Aa8 38%, transparent 62%), linear-gradient(0deg, #07051A 0%, transparent 30%); }
+html:not(#_) .hx > * { position: relative; z-index: 1; }
+html:not(#_) .hx-title { font-size: clamp(48px, 6vw, 86px) !important; line-height: .98 !important; color: #fff !important; }
+html:not(#_) .hx-title > span { color: var(--h-gold) !important; -webkit-text-fill-color: var(--h-gold) !important; background: none !important; text-shadow: 0 5px 0 var(--h-gold-e), 0 0 30px #FFD23F55 !important; }
+html:not(#_) .hx-sub { font: 600 18px/1.55 var(--h-text) !important; color: #CFC9EE !important; max-width: 520px; }
+html:not(#_) .hx-sub::after { content: " Cada nível de pacote aumenta as chances de cartas raras, mas nenhuma raridade é garantida."; color: var(--h-gold); }
+html:not(#_) .hx-dots, html:not(#_) .hx-nav { filter: none; }
+
+/* ---------- seções ---------- */
+html:not(#_) .sec, html:not(#_) .cz, html:not(#_) .hw, html:not(#_) .fc { background: transparent !important; }
+html:not(#_) :is(.sec, .cz, .hw) h2 { font-size: clamp(30px, 3.4vw, 46px); color: #fff; }
+html:not(#_) :is(.sx-head, .cz-copy, .hw) p { color: var(--h-soft); font-weight: 500; }
+
+/* cartões de pacote (Início, /packs, mesas) */
+html:not(#_) .ps-grid { gap: 18px; }
+html:not(#_) .ps-grid .ps-item { --tc: var(--h-violet); border-radius: 26px !important; padding: 14px 14px 16px !important; clip-path: none !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 30%, #15132E), #0E0C22 72%) !important;
+  box-shadow: inset 0 1px 0 #ffffff22, 0 0 0 1.5px color-mix(in srgb, var(--tc) 50%, transparent), 0 0 34px -12px var(--tc), 0 6px 0 var(--h-deep) !important;
+  transition: translate .2s ease, box-shadow .2s ease; }
+html:not(#_) .ps-grid .ps-item:hover { translate: 0 -4px; box-shadow: inset 0 1px 0 #ffffff33, 0 0 0 2px var(--tc), 0 0 44px -8px var(--tc), 0 10px 0 var(--h-deep) !important; }
+html:not(#_) .ps-grid .ps-item .ps-name { font: 400 26px/1 var(--h-title) !important; letter-spacing: .02em; text-transform: uppercase; color: #fff !important; text-shadow: 0 3px 0 #000a; }
+html:not(#_) .ps-grid .ps-item .ps-tier { font: 600 13px var(--h-text) !important; color: var(--h-soft) !important; }
+html:not(#_) .ps-grid .ps-item .ps-tier .money { color: #fff; }
+html:not(#_) .ps-grid .ps-item .ps-price { font: 400 15px var(--h-label) !important; color: #fff !important; border-radius: 14px !important; clip-path: none !important;
+  background: linear-gradient(180deg, #7FA0FF, var(--h-blue) 52%, #3A63F0) !important; box-shadow: inset 0 2px 0 #ffffff66, 0 4px 0 var(--h-blue-e) !important; }
+/* selo do nível (texto vem de data-holo-tier, posto pelo holo.js) */
+html:not(#_) .ps-name[data-holo-tier]::after { content: attr(data-holo-tier); display: block; width: max-content; margin: 8px auto 0; padding: 5px 10px 4px; border-radius: 999px;
+  font: 400 11px/1 var(--h-label); letter-spacing: .03em; color: #fff; text-shadow: none; text-transform: uppercase;
+  background: color-mix(in srgb, var(--tc, #A46BFF) 32%, transparent); box-shadow: inset 0 0 0 1.5px var(--tc, #A46BFF); }
+
+/* Arena (início) e Como funciona */
+html:not(#_) .cz-in, html:not(#_) .hw-step, html:not(#_) .fc-box { border-radius: 28px !important; clip-path: none !important;
+  background: linear-gradient(180deg, #1B1838e6, #0F0D24e6) !important; box-shadow: inset 0 1px 0 #ffffff1f, 0 0 0 1.5px var(--h-edge), 0 8px 0 var(--h-deep) !important; }
+html:not(#_) .cz-floor { background: radial-gradient(closest-side, #4D7CFF55, transparent) !important; clip-path: none !important; }
+html:not(#_) .hw-n { font-family: var(--h-label) !important; color: var(--h-gold) !important; }
+
+/* rodapé */
+html:not(#_) .footer { background: #07051Ae6 !important; border-top: 1px solid var(--h-edge); }
+html:not(#_) .footer :is(a, span, p) { color: var(--h-soft) !important; }
+html:not(#_) .footer .ft-word { color: #fff !important; }
+
+/* ---------- página do pacote: painel em blocos encaixados ---------- */
+html.rx-pd:not(#_) .pd-buy { --pk2: #2A0C78; --soft: var(--h-soft); --blk: transparent; --well: #ffffff0a;
+  font-family: var(--h-text) !important; padding: 10px !important; gap: 9px !important; border-radius: 30px !important; clip-path: none !important;
+  background: linear-gradient(180deg, #17152F, #0F0D22) !important; box-shadow: inset 0 1px 0 #ffffff1c, 0 0 0 1.5px var(--h-edge), 0 30px 60px -20px #000, 0 8px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-buy * { clip-path: none !important; }
+html.rx-pd:not(#_) .pd-buy h1 { font: 400 clamp(38px, 3.6vw, 54px)/1 var(--h-title) !important; letter-spacing: .02em; color: #fff; text-shadow: 0 4px 0 #000a;
+  padding: 18px 18px 4px !important; border-radius: 22px 22px 0 0 !important; background: linear-gradient(180deg, #24214A, #1C1A3C) !important; }
+html.rx-pd:not(#_) .pd-buy h1::after { content: "1 CARTA FÍSICA" !important; font: 400 12px/1 var(--h-label) !important; padding: 8px 12px 7px !important; border-radius: 12px; color: #3A2600 !important; background: var(--h-gold) !important; box-shadow: 0 3px 0 var(--h-gold-e); text-shadow: none; }
+html.rx-pd:not(#_) .pd-buy .pd-range { font: 600 15px/1.5 var(--h-text) !important; color: var(--h-soft) !important; padding: 6px 18px 18px !important; margin-top: -9px !important;
+  border-radius: 0 0 22px 22px !important; background: #1C1A3C !important; box-shadow: inset 0 -5px 0 #0004, 0 4px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-range b { font: 700 15px var(--h-text) !important; color: #fff !important; }
+html.rx-pd:not(#_) .pd-buy .pd-range::after { content: "O nível do pacote muda as chances de cada raridade. Nenhuma raridade é garantida."; display: block; margin-top: 6px; color: var(--h-gold); font-weight: 700; font-size: 12px; letter-spacing: -.005em; }
+html.rx-pd:not(#_) .pd-buy .pd-odds { gap: 9px !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd { border-radius: 20px !important; padding: 12px 14px 14px !important; min-height: 0 !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--r, #888) 16%, #24214A), #1A1836 80%) !important;
+  box-shadow: inset 0 1.5px 0 #ffffff1f, inset 0 -4px 0 #0004, 0 4px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd b { font: 400 30px/1 var(--h-title) !important; letter-spacing: .02em; color: color-mix(in srgb, var(--r, #fff) 80%, #fff) !important; text-shadow: 0 3px 0 #0008 !important; top: 12px !important; right: 14px !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd-range { font: 600 13px/1.4 var(--h-text) !important; color: var(--h-soft) !important; padding-right: 0 !important; margin-top: 30px; }
+html.rx-pd:not(#_) .pd-buy .pd-odd[data-holo-rarity]::before { content: attr(data-holo-rarity); position: absolute; top: 15px; left: 46px; font: 800 15px var(--h-text); color: #fff; }
+html.rx-pd:not(#_) .pd-buy .pd-gem { width: 24px !important; height: 24px !important; border-radius: 7px !important; box-shadow: inset -3px -3px 0 #0003, 0 0 14px var(--r) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd-meter { height: 12px !important; border-radius: 8px !important; background: #0007 !important; box-shadow: inset 0 2px 0 #0006 !important; overflow: hidden; }
+html.rx-pd:not(#_) .pd-buy .pd-odd-meter i { border-radius: 8px !important; background: linear-gradient(180deg, color-mix(in srgb, var(--r) 55%, #fff), var(--r) 60%) !important; box-shadow: inset 0 -2px 0 #0003 !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.rx-top { background: linear-gradient(100deg, color-mix(in srgb, var(--r) 42%, #24214A), color-mix(in srgb, var(--r) 14%, #1A1836) 70%) !important;
+  box-shadow: inset 0 1.5px 0 #ffffff2a, inset 0 0 0 2px color-mix(in srgb, var(--r) 60%, transparent), inset 0 -4px 0 #0004, 0 4px 0 var(--h-deep), 0 0 30px -6px var(--r) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.rx-top b { font-size: 42px !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.rx-top .pd-odd-range { color: #fff !important; padding-right: 0 !important; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.rx-top .pd-odd-range::after { font: 400 11px/1 var(--h-label) !important; padding: 6px 10px 5px !important; border-radius: 999px; background: #fff !important; color: #0E1020 !important; box-shadow: 0 3px 0 #7F86A0; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.r-legendary:not(.rx-top) { background: linear-gradient(160deg, #4A3A10, #2A2410 60%, #1A1836) !important; box-shadow: inset 0 1.5px 0 #FFE68055, inset 0 0 0 2px #FFD23F66, inset 0 -4px 0 #0005, 0 4px 0 var(--h-deep), 0 0 26px -8px #FFD23F !important; }
+html.rx-pd:not(#_) .pd-buy .pd-qty { gap: 6px !important; padding: 6px !important; border-radius: 18px !important; background: #ffffff08 !important; box-shadow: 0 4px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-qty button { height: 44px !important; border-radius: 13px !important; font: 400 16px var(--h-label) !important; color: var(--h-soft) !important; background: #ffffff0a !important; box-shadow: inset 0 -3px 0 #0005 !important; }
+html.rx-pd:not(#_) .pd-buy .pd-qty button:is([aria-pressed=true], [aria-checked=true], .on) { color: #3A2600 !important; background: linear-gradient(180deg, #FFE680, var(--h-gold)) !important; box-shadow: inset 0 2px 0 #fff8, 0 4px 0 var(--h-gold-e) !important; }
+html.rx-pd:not(#_) .pd-buy .btn.white { min-height: 64px !important; border-radius: 20px !important; font: 800 19px var(--h-text) !important; color: #0E1020 !important;
+  background: linear-gradient(180deg, #fff, #E3E6F0) !important; box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 #C5CAD8, 0 5px 0 #6E7488 !important; }
+html.rx-pd:not(#_) .pd-buy .btn.white .money { font: 400 24px var(--h-title) !important; letter-spacing: .03em; padding: 10px 14px 8px !important; border-radius: 14px !important; color: #3A2600 !important;
+  background: linear-gradient(180deg, #FFE680, var(--h-gold)) !important; box-shadow: inset 0 2px 0 #fff9, 0 4px 0 var(--h-gold-e) !important; }
+html.rx-pd:not(#_) .pd-buy :is(.pd-demo, .pd-sub, .block) { border-radius: 20px !important; font: 800 16px var(--h-text) !important; color: #fff !important; background: #1E1B3E !important; box-shadow: inset 0 1.5px 0 #ffffff14, 0 4px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-note { font: 600 12.5px/1.45 var(--h-text) !important; color: var(--h-soft) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-note a { color: #8FB0FF !important; }
+/* seções de baixo da página do pacote */
+html.rx-pd:not(#_) .pd-sec { background: transparent !important; }
+html.rx-pd:not(#_) .pd-sec h2 { color: #fff; }
+html.rx-pd:not(#_) :is(.pd-faq, .pd-card) { border-radius: 20px !important; clip-path: none !important; background: #15132Ee6 !important; box-shadow: inset 0 1px 0 #ffffff14, 0 4px 0 var(--h-deep) !important; }
+html.rx-pd:not(#_) .pd-faq summary { font: 700 16px var(--h-text) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-range[data-holo-tier]::before { content: attr(data-holo-tier); display: table; margin: 0 0 8px; padding: 5px 10px 4px; border-radius: 999px;
+  font: 400 11px/1 var(--h-label); color: #fff; text-transform: uppercase; background: color-mix(in srgb, var(--tc, #A46BFF) 32%, transparent); box-shadow: inset 0 0 0 1.5px var(--tc, #A46BFF); }
+html.rx-pd:not(#_) .pd-buy .pd-range[data-holo-tier] { display: block; }
+
+/* sem a textura pontilhada (pixel) atrás do painel e das listas */
+html.rx-pd:not(#_) .pd-buy::before, html.rx-pd:not(#_) .pd-buy::after { content: none !important; background: none !important; }
+html:not(#_) :is(.cz-floor, .ar-floor) { background-image: none !important; }
+/* início: fundo do hero é o da página (arena), sem caixa */
+html:not(#_) .hx { background: transparent !important; }
+html:not(#_) .hx::before { background: linear-gradient(90deg, #07051Acc 0%, #07051A80 40%, transparent 65%) !important; }
+html:not(#_) body { background-image: url(holo/arena.webp); }
+/* azul "Conhecer a Arena" primeiro, branco "Abrir um pacote" depois */
+html:not(#_) .hx-cta > .btn:first-child { order: 2; --b1: #fff; --b2: #F0F2F8; --b3: #DDE1EC; --be: #7F86A0; --bt: #0E1020; }
+html:not(#_) .hx-cta > .btn:not(:first-child) { --b1: #7FA0FF; --b2: var(--h-blue); --b3: #3A63F0; --be: var(--h-blue-e); --bt: #fff; }
+html.rx-pd:not(#_) .pd-buy .pd-odd.rx-top .pd-odd-range { margin-top: 34px; padding-left: 0 !important; }
+/* celular: nas chances pequenas o % fica numa linha só dele, embaixo do nome (não encavala) */
+@media (max-width: 640px) {
+  html.rx-pd:not(#_) .pd-buy .pd-odd:not(.rx-top) b { position: absolute !important; top: 42px !important; left: 14px !important; right: auto !important; font-size: 28px !important; }
+  html.rx-pd:not(#_) .pd-buy .pd-odd:not(.rx-top) .pd-odd-range { margin-top: 64px; font-size: 12px !important; }
+  html.rx-pd:not(#_) .pd-buy .pd-odd[data-holo-rarity]::before { left: 44px; font-size: 14px; }
+}
+/* cartão de pacote: o pacote cabe dentro do cartão (antes vazava 14px pela direita) e mantém a proporção da arte */
+html:not(#_) .ps-grid .ps-item { box-sizing: border-box; }
+html:not(#_) .ps-grid .ps-item > .ps-pack { width: 100% !important; box-sizing: border-box; padding: 6px 4px 14px !important; }
+html:not(#_) .ps-grid .ps-item .ps-pack :is(.ps-body, .ps-top, .ps-cards) { width: 100%; }
+html:not(#_) .ps-grid .ps-item .ps-pack .pouch.rx-kv { width: 100% !important; height: auto !important; aspect-ratio: 896 / 1352; margin-inline: auto; }
+html:not(#_) .ps-grid .ps-item .ps-pack .ps-body { transform: none; }
+html:not(#_) .ps-grid .ps-item .ps-name { margin-top: 2px !important; }
+html:not(#_) .ps-grid .ps-item .ps-price { margin-top: 12px !important; }
+/* rodapé: sem o céu pixel, o espaço de 200px em cima do mascote sobrava */
+html:not(#_) .ft-hero { padding: clamp(48px, 6vw, 80px) var(--pad, 24px) clamp(36px, 4vw, 56px) !important; }
+html:not(#_) .ft-mascot { width: clamp(110px, 11vw, 150px) !important; height: clamp(110px, 11vw, 150px) !important; }
+html:not(#_) .footer { padding-bottom: 32px; }
+@media (max-width: 760px) { html:not(#_) .footer { padding-bottom: 120px; } }
+/* celular: grade de pacotes ocupa a largura toda, 2 colunas iguais com vão pequeno */
+@media (max-width: 640px) {
+  html:not(#_) .ps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 12px !important; justify-content: stretch; }
+  html:not(#_) .ps-grid .ps-item { width: 100% !important; padding: 10px 10px 14px !important; border-radius: 22px !important; }
+  html:not(#_) .ps-grid .ps-item .ps-name { font-size: 22px !important; }
+  html:not(#_) .ps-grid .ps-item .ps-price { margin-top: 10px !important; }
+}
+/* Arena do início: cartão alinhado com as bordas das outras seções e menos vazio em cima/embaixo */
+html:not(#_) .cz-in { box-sizing: border-box; width: min(100% - 2 * var(--pad, 24px), 1480px) !important; margin-inline: auto !important; padding: 56px 48px !important; }
+@media (max-width: 760px) { html:not(#_) .cz-in { width: calc(100% - 32px) !important; padding: 28px 20px !important; } }
+/* modal "Ver todas as cartas" e botão no tema escuro */
+html:not(#_) :is(.rx-all-btn) { border-radius: 16px; clip-path: none; font: 700 14px "Lexend", sans-serif; box-shadow: inset 0 -4px 0 #C5CAD8, 0 4px 0 #05040E; }
+html:not(#_) .rx-reel-card b { font: 700 12px/1.35 "Lexend", sans-serif !important; }
+html:not(#_) .rx-reel-card .money { font: 400 12px/1.2 "Bungee", sans-serif !important; }
+@media (max-width: 640px) { html:not(#_) main > .pk { padding-inline: 0 !important; } }
+html:not(#_) .rx-all-panel { background: #15132E !important; box-shadow: inset 0 1px 0 #ffffff1c, 0 0 0 1.5px #ffffff16, 0 30px 60px -20px #000; }
+/* grade de pacotes: cartões mais largos e mais próximos (colunas iguais em vez de largura fixa + espaço sobrando) */
+@media (min-width: 641px) {
+  html:not(#_) .ps-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 28px; justify-content: stretch; }
+  html:not(#_) .ps-grid .ps-item { width: 100% !important; }
+}
+@media (min-width: 641px) and (max-width: 1180px) { html:not(#_) .ps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 641px) and (max-width: 940px) { html:not(#_) .ps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; } }
+/* ---------- painel do pacote: gráfico de rosca das chances (holo.js monta .hc; os blocos .pd-odds ficam só para leitura) ---------- */
+html.rx-pd:not(#_) .pd-buy .pd-odd { position: absolute !important; left: 0; top: 0; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; overflow: hidden; opacity: 0; pointer-events: none; clip-path: inset(50%) !important; }
+html.rx-pd:not(#_) .pd-buy .hc { order: 4; }
+html:not(#_) .hc { grid-column: 1 / -1; display: grid; gap: 14px; padding: 18px 18px 16px; border-radius: 22px;
+  background: linear-gradient(180deg, #221F46, #1A1836); box-shadow: inset 0 1.5px 0 #ffffff1c, inset 0 -4px 0 #0004, 0 4px 0 var(--h-deep); }
+html:not(#_) .hc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+html:not(#_) .hc-head b { font: 800 16px var(--h-text); color: #fff; }
+html:not(#_) .hc-head span { font: 600 13px var(--h-text); color: var(--h-dim); }
+html:not(#_) .hc-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 18px; align-items: center; }
+html:not(#_) .hc-ring { position: relative; width: 168px; aspect-ratio: 1; }
+html:not(#_) .hc-ring svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+html:not(#_) .hc-track { fill: none; stroke: #0006; stroke-width: 13; }
+html:not(#_) .hc-seg { fill: none; stroke-width: 13; stroke-linecap: butt; transition: stroke-dasharray .6s cubic-bezier(.2,.8,.2,1), stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1), opacity .2s, stroke-width .2s; }
+html:not(#_) .hc-seg.top { stroke-width: 16; filter: drop-shadow(0 0 4px var(--r, #fff)); }
+html:not(#_) .hc-seg.dim { opacity: .25; }
+html:not(#_) .hc-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; }
+html:not(#_) .hc-mid b { font: 400 34px/1 var(--h-title); letter-spacing: .02em; color: color-mix(in srgb, var(--r) 75%, #fff); text-shadow: 0 3px 0 #0008; }
+html:not(#_) .hc-mid span { font: 800 15px/1.1 var(--h-text); color: #fff; }
+html:not(#_) .hc-mid small { font: 400 9px/1 var(--h-label); letter-spacing: .04em; color: var(--h-dim); text-transform: uppercase; margin-top: 3px; }
+html:not(#_) .hc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+html:not(#_) .hc-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-areas: "i n p" "i r r" "i bar bar"; column-gap: 9px; row-gap: 3px;
+  padding: 8px 10px; border-radius: 14px; background: #ffffff07; transition: background .2s; cursor: default; }
+html:not(#_) .hc-list li:hover { background: #ffffff10; }
+html:not(#_) .hc-list li.top { background: color-mix(in srgb, var(--r) 18%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--r) 55%, transparent); }
+html:not(#_) .hc-list li > i { grid-area: i; align-self: start; margin-top: 3px; width: 12px; height: 12px; border-radius: 4px; rotate: 45deg; background: var(--r); box-shadow: 0 0 8px var(--r); }
+html:not(#_) .hc-n { grid-area: n; font: 800 14px/1.2 var(--h-text); color: #fff; display: flex; align-items: center; gap: 7px; min-width: 0; }
+html:not(#_) .hc-n em { font: 400 9px/1 var(--h-label); font-style: normal; letter-spacing: .03em; text-transform: uppercase; padding: 4px 6px 3px; border-radius: 999px; background: #fff; color: #0E1020; white-space: nowrap; }
+html:not(#_) .hc-list li > b { grid-area: p; font: 400 20px/1 var(--h-title); letter-spacing: .02em; color: color-mix(in srgb, var(--r) 80%, #fff); text-shadow: 0 2px 0 #0008; }
+html:not(#_) .hc-list li > small { grid-area: r; font: 600 12px/1.2 var(--h-text); color: var(--h-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(#_) .hc-bar { grid-area: bar; height: 5px; border-radius: 4px; background: #0006; overflow: hidden; }
+html:not(#_) .hc-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--r); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+@media (max-width: 1100px) and (min-width: 761px), (max-width: 420px) {
+  html:not(#_) .hc-body { grid-template-columns: 1fr; justify-items: center; }
+  html:not(#_) .hc-list { width: 100%; }
+}
+html:not(#_) .hc-head span { white-space: nowrap; }
+@media (max-width: 420px) { html:not(#_) .hc-head b { font-size: 15px; } html:not(#_) .hc-ring { width: 150px; } }
+/* página do pacote: topo do painel na altura do "← Pacotes" (computador) */
+@media (min-width: 961px) { html.rx-pd:not(#_) .pd-buy { margin-top: -24px !important; } }
+/* ordem do painel: nome e faixa → quantidade e "Abrir por" → nota → gráfico das chances */
+html.rx-pd:not(#_) .pd-buy .pd-qty { order: 3 !important; }
+html.rx-pd:not(#_) .pd-buy :is(.btn.white, .pd-sub, .pd-demo) { order: 4 !important; }
+html.rx-pd:not(#_) .pd-buy .pd-note { order: 7 !important; }
+html.rx-pd:not(#_) .pd-buy .hc { order: 6 !important; }
+/* nota da revenda: o texto ocupa a largura toda e o link fica à direita, só do tamanho dele */
+html.rx-pd:not(#_) .pd-buy .pd-note { grid-template-columns: minmax(0, 1fr) auto !important; gap: 16px !important; padding: 12px 14px !important; }
+html.rx-pd:not(#_) .pd-buy .pd-note::before { display: none !important; }
+html.rx-pd:not(#_) .pd-buy .pd-note a { padding-left: 0 !important; white-space: nowrap; }
+@media (max-width: 420px) { html.rx-pd:not(#_) .pd-buy .pd-note { grid-template-columns: 1fr !important; gap: 8px !important; } }
+/* gráfico: título em 2 linhas na coluna da rosca; a lista começa na altura do título */
+@media not ((max-width: 1100px) and (min-width: 761px)) {
+  @media (min-width: 421px) {
+    html:not(#_) .hc { grid-template-columns: 168px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 18px; row-gap: 10px; }
+    html:not(#_) .hc-body { display: contents; }
+    html:not(#_) .hc-head { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 4px; }
+    html:not(#_) .hc-head b { font-size: 18px; line-height: 1.2; }
+    html:not(#_) .hc-ring { grid-column: 1; grid-row: 2; align-self: center; }
+    html:not(#_) .hc-list { grid-column: 2; grid-row: 1 / 3; }
+  }
+}
+/* página do pacote (computador): topo mais largo, com menos margem nas laterais, e painel de info mais largo */
+@media (min-width: 961px) {
+  html.rx-pd:not(#_) :is(.pd-back, .pd-top) { --pdw: min(calc(100vw - 96px), 1480px); width: var(--pdw) !important; max-width: none !important; margin-left: calc(50% - var(--pdw) / 2) !important; box-sizing: border-box; }
+  html.rx-pd:not(#_) .pd-back { display: flex; width: var(--pdw) !important; }
+  html.rx-pd:not(#_) .pd-top { grid-template-columns: minmax(0, 1fr) minmax(420px, min(700px, 49vw)) !important; }
+}
+/* selo do nível ao lado do nome do pacote (sai de baixo do nome) */
+html.rx-pd:not(#_) .pd-buy .pd-range[data-holo-tier]::before { content: none !important; display: none !important; }
+html.rx-pd:not(#_) .pd-buy h1 { justify-content: flex-start !important; flex-wrap: wrap; row-gap: 8px; }
+html.rx-pd:not(#_) .pd-buy h1[data-holo-tier]::before { content: attr(data-holo-tier); order: 1; flex: none; align-self: center; padding: 6px 10px 5px; border-radius: 999px;
+  font: 400 12px/1 var(--h-label); letter-spacing: .03em; color: #fff; text-shadow: none; text-transform: uppercase;
+  background: color-mix(in srgb, var(--tc, #A46BFF) 32%, transparent); box-shadow: inset 0 0 0 1.5px var(--tc, #A46BFF); translate: 0 -.1em; }
+html.rx-pd:not(#_) .pd-buy h1::after { order: 2; margin-left: auto; }
+html.rx-pd:not(#_) .pd-buy .pd-range { padding-top: 10px !important; }
+@media (max-width: 640px) { html.rx-pd:not(#_) .pd-buy h1::after { margin-left: 0; flex-basis: auto; } html.rx-pd:not(#_) .pd-buy h1 { column-gap: 10px; } }
+/* "Abrir várias": botão no canto de baixo à direita do bloco do nome; a quantidade só aparece depois do clique */
+html.rx-pd:not(#_) .pd-buy .pd-qty { display: none !important; }
+html.rx-pd:not(#_) .pd-buy.hm-open .pd-qty { display: grid !important; animation: hm-in .25s cubic-bezier(.2,.8,.2,1); }
+@keyframes hm-in { from { opacity: 0; translate: 0 -6px; } }
+html.rx-pd:not(#_) .pd-buy .pd-range { position: relative; }
+html.rx-pd:not(#_) .pd-buy .hm-btn { position: absolute; right: 16px; top: -3px; z-index: 2; height: 30px; padding: 0 9px 0 8px;
+  display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 10px; cursor: pointer; font: 800 12px/1 var(--h-text); color: #fff; white-space: nowrap;
+  background: #ffffff12; box-shadow: inset 0 0 0 1.5px #ffffff26, 0 2px 0 #0006; transition: background .15s, translate .1s; }
+html.rx-pd:not(#_) .pd-buy .hm-btn:hover { background: #ffffff1f; }
+html.rx-pd:not(#_) .pd-buy .hm-btn:active { translate: 0 2px; }
+html.rx-pd:not(#_) .pd-buy .hm-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+html.rx-pd:not(#_) .pd-buy .hm-btn .hm-chev { width: 12px; height: 12px; transition: rotate .2s; }
+html.rx-pd:not(#_) .pd-buy.hm-open .hm-btn { color: #3A2600; background: linear-gradient(180deg, #FFE680, var(--h-gold)); box-shadow: inset 0 2px 0 #fff8, 0 2px 0 var(--h-gold-e); }
+html.rx-pd:not(#_) .pd-buy.hm-open .hm-btn .hm-chev { rotate: 180deg; }
+/* celular: a primeira linha ocupa a largura toda, então o botão fica embaixo do texto, à direita */
+@media (max-width: 640px) {
+  html.rx-pd:not(#_) .pd-buy .pd-range { padding-bottom: 50px !important; }
+  html.rx-pd:not(#_) .pd-buy .hm-btn { top: auto; bottom: 12px; }
+}
+/* faixa "Maior em 24h" só no Início */
+html:not(.hl-home) .header__live-drops { display: none !important; }
+/* cabeçalho: Rasguinho e "RASGOU" com a mesma altura e centralizados */
+html:not(#_) .header .brand { align-items: center !important; gap: 10px !important; }
+html:not(#_) .header .brand .mascot { width: 28px !important; height: 28px !important; flex: none; }
+html:not(#_) .header .wordmark { font-size: 31px !important; line-height: 1 !important; translate: 0 3.5px; }
+/* alinhados pelo topo: a caixa do nome vira só a altura das maiúsculas (text-box) e o topo do desenho do Rasguinho encosta no mesmo topo */
+@supports (text-box: trim-both cap alphabetic) {
+  html:not(#_) .header .brand { align-items: flex-start !important; }
+  html:not(#_) .header .wordmark { text-box: trim-both cap alphabetic; translate: none; }
+  html:not(#_) .header .brand .mascot { margin-top: -3px; }
+}
+/* Início: palco 3D sem recorte (o canvas desenha além do palco; os pacotes/cartas ficam do mesmo tamanho) */
+html:not(#_) .rp-pack-family { overflow: visible; }
+html:not(#_) .rp-pack-family .rg-hero3d { inset: -22% -45%; pointer-events: none; z-index: 1; }
+html:not(#_) .hx.rx-has-family .hx-copy { position: relative; z-index: 2; }
+html:not(#_) .rp-pack-family .rp-hero-interaction { z-index: 5; }
+/* título: "ABRA SEU" / "PACOTE AGORA" (sem a quebra do build; a largura em em faz a quebra cair depois de "SEU") */
+html:not(#_) .hx-title br { display: none; }
+html:not(#_) .hx-title { max-width: 6.4em; }
+html:not(#_) .hx-title > span { display: inline; margin-left: .22em; }
+/* páginas internas: 15px a menos entre o cabeçalho e o começo do conteúdo */
+@media (min-width: 761px) { html:not(#_) main:not(.wide) { padding-top: 25px !important; } }
+
+/* computador: todas as páginas com a mesma margem lateral da página do pacote (48px) e largura máxima de 1480px de conteúdo */
+@media (min-width: 961px) {
+  html:root:not(#_) { --pad: 48px; }
+  html:not(#_) :is(.rp > main, .hp, .fc, .sec, .pk, .hx.rx-has-family) { max-width: calc(1480px + 2 * var(--pad)) !important; }
+  html:not(#_) :is(.footer-grid, .footer-bottom) { max-width: 1480px !important; }
+  html:not(#_) :is(.cl, .wl, .sh, .fx, .pf, .lg, .pa, .pr, .sd, .vf, .pp) { max-width: 1480px !important; }
+  html:not(#_) main > .pk { padding-inline: 0 !important; }
+  html:not(#_) .cz-in { max-width: none !important; }
+}
+
+/* ---------- cor do pacote: fundo da página do pacote e janela "O que pode vir" ---------- */
+@property --rx-pd-a { syntax: "<color>"; inherits: true; initial-value: #07051A; }
+@property --rx-pd-b { syntax: "<color>"; inherits: true; initial-value: #4D7CFF; }
+html:root { transition: --rx-pd-a .7s ease, --rx-pd-b .7s ease; }
+html.rx-pd:not(#_) body::before {
+  background:
+    radial-gradient(60% 55% at 30% 42%, color-mix(in srgb, var(--rx-pd-b) 34%, transparent), transparent 72%),
+    radial-gradient(45% 50% at 80% 30%, color-mix(in srgb, var(--rx-pd-b) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--rx-pd-a) 70%, transparent) 0%, color-mix(in srgb, var(--rx-pd-a) 60%, #07051Acc) 55%, #07051Af2 100%);
+}
+/* janela das cartas: blocos escuros puxados para a cor do pacote (antes pegava as cores antigas dos pacotes pixel) */
+html:not(#_) .rx-all { --blk: color-mix(in srgb, var(--pk) 12%, #17152F); --blk-lo: #0B0920; --blk-hi: color-mix(in srgb, var(--pk) 22%, #1E1B3E); --well: color-mix(in srgb, var(--pk) 8%, #100E26); --soft: color-mix(in srgb, var(--pk) 25%, #C9C4EC); }
+html:not(#_) .rx-all-panel { background: color-mix(in srgb, var(--pk) 7%, #131129) !important; box-shadow: inset 0 1px 0 #ffffff1c, 0 0 0 1.5px color-mix(in srgb, var(--pk) 30%, transparent), 0 0 60px -20px var(--pk), 0 30px 60px -20px #000 !important; }
+html:not(#_) .rx-all :is(.rx-all-head, .rx-all-dcard, .rx-all-dinfo, .rx-all-tile, .rx-all-back, .rx-all-chip, .rx-all-sort, .rx-all-x, .rx-all-price, .rx-all-fact) { border-radius: 18px; }
+html:not(#_) .rx-all .rx-all-fact { --fact: color-mix(in srgb, var(--pk) 14%, #1C1A3A); background: var(--fact); box-shadow: inset 0 1px 0 #ffffff12, inset 0 -3px 0 #0005; }
+html:not(#_) .rx-all .rx-all-fact dt { color: color-mix(in srgb, var(--pk) 35%, #B4AFD6); }
+html:not(#_) .rx-all .rx-all-price { background: color-mix(in srgb, var(--pk) 26%, #1E1B3E); box-shadow: inset 0 1px 0 #ffffff1a, inset 0 0 0 1.5px color-mix(in srgb, var(--pk) 45%, transparent); }
+html:not(#_) .rx-all .rx-all-price b { border-radius: 12px; color: #0E1020; }
+html:not(#_) .rx-all .rx-all-tag { border-radius: 999px; }
+html:not(#_) .rx-all .rx-all-flipbtn { border-radius: 14px; color: #0E1020; }
+/* Início (computador): parágrafo e botões na largura do título */
+@media (min-width: 761px) {
+  html:not(#_) .hx-copy[style*="--hx-w"] { width: var(--hx-w); max-width: none; }
+  html:not(#_) .hx-copy[style*="--hx-w"] .hx-sub { max-width: none !important; width: 100%; font-size: clamp(16px, 1.45vw, 20px) !important; }
+  html:not(#_) .hx-copy[style*="--hx-w"] .hx-cta { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+  html:not(#_) .hx-copy[style*="--hx-w"] .hx-cta > .btn { width: 100%; justify-content: center; }
+}

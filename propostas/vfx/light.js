@@ -12,7 +12,7 @@ const AX = -1.1, AW = 3.2, AY = -1.6, AH = 1.95;
 
 const CSS = `
 canvas.vfx-light.vfx-light { position: absolute; inset: auto; left: ${AX * 100}%; top: ${AY * 100}%; width: ${AW * 100}%; height: ${AH * 100}%;
-  pointer-events: none; z-index: 6; image-rendering: pixelated; image-rendering: crisp-edges; }
+  pointer-events: none; z-index: 6; }
 .vfx-spill { position: absolute; left: 50%; width: 330%; aspect-ratio: 1.25; translate: -50% -74%; z-index: 0; pointer-events: none;
   opacity: 0; background: radial-gradient(circle, var(--spill, #fff) 1.15px, #0000 1.6px) 0 0 / 7px 7px;
   -webkit-mask: radial-gradient(closest-side, #000 0%, #0009 35%, #0000 75%); mask: radial-gradient(closest-side, #000 0%, #0009 35%, #0000 75%); }

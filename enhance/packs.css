@@ -280,9 +280,7 @@
   inset: 6% 8% 12%;
   z-index: -1;
   border-radius: 50%;
-  background: conic-gradient(#ffffff2e 25%, transparent 0 50%, #ffffff2e 0 75%, transparent 0) 0 0 / 8px 8px;
-  -webkit-mask: radial-gradient(closest-side, #000 0 46%, #0009 46% 60%, #0004 60% 72%, transparent 72%);
-          mask: radial-gradient(closest-side, #000 0 46%, #0009 46% 60%, #0004 60% 72%, transparent 72%);
+  background: radial-gradient(closest-side, #A46BFF55, transparent); filter: blur(20px);
   pointer-events: none;
 }
 .hx.rx-has-family > .rp-pack-family::after {
@@ -293,8 +291,7 @@
   bottom: 9%;
   height: 24px;
   z-index: -1;
-  background: var(--rx-dither) 0 0 / 8px 8px;
-  clip-path: var(--rx-steps);
+  background: radial-gradient(closest-side, #000a, transparent); border-radius: 50%;
   pointer-events: none;
 }
 
@@ -410,12 +407,10 @@
 
 /* 4. Sombra dura em bloco (antes: halo borrado na cor do pacote). */
 .rx-pack .pouch {
-  filter: drop-shadow(5px 6px 0 var(--rx-ink, #06205f));
-  transition: translate .35s cubic-bezier(.2, .8, .2, 1), filter .4s;
-}
-.rx-active .rx-pack .pouch {
-  /* ao "levantar", a sombra se afasta em degrau */
-  filter: drop-shadow(7px 10px 0 var(--rx-ink, #06205f));
+  filter: drop-shadow(0 14px 18px #0009);
+  /* Sombra fixa, sem animar o filter: no Safari, animar o filter em volta da máscara do KV
+     dentro do pacote inclinado em 3D fazia o pacote sumir por ~1s ao tirar o mouse. */
+  transition: translate .35s cubic-bezier(.2, .8, .2, 1);
 }
 
 /* 5. Foil arco-íris (holo e prisma), recortado no formato do pacote. */
@@ -483,108 +478,32 @@
 }
 
 /* ===================================================================
- * Sombras duras e bases em degrau (front desktop, item 3)
- * Troca halos e sombras borradas de pacotes e cartas do build por sombra
- * em bloco, sem desfoque, no traço do KV em pixel. Inclinação 3D e
- * holográfico continuam como estão. Seletores de CSS de rota (pacote,
- * Arena) levam "html" na frente porque esses CSS carregam depois.
+ * Versão holo: sombras macias e brilhos suaves (sem sombra em bloco nem dither)
  * =================================================================== */
-:root {
-  --rx-ink: #06205f;
-  --rx-dither: conic-gradient(var(--rx-ink) 25%, transparent 0 50%, var(--rx-ink) 0 75%, transparent 0);
-  /* base em três degraus (para sombras de chão) */
-  --rx-steps: polygon(20% 0, 80% 0, 80% 34%, 91% 34%, 91% 67%, 100% 67%, 100% 100%, 0 100%,
-    0 67%, 9% 67%, 9% 34%, 20% 34%);
-}
-
-/* Pacotes */
-.pouch { filter: drop-shadow(4px 5px 0 var(--rx-ink)); }
-.cz-pk .pouch,
-.live-drops__from .pouch { filter: drop-shadow(2px 2px 0 var(--rx-ink)); }
-html .ar-pk .pouch { filter: drop-shadow(2px 3px 0 var(--rx-ink)); }
-html .at-bigpack .pouch { filter: drop-shadow(6px 8px 0 var(--rx-ink)); }
-.pouch-orb { filter: drop-shadow(0 2px 0 rgb(0 0 0 / .28)); }
-.pack-sprite { filter: drop-shadow(6px 8px 0 #00103f99); }
-.ps-pack::after {
-  border-radius: 0;
-  height: 18px;
-  background: var(--rx-dither) 0 0 / 8px 8px;
-  clip-path: var(--rx-steps);
-}
-
-/* Cartas */
-.ps-c { box-shadow: 3px 4px 0 var(--rx-ink); }
-.tf-card { box-shadow: 6px 6px 0 var(--rx-ink), 0 0 0 1px #ffffff26; }
-.cz-card { box-shadow: 5px 5px 0 var(--rx-ink); }
-.hw-card { box-shadow: 4px 4px 0 var(--rx-ink); }
-.hw-peek > img { box-shadow: 3px 3px 0 var(--rx-ink); }
-html .pd-card-art img { filter: drop-shadow(4px 5px 0 #00103f8c); }
-html .pd-card:is(.r-mythic, .r-legendary) .pd-card-art img {
-  filter: drop-shadow(1px 0 0 var(--r)) drop-shadow(-1px 0 0 var(--r)) drop-shadow(4px 5px 0 #00103f8c);
-}
-html .pd-card.top .pd-card-art img {
-  filter: drop-shadow(2px 0 0 var(--r)) drop-shadow(-2px 0 0 var(--r)) drop-shadow(0 2px 0 var(--r))
-    drop-shadow(0 -2px 0 var(--r)) drop-shadow(6px 7px 0 color-mix(in srgb, var(--r2, var(--r)) 60%, #00103f));
-}
-/* Brilho atrás das cartas de destaque: disco em dither na cor da raridade */
-html .pd-card.top .pd-card-art::before {
-  filter: none;
-  background: conic-gradient(color-mix(in srgb, var(--r) 70%, transparent) 25%, transparent 0 50%,
-    color-mix(in srgb, var(--r) 70%, transparent) 0 75%, transparent 0) 0 0 / 8px 8px;
-  -webkit-mask: radial-gradient(closest-side, #000 0 52%, #0008 52% 70%, transparent 70%);
-          mask: radial-gradient(closest-side, #000 0 52%, #0008 52% 70%, transparent 70%);
-}
-html :is(.pd-gem, .pd-odd-meter i) { box-shadow: 2px 2px 0 var(--rx-ink); }
-/* raridades altas: brilho vira contorno duro na cor da raridade */
-html .pd-odd:is(.r-mythic, .r-legendary) :is(.pd-gem, .pd-odd-meter i) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--r) 45%, transparent), 2px 2px 0 var(--rx-ink); }
-
-/* Hero do build (carrossel) e mascote do rodapé */
-.hx-pk img,
-[data-theme=azul] .hx-pk img { filter: drop-shadow(6px 8px 0 #00164f59) saturate(.82) brightness(1.04); }
-[data-theme=azul] .hx-slide:not(.on) .hx-pk img { filter: drop-shadow(5px 6px 0 #00164f40) saturate(.55) brightness(.96); }
-.hp-art img,
-[data-theme=azul] .hp-art img { filter: drop-shadow(6px 8px 0 #00104d80); }
-.hx-car::before,
-.hp-halo {
-  filter: none;
-  background: conic-gradient(color-mix(in srgb, var(--glow, var(--fc, #7b5bff)) 60%, transparent) 25%, transparent 0 50%,
-    color-mix(in srgb, var(--glow, var(--fc, #7b5bff)) 60%, transparent) 0 75%, transparent 0) 0 0 / 8px 8px;
-  -webkit-mask: radial-gradient(closest-side, #000 0 50%, #0008 50% 70%, transparent 70%);
-          mask: radial-gradient(closest-side, #000 0 50%, #0008 50% 70%, transparent 70%);
-}
-.ft-mascot { filter: drop-shadow(6px 6px 0 #00103f66); }
-.cz-floor {
-  border-radius: 0;
-  background: var(--rx-dither) 0 0 / 8px 8px;
-  clip-path: var(--rx-steps);
-}
-
-/* Arena: carta em destaque, preço, faíscas, leque e chão */
-html .ar-card { box-shadow: 0 0 0 6px #ffd24a40, 8px 8px 0 6px var(--rx-ink); }
-html .ar-val { box-shadow: 3px 3px 0 var(--rx-ink); border-radius: 0; }
-html .ar-spark { box-shadow: 2px 2px 0 #b38600; border-radius: 0; }
-html .ar-fan img { box-shadow: 2px 2px 0 #00103f99; }
-html .ar-fan img:first-child { box-shadow: 0 0 0 2px #ffd24a66, 2px 2px 0 #00103f99; }
-html .ar-floor {
-  border-radius: 0;
-  background: var(--rx-dither) 0 0 / 8px 8px;
-  clip-path: var(--rx-steps);
-}
-/* Raios da Arena e da mesa em dither: miolo cheio, anel pontilhado e corte seco
-   (antes: degradê suave). Ficam parados, porque girar um padrão de pixel embaralha o dither. */
-html :is(.ar-rays, .at-rays) {
-  animation: none;
-  -webkit-mask:
-    radial-gradient(closest-side, #000 0 26%, transparent 26.5%),
-    radial-gradient(closest-side, #000 0 52%, transparent 52.5%),
-    conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 8px 8px;
-          mask:
-    radial-gradient(closest-side, #000 0 26%, transparent 26.5%),
-    radial-gradient(closest-side, #000 0 52%, transparent 52.5%),
-    conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 8px 8px;
-  -webkit-mask-composite: source-over, source-in;
-          mask-composite: add, intersect;
-}
+:root { --rx-ink: #05040E; --rx-dither: none; --rx-steps: none; }
+.pouch { filter: drop-shadow(0 14px 18px #0009); }
+.cz-pk .pouch, .live-drops__from .pouch { filter: drop-shadow(0 3px 5px #0008); }
+html .ar-pk .pouch { filter: drop-shadow(0 6px 10px #0008); }
+html .at-bigpack .pouch { filter: drop-shadow(0 18px 26px #000a); }
+.ps-pack::after { border-radius: 50%; height: 18px; background: radial-gradient(closest-side, #0009, transparent); clip-path: none; }
+.ps-c, .hw-card, .hw-peek > img { box-shadow: 0 8px 18px -6px #000c; }
+.tf-card, .cz-card { box-shadow: 0 14px 30px -10px #000d, 0 0 0 1px #ffffff26; }
+html .pd-card-art img { filter: drop-shadow(0 10px 14px #000a); }
+html .pd-card:is(.r-mythic, .r-legendary) .pd-card-art img { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--r) 70%, transparent)) drop-shadow(0 10px 14px #000a); }
+html .pd-card.top .pd-card-art img { filter: drop-shadow(0 0 16px var(--r)) drop-shadow(0 12px 18px #000a); }
+html .pd-card.top .pd-card-art::before { filter: blur(18px); background: radial-gradient(closest-side, color-mix(in srgb, var(--r) 70%, transparent), transparent); -webkit-mask: none; mask: none; }
+html :is(.pd-gem, .pd-odd-meter i) { box-shadow: 0 0 10px color-mix(in srgb, var(--r) 60%, transparent); }
+.hx-pk img, [data-theme=azul] .hx-pk img { filter: drop-shadow(0 16px 22px #000a); }
+[data-theme=azul] .hx-slide:not(.on) .hx-pk img { filter: drop-shadow(0 10px 16px #0008) saturate(.7) brightness(.9); }
+.hp-art img, [data-theme=azul] .hp-art img { filter: drop-shadow(0 16px 22px #000a); }
+.hx-car::before, .hp-halo { filter: blur(30px); background: radial-gradient(closest-side, color-mix(in srgb, var(--glow, var(--fc, #7b5bff)) 60%, transparent), transparent); -webkit-mask: none; mask: none; }
+.ft-mascot { filter: drop-shadow(0 12px 18px #000a); }
+.cz-floor, html .ar-floor { border-radius: 50%; background: radial-gradient(closest-side, #4D7CFF55, transparent); clip-path: none; }
+html .ar-card { box-shadow: 0 0 0 4px #ffd24a40, 0 0 40px -6px #FFD23F88, 0 20px 40px -12px #000; }
+html .ar-val { box-shadow: 0 6px 14px -4px #000a; border-radius: 12px; }
+html .ar-spark { box-shadow: 0 0 10px #FFD23F; border-radius: 50%; }
+html .ar-fan img { box-shadow: 0 6px 12px -4px #000a; border-radius: 6px; }
+html .ar-fan img:first-child { box-shadow: 0 0 0 2px #ffd24a66, 0 6px 12px -4px #000a; }
 
 /* ===================================================================
  * Embalagens KV pixel nos pacotes do site (classe e --rx-kv postas pelo
@@ -596,6 +515,10 @@ html :is(.ar-rays, .at-rays) {
   background: var(--rx-kv) center / 100% 100% no-repeat;
   -webkit-mask: var(--rx-kv) center / 100% 100% no-repeat;
           mask: var(--rx-kv) center / 100% 100% no-repeat;
+  /* camada própria para a máscara: evita o Safari "esquecer" de desenhar o pacote durante as transições */
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
 }
 .pouch.rx-kv .pouch-skin > * { visibility: hidden; }      /* "rasgou", "Rasgue aqui", mascote e preço do build */
 .pouch.rx-kv::before,

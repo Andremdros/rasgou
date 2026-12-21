@@ -3,7 +3,7 @@ const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 // com o nome do pacote do site). Cada posição do leque pega o KV da mesma cor do sprite antigo.
 // Os sprites RIPS (assets/rips-pack/sprites/) continuam no disco, mas não são mais usados.
 const HERO_KV = { holo: 'estouro', ruby: 'reviravolta', blue: 'picote', violet: 'rebote', gold: 'alvoroco' };
-const sprite = name => new URL(`./packs-kv/${HERO_KV[name]}.png`, import.meta.url).href;
+const sprite = name => new URL(`./packs-kv/${HERO_KV[name]}.webp`, import.meta.url).href;
 const family = ['holo', 'ruby', 'blue', 'violet', 'gold'];
 const cardBack = asset('card-back.jpg');
 const threeURL = new URL('../vendor/three/three.module.min.js', import.meta.url);
@@ -518,7 +518,7 @@ function buildScene(THREE, { root, canvas, wrapper, interaction, userPaused, pau
         const baseW = root.clientWidth || width, baseH = root.clientHeight || height;
         if (width && height) {
           camera.aspect = baseW / baseH;
-          camera.position.z = Math.max(7.1, 6 / camera.aspect + .8, 8.7 - camera.aspect);
+          camera.position.z = Math.max(7.1, 6 / camera.aspect + .8, 8.7 - camera.aspect) * 1.12;   // holo: um pouco mais longe, a fileira não invade o texto
           camera.setViewOffset(baseW, baseH, wrapper.offsetLeft, wrapper.offsetTop, width, height);
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();

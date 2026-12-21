@@ -1,6 +1,6 @@
 /* =====================================================================
    Rasgou · tela de abrir (propostas/carta/abertura.html) no padrão pixel do site
-   - Texto e botões na Press Start 2P; o título do pacote continua na fonte do KV (Bungee).
+   - Texto e botões na Press Start 2P; o título do pacote na Totem Pixel, a mesma dos títulos do site.
    - Voltar / Som / Turbo: blocos com cantos em escada, como Entrar / Criar conta.
    - "Rasgar o pacotinho", "Virar carta", "Voltar aos pacotes", "Abrir novamente": bloco branco
      em escada com a borda de baixo mais escura, como os botões da página inicial.
@@ -17,6 +17,11 @@ html:root {
   font-synthesis: none;
 }
 html body { font: 11px/1.7 var(--px); -webkit-font-smoothing: none; }
+@font-face {
+  font-family: "Totem Pixel"; font-style: normal; font-weight: 400; font-display: block;
+  src: url(../nyzor/fonts/totem-pixel-rasgou.woff2) format("woff2");
+}
+html body h1#title { font-family: "Totem Pixel", var(--font-kv); font-weight: 400; letter-spacing: 0; }
 
 /* ---------- topo: Voltar / Som / Turbo ---------- */
 html body .tool {

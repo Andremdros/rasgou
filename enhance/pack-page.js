@@ -125,10 +125,11 @@ function packSwap() {
       const sc = (1 + (k - 1) * near) * (1 - .22 * Math.min(far, 1));
       const op = a <= 1 ? 1 - .58 * a : Math.max(0, .42 * (1 - far));
       el.style.width = `${M.w}px`; el.style.height = `${M.h}px`;
-      el.style.transform = `translate(${cx - M.w / 2 + x}px, ${cy - M.h / 2 + y}px) rotate(${sg * Math.min(a, 1.4) * 6}deg) scale(${sc})`;
+      el.style.transform = `translate3d(${cx - M.w / 2 + x}px, ${cy - M.h / 2 + y}px, 0) rotate(${sg * Math.min(a, 1.4) * 6}deg) scale(${sc})`;
       el.style.opacity = op; el.style.zIndex = String(100 - Math.round(a * 10));
-      el.style.filter = a < .05 ? '' : `saturate(${1 - .25 * near})`;
-      el.style.visibility = op < .01 ? 'hidden' : '';
+      // Safari (sobretudo no iPhone) às vezes apaga camadas com filtro + giro + opacidade mudando juntos:
+      // os pacotes dos lados sumiam. Então nada de filtro aqui, e os que estão fora da tela saem de vez.
+      el.style.display = op < .01 ? 'none' : '';
       el.tabIndex = a < .5 || (a > .5 && a < 1.5) ? 0 : -1;
       el.classList.toggle('is-main', a < .5);
       el.toggleAttribute('aria-current', a < .5);
@@ -734,13 +735,14 @@ function demoOpening() {
     if (!kv?.design) return;                                   // pacote sem KV: deixa o comportamento do site
     e.preventDefault(); e.stopPropagation();
     const back = location.pathname;
-    location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(kv.name)}&volta=${encodeURIComponent(back)}`;
+    const holo = kv.holo; const cor = holo ? getComputedStyle(document.querySelector('.pd-buy')).getPropertyValue('--tc').trim() : '';
+    location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(holo?.n || kv.name)}&volta=${encodeURIComponent(back)}` + (kv.url ? `&arte=${encodeURIComponent(new URL(kv.url, location.href).pathname)}` : '') + (cor ? `&cor=${encodeURIComponent(cor)}` : '');
   }, true);
 }
 
 /* ---------- 4. painel em blocos: marca a faixa mais provável e carrega as fontes pixel --------- */
 function blockPanel() {
-  if (!document.querySelector('link[data-rx-pxfont]')) {
+  if (false && !document.querySelector('link[data-rx-pxfont]')) {   // versão holo: sem fonte pixel
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.rxPxfont = '';
     l.href = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap';
     document.head.append(l);
@@ -794,6 +796,13 @@ function fitValues() {
       let fs = parseFloat(getComputedStyle(btn).fontSize);
       while (btn.scrollWidth > btn.clientWidth + 1 && fs > 9) { fs -= 1; btn.style.fontSize = fs + 'px'; }
       if (btn.scrollWidth > btn.clientWidth + 1) shrink(money, btn, 9);
+    }
+    // "R$ 0,63 a R$ 1,95": o valor nunca se parte ("R$" fica junto do número); se precisar de 2 linhas,
+    // a quebra é antes do "a" → "R$ 0,63 / a R$ 1,95"
+    for (const r of document.querySelectorAll('.pd-buy .pd-odd-range')) for (const n of r.childNodes) {
+      if (n.nodeType !== 3) continue;
+      const t = n.data.replace(/R\$ /g, 'R$\u00a0').replace(/ a (?=R|$)/g, ' a\u00a0');
+      if (t !== n.data) n.data = t;
     }
     for (const r of document.querySelectorAll('.pd-buy .pd-odd:not(.rx-top) .pd-odd-range')) shrink(r, r, 9, true);
     for (const r of document.querySelectorAll('.pd-buy .pd-odd.rx-top .pd-odd-range')) shrink(r, r, 8, true);

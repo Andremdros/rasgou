@@ -5,9 +5,49 @@ export function createSound(isOn = () => true) {
   let actx;
   function ac() {
     actx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') actx.resume?.();     // 'suspended' e também o 'interrupted' do Safari
     return actx;
   }
+
+  // Safari só libera o áudio em alguns gestos (soltar o clique, tocar, tecla) — apertar o botão do mouse não conta.
+  // Então, no primeiro gesto desses, o áudio é criado/retomado e toca um "silêncio" de 1 amostra para destravar.
+  // touchstart/pointerdown entram porque no celular o primeiro toque costuma ser já o arraste do rasgo
+  // (e o touchend de um arraste nem sempre conta como gesto no iPhone).
+  const GESTURES = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mouseup', 'click', 'keydown'];
+  // iPhone/iPad: com a chave lateral no silencioso, o iOS cala o WebAudio (trata como "som de toque").
+  // Dizer que a página toca mídia ('playback') resolve no iOS 17+; nos mais antigos, um <audio> mudo
+  // em loop tocando faz o mesmo papel. Só começa num gesto e pausa quando a aba sai de vista.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  let keepAlive;
+  function silentTrack() {
+    if (keepAlive) return keepAlive;
+    const rate = 8000, n = rate / 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true);
+    v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);                  // 8 bits: 128 = silêncio
+    keepAlive = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+    keepAlive.loop = true; keepAlive.preload = 'auto'; keepAlive.setAttribute('playsinline', '');
+    keepAlive.setAttribute('x-webkit-airplay', 'deny');
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) keepAlive.pause(); else if (isOn() && actx?.state === 'running') keepAlive.play().catch(() => {});
+    });
+    return keepAlive;
+  }
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function prime() {
+    if (!isOn()) return;
+    if (iOS && !navigator.audioSession) silentTrack().play().catch(() => {});
+    const a = ac();
+    try { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch {}
+  }
+  // Os ouvintes ficam ligados de vez: o iPhone volta a travar o áudio ("interrupted"/"suspended") quando a tela
+  // apaga, outro app toca som ou a aba fica em segundo plano — aí o próximo toque destrava de novo.
+  // (Antes eles saíam no primeiro destrave, e o som sumia "às vezes" depois disso.)
+  GESTURES.forEach(ev => document.addEventListener(ev, () => { if (!actx || actx.state !== 'running') prime(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running') actx.resume?.().catch?.(() => {}); });
 
   function noise(dur, { f0 = 800, f1 = 3000, q = 1, type = 'bandpass', gain = .4, delay = 0 } = {}) {
     if (!isOn()) return;
@@ -59,10 +99,12 @@ export function createSound(isOn = () => true) {
   const CHORD = [1046.5, 1318.5, 1568, 2093];
   return {
     /** Destrava o áudio dentro de um gesto do usuário. */
-    unlock() { if (isOn()) ac(); },
+    unlock() { if (isOn()) prime(); },
     blip: () => tones([880], { len: .15, gain: .1 }),
     /** Pedacinho do rasgo durante o arraste; fica mais agudo conforme avança (p 0..1). */
     grain(p = 0) {
+      // com o áudio ainda travado, os pedacinhos ficariam na fila e sairiam todos juntos no destrave
+      if (!actx || actx.state !== 'running') { if (isOn()) ac(); return; }
       crackle(.08, { f0: 1600 + p * 1800, f1: 2600 + p * 2600, gain: .3, rate: 380 });
       tones([520 + p * 900], { len: .045, gain: .03, type: 'square' });       // tique 8-bit que sobe com o rasgo
     },

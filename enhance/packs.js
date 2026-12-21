@@ -3,28 +3,44 @@
 // do pacote, mesas da Arena, faixa de drops, "Como funciona").
 // Mapeamento editável: nome do pacote no site → PNG em enhance/packs-kv/, gerado
 // de propostas/pixel/kv.js com o NOME do pacote no lugar da linha (ECO/FLUXO…).
-// fc/fc2: cores do KV para o preço e a base do cartão.
+// fc/fc2: cores do pacote (versão holo: a cor da embalagem 3D e um tom escuro dela) — fundo da página do pacote e janela das cartas.
 // Ordem: pacotes do mais barato ao mais caro → KVs 01..10 por raridade; o
 // 09-Eclipse fica de fora (são 9 pacotes para 10 KVs).
 // Para desligar: RX_KV_ON = false (o site volta ao pacote "rasgou" do build).
 // ---------------------------------------------------------------------------
 const RX_KV_ON = true;
+// Versão holo: nome de exibição e nível de cada pacote (pela ordem de preço, 3 por nível).
+// O nível só muda as chances de cada raridade; nenhuma é garantida.
+export const HOLO_TIERS = {
+  comum:    { nm: 'Comum',    sub: 'Básico',   n: 1, c: '#3DDC84' },
+  incomum:  { nm: 'Incomum',  sub: 'Evolução', n: 2, c: '#2FA8FF' },
+  raro:     { nm: 'Raro',     sub: 'Especial', n: 3, c: '#A46BFF' },
+  epico:    { nm: 'Épico',    sub: 'Poderoso', n: 4, c: '#FF4FA3' },
+  lendario: { nm: 'Lendário', sub: 'Secreto',  n: 5, c: '#FFCE2E' },
+};
+export const HOLO_NAMES = {
+  'Picote': { n: 'Broto', t: 'comum' },     'Faísca': { n: 'Faísca', t: 'comum' },   'Vinco': { n: 'Gota', t: 'comum' },
+  'Estalo': { n: 'Casulo', t: 'incomum' },  'Pique': { n: 'Pulso', t: 'incomum' },   'Rasante': { n: 'Núcleo', t: 'incomum' },
+  'Rebote': { n: 'Prisma', t: 'raro' },     'Tranco': { n: 'Eclipse', t: 'raro' },   'Reviravolta': { n: 'Fulgor', t: 'raro' },
+  'Atalho': { n: 'Titã', t: 'epico' },      'Alvoroço': { n: 'Vórtice', t: 'epico' }, 'Vertigem': { n: 'Coroa', t: 'epico' },
+  'Estouro': { n: 'Gênesis', t: 'lendario' }, 'Racha': { n: 'Zênite', t: 'lendario' }, 'Último Lacre': { n: 'Eterno', t: 'lendario' },
+};
 export const RX_KV = {
-  'Picote':       { file: 'picote',       kv: '01-mare',       priceMinor: 300, fc: '#0752E6', fc2: '#0A1F7A' },
-  'Faísca':       { file: 'faisca',       kv: '02-musgo',      priceMinor: 500, fc: '#2F8C3B', fc2: '#0B2412' },
-  'Vinco':        { file: 'vinco',        kv: '01-mare',       priceMinor: 849, fc: '#1E7BFF', fc2: '#0A1F7A' },
-  'Estalo':       { file: 'estalo',       kv: '03-terracota',  priceMinor: 1000, fc: '#B4552C', fc2: '#3A140C' },
-  'Pique':        { file: 'pique',        kv: '02-musgo',      priceMinor: 1590, fc: '#4FAE45', fc2: '#0B2412' },
-  'Rasante':      { file: 'rasante',      kv: '04-abissal',    priceMinor: 1800, fc: '#12706F', fc2: '#020F14' },
-  'Rebote':       { file: 'rebote',       kv: '05-tempestade', priceMinor: 2500, fc: '#5233C4', fc2: '#0B0920' },
-  'Tranco':       { file: 'tranco',       kv: '04-abissal',    priceMinor: null, fc: '#12706F', fc2: '#020F14' },
-  'Reviravolta':  { file: 'reviravolta',  kv: '06-rubi',       priceMinor: 5000, fc: '#A9182F', fc2: '#1E0308' },
-  'Atalho':       { file: 'atalho',       kv: '08-prisma',     priceMinor: null, fc: '#FF9EE8', fc2: '#3C4070' },
-  'Alvoroço':     { file: 'alvoroco',     kv: '07-tesouro',    priceMinor: 10000, fc: '#C27C18', fc2: '#2A1604' },
-  'Vertigem':     { file: 'vertigem',     kv: '06-rubi',       priceMinor: 14990, fc: '#CF233D', fc2: '#1E0308' },
-  'Estouro':      { file: 'estouro',      kv: '08-prisma',     priceMinor: 50000, fc: '#FF9EE8', fc2: '#3C4070' },
-  'Racha':        { file: 'racha',        kv: '07-tesouro',    priceMinor: 62990, fc: '#E3A027', fc2: '#2A1604' },
-  'Último Lacre': { file: 'ultimo-lacre', kv: '10-solar',      priceMinor: 500000, fc: '#FB8A1F', fc2: '#8C2505' },
+  'Picote':       { file: 'picote',       kv: '01-mare',       priceMinor: 300, fc: '#3DDC84', fc2: '#133431' },
+  'Faísca':       { file: 'faisca',       kv: '02-musgo',      priceMinor: 500, fc: '#A6E23A', fc2: '#2A3621' },
+  'Vinco':        { file: 'vinco',        kv: '01-mare',       priceMinor: 849, fc: '#22D3C0', fc2: '#0D323F' },
+  'Estalo':       { file: 'estalo',       kv: '03-terracota',  priceMinor: 1000, fc: '#2FA8FF', fc2: '#10294C' },
+  'Pique':        { file: 'pique',        kv: '02-musgo',      priceMinor: 1590, fc: '#4A7BFF', fc2: '#161F4C' },
+  'Rasante':      { file: 'rasante',      kv: '04-abissal',    priceMinor: 1800, fc: '#1FC5F0', fc2: '#0C2F49' },
+  'Rebote':       { file: 'rebote',       kv: '05-tempestade', priceMinor: 2500, fc: '#9B5CFF', fc2: '#28184C' },
+  'Tranco':       { file: 'tranco',       kv: '04-abissal',    priceMinor: null, fc: '#5E48F0', fc2: '#1A1449' },
+  'Reviravolta':  { file: 'reviravolta',  kv: '06-rubi',       priceMinor: 5000, fc: '#C45CFF', fc2: '#31184C' },
+  'Atalho':       { file: 'atalho',       kv: '08-prisma',     priceMinor: null, fc: '#FF3D6E', fc2: '#3E112C' },
+  'Alvoroço':     { file: 'alvoroco',     kv: '07-tesouro',    priceMinor: 10000, fc: '#FF4FA3', fc2: '#3E1538' },
+  'Vertigem':     { file: 'vertigem',     kv: '06-rubi',       priceMinor: 14990, fc: '#F2367E', fc2: '#3B1030' },
+  'Estouro':      { file: 'estouro',      kv: '08-prisma',     priceMinor: 50000, fc: '#FFCE2E', fc2: '#3E311E' },
+  'Racha':        { file: 'racha',        kv: '07-tesouro',    priceMinor: 62990, fc: '#FFAE1F', fc2: '#3E2A1B' },
+  'Último Lacre': { file: 'ultimo-lacre', kv: '10-solar',      priceMinor: 500000, fc: '#EFE3B8', fc2: '#3A363D' },
 };
 
 const app = document.querySelector('#app');
@@ -425,7 +441,7 @@ KV.ready = (async () => {
   // 1) os que já têm PNG
   const entries = items.map(o => {
     const k = RX_KV_ON && RX_KV[o.name];
-    return k ? { id: o.id, name: o.name, url: `${KV_PNG}${k.file}.png`, fc: k.fc, fc2: k.fc2, design: k.kv, generated: false }
+    return k ? { id: o.id, name: o.name, url: `${KV_PNG}${k.file}.webp`, fc: k.fc, fc2: k.fc2, design: k.kv, generated: false }
              : { id: o.id, name: o.name, url: null, design: null, generated: true };
   });
   // 2) os novos: desenho pela posição de preço, diferente dos vizinhos
@@ -438,6 +454,8 @@ KV.ready = (async () => {
     e.design = d.id; Object.assign(e, colorsOf(d));
   });
   for (const e of entries) { KV.byName.set(kvNorm(e.name), e); KV.byId.set(e.id, e); }
+  // versão holo: os pacotes aparecem com nomes novos (enhance/holo-names.js); o nome novo também acha o pacote
+  for (const e of entries) { const h = HOLO_NAMES[e.name]; if (h) { e.holo = h; KV.byName.set(kvNorm(h.n), e); } }
   KV.order = entries;
 
   // 3) desenha os KVs que faltam (fonte Bungee + pokébola), recortados como os PNGs

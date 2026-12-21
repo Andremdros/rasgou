@@ -1,4 +1,4 @@
-// Rasgou VFX — "fita 8-bit" da raridade na revelação, com confete em pixel por trás.
+// Rasgou VFX (versão holo: fita lisa com volume, confete liso) — fita da raridade na revelação, com confete em pixel por trás.
 // Fita clássica de pixel art: faixa reta com as pontas dobradas, 3 tons chapados da cor da raridade,
 // contorno escuro e sombra dura. O nome da carta vem numa plaquinha logo abaixo.
 // Cria o próprio elemento e o CSS; as cores vêm da paleta da raridade (packs.js).
@@ -10,57 +10,41 @@ const CSS = `
 .vfx-banner { position: fixed; left: 0; right: 0; top: 58%; z-index: 30; pointer-events: none; visibility: hidden;
   display: grid; justify-items: center;
   --b0: #C9D1EA; --b1: #FFFFFF; --b2: #EEF1F8; --b3: #AAB3CF; --bi: #0A0D24; --bs: #8C96B8;
-  --ol: color-mix(in srgb, var(--bi) 80%, #000);
-  --fold: color-mix(in srgb, var(--b3) 62%, #000);
-  --px-font: 'Press Start 2P', var(--font-kv, "Russo One"), monospace;
-  --u: clamp(3px, .48vw, 5px);             /* 1 "pixel" da fita */
-  --tail: clamp(36px, 6.4vw, 84px); --drop: calc(var(--u) * 5); --bh: clamp(58px, 8.4vw, 102px); }
+  --edge: color-mix(in srgb, var(--b3) 55%, #000);
+  --px-font: "Luckiest", "Lexend", sans-serif;
+  --tail: clamp(40px, 6vw, 78px); --drop: clamp(10px, 1.4vw, 16px); --bh: clamp(60px, 8vw, 96px); }
+/* fita lisa com volume: brilho em cima, degrau escuro embaixo, pontas dobradas para trás */
 .vfx-banner .rib { position: relative; display: grid; place-items: center; max-width: calc(100vw - var(--tail) * 2 - 16px);
-  filter: drop-shadow(0 calc(var(--u) * 2) 0 #000a); }
-/* faixa do meio: contorno, luz em cima, corpo e sombra embaixo (só cores chapadas) */
-.vfx-banner .band { position: relative; z-index: 2; height: var(--bh); padding: 0 calc(var(--u) * 8); display: grid; place-items: center; min-width: 0;
-  background: var(--ol); }
-.vfx-banner .band::before { content: ""; position: absolute; inset: var(--u);
-  background: linear-gradient(180deg, var(--b1) 0 calc(var(--u) * 2), var(--b2) calc(var(--u) * 2) calc(100% - var(--u) * 3), var(--b3) calc(100% - var(--u) * 3)); }
-/* fileira de pontinhos perto das bordas, como costura */
-.vfx-banner .band::after { content: ""; position: absolute; left: calc(var(--u) * 3); right: calc(var(--u) * 3); top: calc(var(--u) * 3); bottom: calc(var(--u) * 5);
-  background:
-    repeating-linear-gradient(90deg, var(--b1) 0 var(--u), #0000 var(--u) calc(var(--u) * 4)) top / 100% var(--u) no-repeat,
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--b3) 70%, var(--b2)) 0 var(--u), #0000 var(--u) calc(var(--u) * 4)) bottom / 100% var(--u) no-repeat; }
-.vfx-banner .band b { position: relative; z-index: 1; font: 400 clamp(21px, 4.5vw, 50px)/1 var(--px-font); white-space: nowrap; color: var(--bi);
-  letter-spacing: 0; text-transform: uppercase; text-shadow: 0 var(--u) 0 var(--b3), var(--u) var(--u) 0 var(--b3); -webkit-font-smoothing: none; }
-/* pontas: mais baixas, com o corte em V na ponta de fora */
-.vfx-banner .tail { position: absolute; z-index: 0; top: var(--drop); width: var(--tail); height: var(--bh); background: var(--ol); }
-.vfx-banner .tail::before { content: ""; position: absolute; inset: var(--u); background: linear-gradient(180deg, var(--b2) 0 var(--u), var(--b3) var(--u)); }
-.vfx-banner .tail.l { right: calc(100% - var(--u) * 2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
-.vfx-banner .tail.r { left: calc(100% - var(--u) * 2); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
-.vfx-banner .tail.l::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
-.vfx-banner .tail.r::before { clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
-/* dobra escura entre a ponta e a faixa */
-.vfx-banner .fold { position: absolute; z-index: 1; bottom: calc(var(--drop) * -1); width: calc(var(--u) * 4); height: var(--drop); background: var(--fold); }
+  filter: drop-shadow(0 18px 24px #000a); }
+.vfx-banner .band { position: relative; z-index: 2; height: var(--bh); padding: 0 clamp(26px, 4vw, 52px); display: grid; place-items: center; min-width: 0;
+  border-radius: 18px; background: linear-gradient(180deg, var(--b1), var(--b2) 48%, var(--b3));
+  box-shadow: inset 0 3px 0 #ffffffb0, inset 0 -6px 0 color-mix(in srgb, var(--b3) 70%, #000), 0 6px 0 var(--edge), 0 0 40px -6px var(--b2); }
+.vfx-banner .band::before { content: ""; position: absolute; left: 14px; right: 14px; top: 6px; height: 38%; border-radius: 12px 12px 40% 40% / 12px 12px 100% 100%;
+  background: linear-gradient(180deg, #ffffff88, #fff0); pointer-events: none; }
+.vfx-banner .band::after { content: none; }
+.vfx-banner .band b { position: relative; z-index: 1; font: 400 clamp(26px, 4.6vw, 54px)/1 var(--px-font); white-space: nowrap; color: var(--bi);
+  letter-spacing: .03em; text-transform: uppercase; translate: 0 .06em; text-shadow: 0 3px 0 color-mix(in srgb, var(--b1) 60%, transparent); }
+.vfx-banner .tail { position: absolute; z-index: 0; top: var(--drop); width: var(--tail); height: var(--bh); border-radius: 12px;
+  background: linear-gradient(180deg, var(--b2), var(--b3)); box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--b3) 60%, #000); }
+.vfx-banner .tail::before { content: none; }
+.vfx-banner .tail.l { right: calc(100% - 18px); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 32% 50%); border-radius: 0 12px 12px 0; }
+.vfx-banner .tail.r { left: calc(100% - 18px); clip-path: polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%); border-radius: 12px 0 0 12px; }
+.vfx-banner .fold { position: absolute; z-index: 1; bottom: calc(var(--drop) * -1); width: 18px; height: var(--drop); background: color-mix(in srgb, var(--b3) 45%, #000); }
 .vfx-banner .fold.l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .vfx-banner .fold.r { right: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
-/* plaquinha do nome */
-.vfx-banner .name { margin-top: calc(var(--u) * 4); padding: calc(var(--u) * 2.5) calc(var(--u) * 4); background: var(--bi); max-width: 88vw;
-  box-shadow: 0 0 0 var(--u) var(--ol), 0 calc(var(--u) * 2.5) 0 var(--u) #000a; }
-.vfx-banner .name span { display: block; font: 400 clamp(10px, 1.3vw, 15px)/1.2 var(--px-font); color: #fff; letter-spacing: 0; white-space: nowrap;
-  text-shadow: 2px 2px 0 #000; -webkit-font-smoothing: none; }
-/* Í em maiúscula: a Press Start espreme o I para caber o acento (fica parecendo "ı");
-   aqui vai um I normal com o acento desenhado em 2 blocos de pixel */
-.vfx-banner .band b .acc { position: relative; display: inline-block; }
-.vfx-banner .band b .acc::before, .vfx-banner .band b .acc::after { content: ""; position: absolute; width: .14em; height: .14em; background: currentColor;
-  box-shadow: var(--u) var(--u) 0 var(--b3); }
-.vfx-banner .band b .acc::before { left: .5em; top: -.25em; }
-.vfx-banner .band b .acc::after { left: .36em; top: -.11em; }
-@media (max-width: 639px) { .vfx-banner { --tail: 28px; } .vfx-banner .band { padding: 0 calc(var(--u) * 4); } }
+.vfx-banner .name { margin-top: 22px; padding: 9px 18px 8px; border-radius: 999px; background: #0E0C22e6; max-width: 88vw;
+  box-shadow: inset 0 1px 0 #ffffff22, 0 0 0 1.5px color-mix(in srgb, var(--b2) 60%, transparent), 0 8px 20px -6px #000; }
+.vfx-banner .name span { display: block; font: 700 clamp(13px, 1.4vw, 17px)/1.2 "Lexend", sans-serif; color: #fff; letter-spacing: 0; white-space: nowrap; }
+@media (max-width: 639px) { .vfx-banner { --tail: 34px; --bh: 66px; } .vfx-banner .band { padding: 0 20px; }
+  .vfx-banner .band b { font-size: 30px; } .vfx-banner .name span { font-size: 13px; } }
 
 /* enquanto a fita está na tela, a carta cresce um pouco e sobe, para aparecer mais */
-.stage { transition: scale .32s steps(4, end), translate .32s steps(4, end); }
+.stage { transition: scale .32s cubic-bezier(.2,.8,.2,1), translate .32s cubic-bezier(.2,.8,.2,1); }
 html.vfx-fita-on .stage { scale: 1.16; translate: 0 -5%; }
 @media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
 
 /* confete em pixel, atrás da carta e na frente do fundo */
-.vfx-confetti { position: fixed; inset: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; width: 100vw; height: 100vh; opacity: 0; transition: opacity .4s steps(4); }
+.vfx-confetti { position: fixed; inset: 0; z-index: 0; pointer-events: none; width: 100vw; height: 100vh; opacity: 0; transition: opacity .4s ease; }
 .vfx-confetti.on { opacity: 1; }
 `;
 
@@ -73,7 +57,7 @@ function makeConfetti() {
   document.body.prepend(cv);                       // primeiro no body: fica atrás do palco
   const g = cv.getContext('2d');
   let parts = [], raf = 0, until = 0, W = 0, H = 0;
-  const size = () => { W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S); cv.width = W; cv.height = H; };
+  const size = () => { W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S); cv.width = W * S; cv.height = H * S; };
   const spawn = (n, extra = []) => {
     const cols = [...CONF_COLORS, ...extra];
     for (let i = 0; i < n; i++) {
@@ -84,14 +68,16 @@ function makeConfetti() {
     }
   };
   const drawAll = () => {
-    g.clearRect(0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     for (const p of parts) {
       // deixa um vão no meio, para não cobrir a carta
       if (Math.abs(p.x - W / 2) < W * .1 && Math.abs(p.y - H * .48) < H * .28) continue;
       if (p.y < H * .13 && Math.abs(p.x - W / 2) < W * .3) continue;       // nem o título lá em cima
-      if (p.sq) { g.fillStyle = p.c; g.fillRect(p.x | 0, p.y | 0, 2, 2); g.fillStyle = '#00000055'; g.fillRect(p.x | 0, (p.y | 0) + 2, 2, 1); continue; }
-      const ca = Math.cos(p.a), sa = Math.sin(p.a);
-      for (let i = 0; i < p.len; i++) { g.fillStyle = p.c; g.fillRect((p.x + ca * i) | 0, (p.y + sa * i) | 0, 1, 1); g.fillStyle = '#00000044'; g.fillRect((p.x + ca * i + 1) | 0, (p.y + sa * i + 1) | 0, 1, 1); }
+      // versão holo: confete liso (fitinhas e quadradinhos girando, com brilho)
+      g.save(); g.setTransform(S, 0, 0, S, 0, 0); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c;
+      if (p.sq) { g.beginPath(); g.roundRect(-1.1, -1.1, 2.2, 2.2, .5); g.fill(); }
+      else { const w = p.len * .9; g.beginPath(); g.roundRect(-w / 2, -.45, w, .9 * (.4 + Math.abs(Math.sin(p.a * 2)) * .6), .4); g.fill(); }
+      g.restore();
     }
   };
   const tick = () => {
@@ -108,7 +94,7 @@ function makeConfetti() {
       until = performance.now() + ms; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     },
     stop() { cv.classList.remove('on'); },
-    clear() { cancelAnimationFrame(raf); raf = 0; parts = []; g.clearRect(0, 0, W, H); cv.classList.remove('on'); },
+    clear() { cancelAnimationFrame(raf); raf = 0; parts = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cv.classList.remove('on'); },
   };
 }
 
@@ -131,7 +117,7 @@ export function mountBanner(parent = document.body) {
     set(rarity, name, p) {
       pal = p; sub.textContent = name;
       const up = String(rarity).toUpperCase(), esc = c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] || c);
-      big.innerHTML = [...up].map(c => (c === 'Í' ? '<span class="acc">I</span>' : esc(c))).join('');
+      big.innerHTML = [...up].map(c => (esc(c))).join('');
       big.setAttribute('aria-label', up); this.fit();
       p.band.forEach((c, i) => el.style.setProperty(`--b${i}`, c));
       el.style.setProperty('--bi', p.ink); el.style.setProperty('--bs', p.inkShadow);
@@ -146,11 +132,11 @@ export function mountBanner(parent = document.body) {
       document.documentElement.classList.add('vfx-fita-on');
       confetti.start(hold + 2400, pal ? [pal.band[0], pal.band[2]] : []);
       await play(rib, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }],
-        420, { easing: 'steps(6, end)' });
-      play(el.querySelector('.name'), [{ transform: 'translateY(-20px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], 260, { easing: 'steps(4, end)' });
+        420, { easing: 'cubic-bezier(.2, 1.4, .4, 1)' });
+      play(el.querySelector('.name'), [{ transform: 'translateY(-20px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], 260, { easing: 'cubic-bezier(.2, .8, .2, 1)' });
       onIn?.();
       await wait(hold);
-      await play(el, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-24px)', opacity: 0 }], 320, { easing: 'steps(4, end)' });
+      await play(el, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-24px)', opacity: 0 }], 320, { easing: 'cubic-bezier(.2, .8, .2, 1)' });
       el.style.visibility = 'hidden';
       document.documentElement.classList.remove('vfx-fita-on');
       confetti.stop();

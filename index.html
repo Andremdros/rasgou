@@ -10,22 +10,61 @@
   <link rel="icon" href="/nyzor/logo/favicon.svg" />
   <link rel="preload" href="/nyzor/fonts/inter-latin.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="/nyzor/fonts/russo-one-latin.ttf" as="font" type="font/ttf" crossorigin />
+  <script>
+    // As páginas do site (Pacotes, um pacote, Pasta…) são arquivos separados, baixados na hora do clique.
+    // No Safari, pelo link do túnel, esse download falhava ("Importing a module script failed") e o site
+    // parava em "Sinal interrompido". Então:
+    //  1. logo depois de abrir, baixa esses arquivos de novo, direto do servidor (cache: 'reload'), com até
+    //     3 tentativas — isso também troca qualquer cópia quebrada que o Safari tenha guardado;
+    //  2. se mesmo assim uma página falhar, baixa tudo de novo e recarrega uma vez sozinho;
+    //  3. se falhar de novo, o motivo aparece em letra pequena embaixo da mensagem.
+    (function () {
+      var FILES = ['packs-ORIZxhnw.js', 'packs-CyL2c8Dj.css', 'pack-Cjrrj4nE.js', 'pack-DhvYhOX3.css', 'collection-CPgsZh-1.js',
+        'wallet-C3L1X8ax.js', 'deposit-DguqSs9J.js', 'rewards--v2GH9f6.js', 'rewards-CffhdnB_.css', 'profile-DWhF_L-V.js',
+        'public-0CFa4DNB.js', 'shipping-wWk6B3Iu.js', 'pages-Dtk1p37q.css', 'fairness-DsX2K199.js', 'tapa-Cg5kA6eN.js',
+        'tapa-DwD76smp.css', 'tapa-table-BIuyvCa7.js', 'tapa-table-BExi7jZm.css', 'legal-HObGxLi5.js'];
+      var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+      function get(f, n) {
+        return fetch('/assets/' + f, { cache: 'reload', credentials: 'same-origin' })
+          .then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+          .catch(function () { return n > 1 ? wait(600).then(function () { return get(f, n - 1); }) : null; });
+      }
+      var warming = null;
+      function warm() {            // um arquivo por vez, para não disputar com as imagens
+        return warming || (warming = FILES.reduce(function (p, f) { return p.then(function () { return get(f, 3); }); }, Promise.resolve()));
+      }
+      addEventListener('load', function () { setTimeout(warm, 300); });
+
+      var k = 'rx-chunk-retry', why = '';
+      addEventListener('vite:preloadError', function (e) {
+        var p = e.payload || {}; why = (p.name ? p.name + ': ' : '') + (p.message || String(p));
+        try { var t = +sessionStorage.getItem(k) || 0;
+          if (Date.now() - t > 15000) {
+            sessionStorage.setItem(k, Date.now()); e.preventDefault();
+            warming = null; warm().then(function () { location.reload(); });
+          } } catch (_) {}
+      });
+      new MutationObserver(function () {
+        if (!why) return;
+        var box = document.querySelector('.empty'); if (!box || box.querySelector('.rx-why')) return;
+        if (!/Sinal interrompido/i.test(box.textContent)) return;
+        var el = document.createElement('p'); el.className = 'muted rx-why';
+        el.style.cssText = 'font-size:9px;opacity:.7;max-width:60ch;margin:8px auto 0;word-break:break-word';
+        el.textContent = why; box.appendChild(el);
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
   <script type="module" crossorigin src="/assets/main-BzFuPucq.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/brand-YAZ_zzVG.js">
   <link rel="modulepreload" crossorigin href="/assets/definition-C7fTOFJ3.js">
   <link rel="stylesheet" crossorigin href="/assets/main-BLcUo_hD.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" data-rx-pxfont>
   <link rel="stylesheet" href="/enhance/packs.css">
-  <link rel="stylesheet" href="/enhance/pixel-skin.css">
   <link rel="stylesheet" href="/enhance/pack-page.css">
-  <link rel="stylesheet" href="/enhance/chrome-branco.css">
-  <link rel="stylesheet" href="/enhance/home-pixel.css">
-  <link rel="stylesheet" href="/enhance/pixel-site.css">
-  <link rel="stylesheet" href="/enhance/marca-v2.css">
-  <script type="module" src="/enhance/marca-v2.js"></script>
+  <link rel="stylesheet" href="/enhance/holo.css">
   <script type="module" src="/enhance/packs.js"></script>
-  <script type="module" src="/enhance/ceu-cartas.js"></script>
+  <script type="module" src="/enhance/rasguinho.js"></script>
   <script type="module" src="/enhance/pack-page.js"></script>
+  <script type="module" src="/enhance/holo.js"></script>
 </head>
 <body>
   <div id="app"></div>
