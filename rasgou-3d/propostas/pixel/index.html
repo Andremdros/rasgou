@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embalagens Pixel | Rasgou</title>
+<link rel="icon" href="../../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../../nyzor/fonts/russo-one-latin.ttf) format("truetype"); }
+  @font-face { font-family: "Inter"; src: url(../../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; }
+  :root { --ink: #fff; --ink-2: #cfe0ff; --ink-3: #9fb6e8; --line: #ffffff24; --pad: clamp(16px, 4vw, 56px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif;
+    background: #0a2a9a linear-gradient(180deg, #0a1f7a, #0843d2 55%, #1e7bff); min-height: 100vh;
+  }
+  header, main, footer { max-width: 1320px; margin: 0 auto; padding-inline: var(--pad); }
+  header { padding-top: clamp(28px, 5vw, 64px); }
+  .kick { font: 700 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font: 400 clamp(30px, 4.2vw, 54px)/1 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase;
+       text-shadow: 0 6px 0 #061456; }
+  .lead { max-width: 64ch; color: var(--ink-2); margin: 0; }
+  main { padding-top: 28px; padding-bottom: 80px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .item { display: grid; gap: 8px; padding: 16px; border-radius: 4px; background: #ffffff10;
+          box-shadow: inset 0 0 0 2px var(--line), 0 6px 0 #0614564d; }
+  .item canvas { width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 10px 0 #06145666); }
+  .item h2 { margin: 6px 0 0; font: 400 21px/1.1 var(--font-kv); text-transform: uppercase; }
+  .meta { font-size: 13px; color: var(--ink-3); }
+  .meta b { color: var(--ink-2); }
+  .item p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dl { margin-top: 4px; appearance: none; border: 0; cursor: pointer; padding: 8px 12px;
+        font: 700 13px Inter; color: #0a2a9a; background: #fff; box-shadow: 0 4px 0 #061456; }
+  .dl:active { translate: 0 2px; box-shadow: 0 2px 0 #061456; }
+  footer { padding-bottom: 40px; color: var(--ink-3); font-size: 13px; }
+</style>
+<link rel="stylesheet" href="../galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="../index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="../index.html">Embalagens</a></li>
+    <li><a class="gl" href="../pixel/index.html" aria-current="page">Pixel</a></li>
+    <li><a class="gl" href="../3d/index.html">3D</a></li>
+    <li><a class="gl" href="../carta/index.html">Carta prata</a></li>
+    <li><a class="gl" href="../carta/pacote.html">Pacote prata</a></li>
+    <li><a class="gl" href="../fonte-kv.html">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="../vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="../assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+<header>
+  <div class="kick">Rasgou · Embalagens · Pixel</div>
+  <h1>10 propostas em pixel · frente e verso</h1>
+  <p class="lead">Desenhadas no mesmo traço do site: degradê pontilhado (dither 4×4), blocos que sobem, Rasguinho em pixel
+    e sombras duras sem desfoque. Mesma estrutura em todas; muda a paleta e a cena de cada KV.</p>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer>Gerado em código (<code>kv.js</code>) — dá para ajustar cores, cenas e textos sem IA.</footer>
+<script type="module">
+import { PACKS, renderPack, renderBack, loadMascot, loadKvFont } from './kv.js';
+
+await Promise.all([loadKvFont(), document.fonts.load('700 20px Inter'), document.fonts.load('800 20px Inter')]);
+const mascot = await loadMascot('../../nyzor/mascote/rasguinho.svg', 46);
+const mini = await loadMascot('../../nyzor/mascote/rasguinho.svg', 20);
+const grid = document.getElementById('grid');
+
+for (const [i, p] of PACKS.entries()) {
+  const item = document.createElement('article');
+  item.className = 'item';
+  item.innerHTML = `<div class="pair"><canvas role="img" aria-label="Frente da embalagem ${p.kv}, linha ${p.line}, ${p.rarity}"></canvas>
+    <canvas role="img" aria-label="Verso da embalagem ${p.kv}"></canvas></div>
+    <h2>${String(i + 1).padStart(2, '0')} · ${p.kv}</h2>
+    <div class="meta"><b>${p.line}</b> · ${p.rarity.charAt(0) + p.rarity.slice(1).toLowerCase()}</div>
+    <p>${p.desc}</p>
+    <div class="dls"><button class="dl" type="button" data-side="0">Baixar frente</button><button class="dl" type="button" data-side="1">Baixar verso</button></div>`;
+  grid.append(item);
+  const [front, back] = item.querySelectorAll('canvas');
+  renderPack(front, p, mascot);
+  renderBack(back, p, mini);
+  item.querySelectorAll('.dl').forEach(btn => btn.onclick = () => {
+    const side = +btn.dataset.side;
+    (side ? back : front).toBlob(b => {
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: `rasgou-${p.id}${side ? '-verso' : ''}.png` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
+}
+window.__packsReady = true;
+</script>
+</body>
+</html>

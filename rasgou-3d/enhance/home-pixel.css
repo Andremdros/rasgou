@@ -1,0 +1,112 @@
+/* =====================================================================
+   Página inicial no estilo pixel do resto do site
+   - botões ("Abrir um pacote", "Conhecer a Arena", "Ver todos"): bloco com cantos em escada
+     e a borda de baixo mais escura, igual a Entrar / Criar conta e ao "Abrir" do pacote
+   - seletor "Pacotes · Cartas · Slab": igual à tabbar do topo
+   - cards de valor dos pacotes ("Escolha seu pacote"): bloco em escada na cor do pacote
+   - palco 3D do topo sem recorte: o canvas é maior que o palco (enhance/hero3d.js)
+   ===================================================================== */
+html:root {
+  --hp-steps: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  --hp-px: "Press Start 2P", monospace;
+}
+
+/* ---------- Palco 3D sem recorte ---------- */
+html:not(#_) .rp-pack-family { overflow: visible; }
+html:not(#_) .rp-pack-family .rg-hero3d {
+  inset: -22% -45%;            /* área desenhada maior que o palco; objetos ficam do mesmo tamanho */
+  pointer-events: none;        /* não bloqueia os botões do texto ao lado */
+  z-index: 1;
+}
+html:not(#_) .hx.rx-has-family .hx-copy { position: relative; z-index: 2; }
+html:not(#_) .rp-pack-family .rp-hero-interaction { z-index: 5; }
+
+/* ---------- Botões da página inicial ---------- */
+html:not(#_) .hm .btn {
+  --b: #0A2A9A; --b-lo: #041A52; --t: #fff;
+  border: 0; border-radius: 0; background: var(--b); color: var(--t);
+  box-shadow: inset 0 -5px 0 var(--b-lo); padding-bottom: 5px;
+  clip-path: var(--hp-steps);
+  font-family: var(--hp-px); font-weight: 400; font-size: 11px; letter-spacing: 0; line-height: 1.2;
+  -webkit-font-smoothing: none;
+  translate: none; scale: none;
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) .hm .btn:is(.white, .primary, .cyan) { --b: #fff; --b-lo: #B4C3EE; --t: #0A2A9A; }
+html:not(#_) .hm .btn.lg { font-size: 12px; }
+html:not(#_) .hm .btn.sm { font-size: 10px; }
+html:not(#_) .hm .btn:hover:not(:disabled) {
+  translate: none; background: color-mix(in oklab, var(--b) 88%, #fff); box-shadow: inset 0 -5px 0 var(--b-lo);
+}
+html:not(#_) .hm .btn:is(.white, .primary, .cyan):hover:not(:disabled) { background: #EEF3FF; }
+html:not(#_) .hm .btn:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 -2px 0 var(--b-lo); }
+html:not(#_) .hm .btn svg { width: 14px; height: 14px; }
+
+/* ---------- Seletor Pacotes · Cartas · Slab (mesmo desenho da tabbar do topo) ---------- */
+html:not(#_) .rx-stage-nav {
+  --st: 4px;
+  isolation: isolate;
+  background: none; border-radius: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 6px 10px 10px 6px; gap: 2px;
+}
+html:not(#_) .rx-stage-nav::before,
+html:not(#_) .rx-stage-nav::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  clip-path: polygon(0 calc(var(--st) * 2), var(--st) calc(var(--st) * 2), var(--st) var(--st), calc(var(--st) * 2) var(--st), calc(var(--st) * 2) 0,
+    calc(100% - var(--st) * 2) 0, calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st)) var(--st), calc(100% - var(--st)) calc(var(--st) * 2), 100% calc(var(--st) * 2),
+    100% calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st)), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 2) 100%,
+    calc(var(--st) * 2) 100%, calc(var(--st) * 2) calc(100% - var(--st)), var(--st) calc(100% - var(--st)), var(--st) calc(100% - var(--st) * 2), 0 calc(100% - var(--st) * 2));
+}
+html:not(#_) .rx-stage-nav::before { inset: 0; background: var(--cb-gray, #55555F); }
+html:not(#_) .rx-stage-nav::after { inset: 2px 6px 6px 2px; background: #fff; }
+html:not(#_) .rx-stage-nav button {
+  border-radius: 0; box-shadow: none; background: transparent;
+  color: var(--cb-gray, #55555F);
+  padding: 10px 12px;
+  font-family: var(--hp-px); font-weight: 400; font-size: 9px; line-height: 1; letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  clip-path: var(--hp-steps);
+  translate: none;
+}
+html:not(#_) .rx-stage-nav button:hover { background: rgb(0 0 0 / .06); color: #16161C; }
+html:not(#_) .rx-stage-nav button[aria-pressed="true"] { background: rgb(0 0 0 / .15); color: #16161C; box-shadow: none; }
+
+/* ---------- Cards de valor dos pacotes ("Escolha seu pacote") ---------- */
+html:not(#_) .ps-item .ps-name {
+  font-family: var(--hp-px); font-weight: 400; font-size: 12px; line-height: 1.3; letter-spacing: 0;
+  -webkit-font-smoothing: none; text-shadow: 2px 2px 0 rgb(0 0 0 / .25);
+}
+html:not(#_) .ps-item .ps-tier {
+  font-family: var(--hp-px); font-size: 8px; line-height: 1.4; letter-spacing: 0; opacity: .85;
+  -webkit-font-smoothing: none;
+}
+html:not(#_) .ps-item .ps-price {
+  --c: color-mix(in oklab, var(--fc, #0A3FD0) 62%, #061650);
+  display: inline-grid; place-items: center;
+  min-height: 0; height: auto; padding: 10px 14px 14px;
+  border: 0; border-radius: 0; outline: 0;
+  background: var(--c); color: #fff;
+  box-shadow: inset 0 -5px 0 color-mix(in oklab, var(--c) 55%, #000);
+  clip-path: var(--hp-steps);
+  font-family: var(--hp-px); font-weight: 400; font-size: 11px; line-height: 1; letter-spacing: 0;
+  -webkit-font-smoothing: none; text-shadow: 2px 2px 0 rgb(0 0 0 / .3);
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end);
+}
+html:not(#_) .ps-item:hover .ps-price { background: color-mix(in oklab, var(--c) 85%, #fff); }
+html:not(#_) .ps-item:active .ps-price {
+  translate: 0 3px;
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--c) 55%, #000);
+}
+
+@media (max-width: 639px) {
+  html:not(#_) .hm .btn, html:not(#_) .hm .btn.lg { font-size: 10px; }
+  html:not(#_) .rx-stage-nav button { padding: 9px 9px; font-size: 8px; }
+  html:not(#_) .ps-item .ps-name { font-size: 10px; }
+  html:not(#_) .ps-item .ps-tier { font-size: 7px; }
+  html:not(#_) .ps-item .ps-price { font-size: 9px; padding: 9px 10px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(#_) :is(.hm .btn, .ps-item .ps-price) { transition: none; }
+}

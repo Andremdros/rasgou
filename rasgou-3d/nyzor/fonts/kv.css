@@ -1,0 +1,19 @@
+/*
+ * Rasgou · fonte oficial do KV: Bungee (SIL Open Font License 1.1, ver Bungee-OFL.txt).
+ * Use só em títulos e chamadas grandes: logo RASGOU, nome da linha, raridade em selo
+ * grande, preço, títulos. Texto miúdo e "ABRA. COLECIONE. TROQUE." ficam em Inter.
+ * A Bungee é larga: nomes longos (TEMPESTADE) encolhem para caber, nunca quebram linha.
+ * Em canvas, use nyzor/fonts/kv-font.js (FONT_KV, loadKvFont, fitKvSize).
+ */
+@font-face {
+  font-family: "Bungee";
+  src: url("./bungee-regular.woff2") format("woff2"),
+       url("./bungee-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-kv: "Bungee", "Russo One", system-ui, sans-serif;
+}

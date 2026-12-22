@@ -1,0 +1,129 @@
+/* =====================================================================
+   Rasgou · fonte e botões em pixel no site todo (Arena, Evento, Pasta, Início, perfil, saldo…)
+   - Texto: Press Start 2P no lugar da Inter.
+   - Títulos grandes (token --display: "ARENA", "ABRA SEU PACOTE"…): Totem Pixel no lugar da Russo One.
+     A Totem Pixel original não tem acentos nem "$"; a cópia em nyzor/fonts/totem-pixel-rasgou.woff2
+     tem Á À Â Ã É Ê Í Ó Ô Õ Ú Ç e "$" desenhados na mesma grade de pixel (a original ficou em
+     TotemPixel-Regular-original.ttf).
+     A Press Start é bem mais larga que a Inter; a face "RX Pixel" é a mesma fonte com o
+     desenho reduzido (size-adjust), para o texto caber no mesmo espaço sem quebrar o layout.
+   - Botões (.btn): bloco com cantos em escada e a borda de baixo mais escura, igual a
+     Entrar / Criar conta e aos botões da página inicial. O painel do pacote tem regras próprias.
+   Para voltar ao que era: remova o <link> deste arquivo no index.html.
+   ===================================================================== */
+@font-face {
+  font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../nyzor/fonts/press-start-2p-latin.woff2) format("woff2");      /* cópia local (licença OFL em nyzor/fonts) */
+}
+@font-face {
+  font-family: "RX Pixel"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../nyzor/fonts/press-start-2p-latin.woff2) format("woff2");
+  size-adjust: 66%;
+}
+
+@font-face {
+  font-family: "Totem Pixel"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../nyzor/fonts/totem-pixel-rasgou.woff2) format("woff2");
+}
+
+html:root {
+  --display: "Totem Pixel", "Russo One", sans-serif;
+  --sans: "RX Pixel", "Press Start 2P", monospace;
+  --body: "RX Pixel", "Press Start 2P", monospace;
+  font-synthesis: none;              /* a Press Start só tem um peso: nada de negrito "falso" borrado */
+}
+/* espaçamento negativo/positivo da Inter embola a letra pixel */
+html:not(#_) body :not(.wordmark, .ft-word) { letter-spacing: 0; }
+/* a Totem Pixel só tem um peso e já é grossa */
+html:not(#_) :is(h1, h2, h3) { font-weight: 400; -webkit-font-smoothing: none; }
+
+/* ---------- Botões ---------- */
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn):not(:is(.pd-buy *, .header *)) {
+  --b: #0A2A9A; --b-lo: #041A52; --t: #fff;
+  border: 0; border-radius: 0; background: var(--b); color: var(--t);
+  box-shadow: inset 0 -5px 0 var(--b-lo); padding-bottom: 5px;
+  clip-path: var(--hp-steps, polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)));
+  font-family: "Press Start 2P", monospace; font-weight: 400; font-size: 11px; letter-spacing: 0; line-height: 1.2;
+  -webkit-font-smoothing: none;
+  translate: none; scale: none;
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn:is(.white, .primary, .cyan), .me-btn:is(.white, .gold)):not(:is(.pd-buy *, .header *)) {
+  --b: #fff; --b-lo: #B4C3EE; --t: #0A2A9A;
+}
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn.ghost, .me-btn.line):not(:is(.pd-buy *, .header *)) {
+  --b: rgb(255 255 255 / .12); --b-lo: rgb(0 0 0 / .28); --t: #fff;
+}
+html:not(#_) :is(main, dialog, [role="dialog"]) .btn.dark:not(:is(.pd-buy *, .header *)) { --b: #061650; --b-lo: #020A2C; }
+html:not(#_) :is(main, dialog, [role="dialog"]) .btn.lg:not(:is(.pd-buy *, .header *)) { font-size: 12px; }
+html:not(#_) :is(main, dialog, [role="dialog"]) .btn.sm:not(:is(.pd-buy *, .header *)) { font-size: 10px; }
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn):not(:is(.pd-buy *, .header *)):hover:not(:disabled) {
+  translate: none; background: color-mix(in oklab, var(--b) 88%, #fff); box-shadow: inset 0 -5px 0 var(--b-lo);
+}
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn:is(.white, .primary, .cyan), .me-btn:is(.white, .gold)):not(:is(.pd-buy *, .header *)):hover:not(:disabled) { background: #EEF3FF; }
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn):not(:is(.pd-buy *, .header *)):active:not(:disabled) {
+  translate: 0 3px; box-shadow: inset 0 -2px 0 var(--b-lo);
+}
+html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn):not(:is(.pd-buy *, .header *)) svg { width: 14px; height: 14px; }
+
+@media (max-width: 639px) {
+  html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn):not(:is(.pd-buy *, .header *)) { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(#_) :is(main, dialog, [role="dialog"]) :is(.btn, .me-btn) { transition: none; }
+}
+
+/* ---------- Outros "botões" que não usam .btn ---------- */
+/* "No pacote Último Lacre" (Maiores achados), "Abrir um pacote" e "Pedir envio" (Pasta), voltar da mesa (Arena) */
+html:not(#_) :is(.tf-from, .pa-cta, .pa-ship, .at-back) {
+  --b: #0A2A9A; --b-lo: #041A52; --t: #fff;
+  border-radius: 0; background: var(--b); color: var(--t);
+  box-shadow: inset 0 -4px 0 var(--b-lo);
+  clip-path: var(--hp-steps, polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)));
+  font-family: "Press Start 2P", monospace; font-weight: 400; font-size: 10px; letter-spacing: 0; -webkit-font-smoothing: none;
+  transition: translate 90ms steps(2, end), box-shadow 90ms steps(2, end), background .15s;
+}
+html:not(#_) .pa-cta { --b: #FFD25A; --b-lo: #C9970A; --t: #2A1A00; font-size: 12px; }
+html:not(#_) :is(.tf-from, .pa-cta, .pa-ship, .at-back):hover { background: color-mix(in oklab, var(--b) 88%, #fff); }
+html:not(#_) :is(.tf-from, .pa-cta, .pa-ship, .at-back):active { translate: 0 3px; box-shadow: inset 0 -2px 0 var(--b-lo); }
+/* etiqueta de preço da carta em disputa (Arena): ouro chapado em escada, sem brilho borrado */
+html:not(#_) .ar-val {
+  border-radius: 0; background: #FFD25A; color: #2A1A00; animation: none;
+  box-shadow: inset 0 -4px 0 #C9970A; padding: 9px 14px 12px;
+  clip-path: var(--hp-steps);
+  font-family: "Press Start 2P", monospace; font-weight: 400; font-size: 12px; letter-spacing: 0; -webkit-font-smoothing: none;
+}
+
+/* ---------- Início: "Conhecer a Arena" (azul) primeiro e "Abrir um pacote" (branco) depois ----------
+   No computador: azul à esquerda, branco à direita. No celular, empilhados: azul em cima. */
+html:not(#_) .hx-cta > .btn:first-child { order: 2; }
+
+/* ---------- Início: "AGORA" na mesma linha de "PACOTE" ----------
+   O build põe uma quebra antes de "agora"; sem ela, o balanceamento divide em "ABRA SEU / PACOTE AGORA". */
+html:not(#_) .hx-title br { display: none; }
+html:not(#_) .hx-title > span { margin-left: .28em; }
+html:not(#_) .hx-title { text-wrap: balance; }
+
+/* Logo do topo: letreiro "RASGOU" em pixel art (56×16), com 28px de altura, um
+   tiquinho abaixo do Rasguinho ao lado (o desenho dele tem 30px). O texto continua
+   no HTML para leitores de tela, só fica invisível. */
+html:not(#_) .header .wordmark {
+  display: inline-block; flex: none; width: 98px; height: 28px; align-self: center;
+  font-size: 0; line-height: 0; color: transparent; text-shadow: none;
+  background: url("../nyzor/logo/rasgou-letras.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* 11px entre o desenho do Rasguinho e o letreiro (o sprite tem 3px de sobra à direita) */
+html:not(#_) .header .brand { gap: 8px; }
+
+/* Tela inicial: contorno pixel azul-escuro + sombra dura no título e no texto,
+   para continuarem legíveis com as cartas caindo atrás (opção C). */
+html:not(#_) .hx-title {
+  text-shadow: 3px 0 0 #041A52, -3px 0 0 #041A52, 0 3px 0 #041A52, 0 -3px 0 #041A52,
+    3px 3px 0 #041A52, -3px 3px 0 #041A52, 3px -3px 0 #041A52, -3px -3px 0 #041A52, 6px 6px 0 #041A52;
+}
+html:not(#_) .hx-sub {
+  text-shadow: 1px 0 0 #041A52, -1px 0 0 #041A52, 0 1px 0 #041A52, 0 -1px 0 #041A52, 2px 2px 0 #041A52;
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embalagens 3D | Rasgou</title>
+<link rel="icon" href="../../nyzor/logo/favicon.svg">
+<link rel="stylesheet" href="../../nyzor/fonts/kv.css">
+<style>
+  @font-face { font-family: "Russo One"; src: url(../../nyzor/fonts/russo-one-latin.ttf) format("truetype"); }
+  @font-face { font-family: "Inter"; src: url(../../nyzor/fonts/inter-latin.ttf) format("truetype"); font-weight: 100 900; }
+  :root { --ink: #fff; --ink-2: #cfe0ff; --ink-3: #93a6d6; --line: #ffffff1f; --pad: clamp(16px, 4vw, 56px); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh;
+    background: #060a26 radial-gradient(1100px 600px at 50% -10%, #1c3cc8 0%, transparent 65%);
+  }
+  header, main { max-width: 1400px; margin: 0 auto; padding-inline: var(--pad); }
+  header { padding-top: clamp(28px, 5vw, 60px); }
+  .kick { font: 700 12px/1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font: 400 clamp(30px, 4.4vw, 52px)/1 var(--font-kv); margin: 12px 0 14px; text-transform: uppercase; }
+  .lead { max-width: 66ch; color: var(--ink-2); margin: 0; }
+  main { padding-top: 28px; padding-bottom: 80px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: clamp(14px, 2vw, 22px); }
+  .item { display: grid; gap: 8px; padding: 12px 14px 18px; border-radius: 20px; background: #ffffff08;
+          box-shadow: inset 0 0 0 1px var(--line); }
+  .item canvas { width: 100%; aspect-ratio: 3 / 4; display: block; cursor: pointer; border-radius: 14px; outline: none; touch-action: pan-y; }
+  .item canvas:focus-visible { box-shadow: 0 0 0 2px #fff; }
+  .item h2 { margin: 4px 0 0; font: 400 17px/1.15 var(--font-kv); text-transform: uppercase; }
+  .meta { font-size: 13px; color: var(--ink-3); }
+  .item p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .hint { font-size: 12px; color: var(--ink-3); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .flip { appearance: none; border: 0; cursor: pointer; padding: 7px 12px; border-radius: 999px;
+          font: 700 12.5px Inter; color: #0a1550; background: #fff; }
+  .flip[aria-pressed="true"] { background: #ffffff1f; color: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .loading { display: grid; place-items: center; aspect-ratio: 3 / 4; color: var(--ink-3); }
+</style>
+<link rel="stylesheet" href="../galerias.css">
+</head>
+<body>
+<nav class="gnav" aria-label="Galerias de propostas"><div class="gnav-in">
+  <a class="gnav-brand" href="../index.html">RASGOU<small>PROPOSTAS</small></a>
+  <ul>
+    <li><a class="gl" href="../index.html">Embalagens</a></li>
+    <li><a class="gl" href="../pixel/index.html">Pixel</a></li>
+    <li><a class="gl" href="../3d/index.html" aria-current="page">3D</a></li>
+    <li><a class="gl" href="../carta/index.html">Carta prata</a></li>
+    <li><a class="gl" href="../carta/pacote.html">Pacote prata</a></li>
+    <li><a class="gl" href="../fonte-kv.html">Fonte do KV</a></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><a class="gl ext" href="../vfx/index.html">Aberturas (VFX)</a></li>
+    <li><a class="gl ext" href="../assets-ia/02-cartas/index.html">Cartas (assets)</a></li>
+  </ul>
+</div></nav>
+<header>
+  <div class="kick">Rasgou · Embalagens · 3D</div>
+  <h1>5 estilos em 3D</h1>
+  <p class="lead">Cada proposta num estilo diferente, renderizada em tempo real. Passe o mouse para inclinar e acender o
+    brilho (com varredura de luz e efeito de partículas de cada estilo); clique (ou no botão) para virar e ver o verso.</p>
+  <p class="lead" style="margin-top:12px"><a href="../index.html" style="color:#fff;font-weight:700">← 10 propostas em pixel</a></p>
+</header>
+<main><div class="gal-loader" id="ld" role="status" aria-live="polite"><div class="gal-rg" aria-hidden="true"></div><span>Montando os pacotes 3D</span><div class="gal-dots" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="grid" id="grid"></div></main>
+<script type="module">
+import { STYLES } from './textures.js';
+import { mountPack } from './packs3d.js';
+import { loadKvFont } from '../../nyzor/fonts/kv-font.js';
+
+await Promise.all([loadKvFont(), document.fonts.load('700 20px Inter'),
+  document.fonts.load('800 20px Inter'), document.fonts.load('italic 600 20px Inter')]);
+const grid = document.getElementById('grid');
+document.getElementById('ld')?.remove();
+for (const [i, s] of STYLES.entries()) {
+  const item = document.createElement('article');
+  item.className = 'item';
+  item.innerHTML = `<div style="position:relative"><canvas tabindex="0" role="img" aria-label="Embalagem ${s.name} em 3D. Clique ou Enter para ver o verso."></canvas><div class="gal-loader over" role="status" aria-live="polite"><div class="gal-rg" aria-hidden="true"></div><span>Montando</span><div class="gal-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+    <h2>${String(i + 1).padStart(2, '0')} · ${s.name}</h2>
+    <div class="meta">${s.line}</div>
+    <p>${s.desc}</p>
+    <div class="row"><span class="hint">Hover: brilho + VFX · Clique: virar</span>
+      <button class="flip" type="button" aria-pressed="false">Ver verso</button></div>`;
+  grid.append(item);
+  const art = await s.build();
+  const pack = mountPack(item.querySelector('canvas'), s, art);
+  item.querySelector('.gal-loader')?.remove();
+  const btn = item.querySelector('.flip'), cv = item.querySelector('canvas');
+  const sync = () => { const b = cv.dataset.face === 'back'; btn.textContent = b ? 'Ver frente' : 'Ver verso'; btn.setAttribute('aria-pressed', String(b)); };
+  btn.onclick = () => { pack.flip(); sync(); };
+  cv.addEventListener('click', () => queueMicrotask(sync));
+  cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') queueMicrotask(sync); });
+}
+window.__ready3d = true;
+</script>
+</body>
+</html>
