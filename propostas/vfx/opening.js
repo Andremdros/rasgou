@@ -6,6 +6,7 @@ import { createParticles } from './particles.js';
 import { createSound } from './sound.js';
 import { createTear, bindTearGesture } from './tear.js';
 import { createLight } from './light.js';
+import { createEnergy } from './energy.js';
 import { mountBanner } from './banner.js';
 import { pickPokemon, loadPokemon, renderPokemon } from './cards.js';
 import { loadKvFont, fitKv } from './fit.js';
@@ -129,7 +130,7 @@ const FXR = [
 ][PAL.tier];
 const RAINBOW = ['#FF6BD6', '#6BE3FF', '#FFE66B', '#9B7BFF', '#7BFFB0'];
 const lightEdge = [...PACK.sparks].sort((x, y) => sat(y) - sat(x))[0];      // a cor mais viva do pacote
-const light = createLight($('pack'), stage, { color: PACK.glow, edge: lightEdge, reduced, gain: FXR.light });
+const light = createLight($('pack'), stage, { color: PACK.glow, edge: lightEdge, reduced, gain: FXR.light * .35 });   // holo: luz pixel bem fraca; o ataque de energia (energy.js) é o efeito principal
 const emit = fx.emit;
 // Na revelação as faíscas misturam as cores do pacote com a da raridade.
 const revealColors = [...PACK.sparks, PAL.glow, PAL.band[0], PAL.glow, ...(PAL.tier === 3 ? RAINBOW : [])];
@@ -192,6 +193,8 @@ function onCard(fx, fy) {
 const lum = hex => { const n = parseInt(hex.slice(1, 7), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
 const PACK_GLOW = lum(PACK.glow) > .45 ? PACK.glow : lightEdge;
 const TRAIL = [PACK_GLOW, '#FFFFFF', ...PACK.sparks.slice(1, 3)];
+// ataque de energia na cor do pacote (?cor= vem da página do pacote); a força segue a raridade (TIER)
+const EN = createEnergy({ color: COR && /^#[0-9a-f]{6}$/i.test(COR) ? COR : PACK_GLOW, reduced });
 // Carta virada esperando o toque: flutua e brilha na cor do pacote, com força pela raridade da carta (escala do TCG).
 //   0 = Comum, Incomum                                           → sem brilho
 //   1 = Rara, Rara Dupla                                         → pouco brilho
@@ -285,11 +288,13 @@ async function open() {
   const id = run; state = 'opening'; openBtn.hidden = true; say('');
   sfx.tear();
   tear.detach(); light.burst(260 * T());
+  { const r = EN.rect(pack); EN.beam({ x: r.x, y: r.top + r.h * TEAR_PY, w: r.w, dur: 2300 * T(), level: TIER }); }
   // lascas na ponta final + faíscas do pacote ao longo da linha
   const [tx, ty] = tear.tip;
   emit(tx, ty, 26, { shape: 'chip', colors: CHIPS, speed: 4.5, dir: side > 0 ? -Math.PI / 4 : -Math.PI * 3 / 4, spread: 2.2, up: 2, size: [3, 8], life: [40, 80], grav: .24 });
   emit(.5, TEAR_PY, 30, { speed: 5, up: 2, size: [2, 6] });
   // a tira sobe com o puxão, gira e cai com peso para o lado do arraste
+  strip.style.pointerEvents = 'none';                // a tira caída não pode tampar os botões
   strip.style.transformOrigin = `${side > 0 ? 60 : 40}% 24%`;
   play(strip, [
     { transform: 'translate(0, 0) rotate(0deg)', easing: 'cubic-bezier(.15,.7,.35,1)' },
@@ -315,8 +320,10 @@ async function reveal() {
   card.removeAttribute('tabindex'); card.setAttribute('role', 'img'); card.setAttribute('aria-label', `${C.title}, raridade ${rarityLabel}`);
   try {
     // carga antes de virar (Raro para cima): a carta treme, a aura cresce, a luz é sugada para ela e a tela escurece
-    if (FXR.charge && !turbo) {
-      sfx.charge(FXR.charge / 1000 * T(), PAL.tier);
+    if (!turbo) {
+      const CH = FXR.charge || (TIER ? 420 : 320);          // holo: todas as raridades juntam energia antes de virar
+      EN.charge({ el: card, dur: CH * T(), level: TIER });
+      sfx.charge(CH / 1000 * T(), PAL.tier);
       if (FXR.dim) play(dim, [{ opacity: 0 }, { opacity: FXR.dim }], FXR.charge, { easing: 'ease-in' });
       cw.style.setProperty('--cglow', PAL.glow); cw.classList.add('aura');
       const pull = setInterval(() => {
@@ -329,13 +336,14 @@ async function reveal() {
       }, 40);
       const k = 1 + PAL.tier * .5;
       await play(card, [{ translate: '0 0' }, { translate: `${-k}px ${k * .5}px` }, { translate: `${k}px ${-k * .5}px` }, { translate: `${-k * .5}px ${-k}px` }, { translate: '0 0' }],
-        FXR.charge, { fill: 'none', iterations: 1, easing: 'linear' }).finally(() => clearInterval(pull));
+        CH, { fill: 'none', iterations: 1, easing: 'linear' }).finally(() => clearInterval(pull));
       if (!alive(id)) return;
     }
     sfx.flip();
     const flip = play(card, [{ transform: 'rotateY(180deg) scale(1)' }, { transform: 'rotateY(90deg) scale(1.12)', offset: .5 },
       { transform: 'rotateY(0deg) scale(1)' }], 900, { easing: 'cubic-bezier(.45,0,.2,1)' });
     await wait(430); if (!alive(id)) return;
+    EN.blast({ el: card, level: TIER });
     sfx.reveal(TIER);
     flash.style.setProperty('--glow', PAL.glow);
     // um único flash suave (sem piscar), mais longo nas raridades altas — seguro para quem é sensível a luz
@@ -352,6 +360,7 @@ async function reveal() {
     await flip;
     anims.find(a => a.effect.target === card)?.cancel();
     card.classList.add('revealed');
+    EN.aura({ el: card, level: TIER });
     // faixa da raridade atravessa a tela
     sfx.banner();
     if (FXR.rain) rain(id, FXR.rain);
@@ -385,11 +394,11 @@ function rain(id, n) {
 function reset() {
   run++; hoverOff(); idleGlow(false); cw.classList.remove('glow', 'aura'); clearInterval(rainTimer);
   cw.style.removeProperty('--cglow'); rays.classList.remove('double');
-  anims.forEach(a => a.cancel()); anims = []; clearInterval(sparkTimer); fx.clear();
+  anims.forEach(a => a.cancel()); anims = []; clearInterval(sparkTimer); fx.clear(); EN.clear();
   card.classList.remove('revealed', 'live', 'ready'); card.removeAttribute('tabindex'); card.setAttribute('role', 'img');
   card.setAttribute('aria-label', 'Carta virada para baixo'); rays.classList.remove('on');
   banner.hide();
-  cw.style.zIndex = ''; pack.style.transform = ''; p = 0; side = 1; pack.style.setProperty('--p', 0); tear.reset(); light.reset();
+  strip.style.pointerEvents = ''; cw.style.zIndex = ''; pack.style.transform = ''; p = 0; side = 1; pack.style.setProperty('--p', 0); tear.reset(); light.reset();
   pack.classList.add('idle'); state = 'idle';
   packTitle(); meta.hidden = true; done.hidden = true; flipBtn.hidden = true; openBtn.hidden = false;
   say(HINT); pack.focus({ preventScroll: true });
@@ -472,7 +481,7 @@ function applyCard(pk) {
   if (pk) { C = { ...BASE, name: pk.c.name.toUpperCase(), title: pk.c.name, price: pk.c.price }; renderPokemon(cFront, pk.img); }
   else { C = BASE; renderFront(cFront, icon, C); }
   $('price').textContent = C.price; $('zcap').textContent = C.title;
-  banner.set(C.rarity, C.title, PAL);
+  banner.set(String(C.rarity).toUpperCase() === 'MÍTICO' ? 'Lendário' : C.rarity, C.title, PAL);   // holo: o nível mais alto se chama Lendário
   zc.width = cFront.width; zc.height = cFront.height; zc.getContext('2d').drawImage(cFront, 0, 0);
 }
 applyCard(pokemon);

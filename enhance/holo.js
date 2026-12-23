@@ -26,10 +26,10 @@ const PASTA = [
 ].sort((a, b) => b[0].length - a[0].length);
 const PASTA_RE = new RegExp(`(?<![\\p{L}])(${PASTA.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
 const PASTA_MAP = Object.fromEntries(PASTA);
-const pasta = t => t.replace(PASTA_RE, m => PASTA_MAP[m]);
+const pasta = t => t.replace(PASTA_RE, m => PASTA_MAP[m]).replace(/(\d) h(?![\p{L}])/gu, '$1\u00a0h');   // "12 h" não quebra no meio
 function renamePasta(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement?.closest('script, style, textarea, input') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-  for (let n; (n = w.nextNode());) if (n.data.includes('asta') || n.data.includes('ASTA')) { const t = pasta(n.data); if (t !== n.data) n.data = t; }
+  for (let n; (n = w.nextNode());) if (n.data.includes('asta') || n.data.includes('ASTA') || / h(?![\p{L}])/u.test(n.data)) { const t = pasta(n.data); if (t !== n.data) n.data = t; }
   for (const el of root.querySelectorAll('[aria-label*="asta"], [title*="asta"]')) for (const a of ['aria-label', 'title']) { const v = el.getAttribute(a); if (v) { const t = pasta(v); if (t !== v) el.setAttribute(a, t); } }
   const t = pasta(document.title); if (t !== document.title) document.title = t;
 }

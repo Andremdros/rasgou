@@ -314,9 +314,9 @@ html:not(#_) .header .brand .mascot { width: 28px !important; height: 28px !impo
 html:not(#_) .header .wordmark { font-size: 31px !important; line-height: 1 !important; translate: 0 3.5px; }
 /* alinhados pelo topo: a caixa do nome vira só a altura das maiúsculas (text-box) e o topo do desenho do Rasguinho encosta no mesmo topo */
 @supports (text-box: trim-both cap alphabetic) {
-  html:not(#_) .header .brand { align-items: flex-start !important; }
-  html:not(#_) .header .wordmark { text-box: trim-both cap alphabetic; translate: none; }
-  html:not(#_) .header .brand .mascot { margin-top: -3px; }
+  /* bloco da marca centralizado na altura do cabeçalho; o desenho do Rasguinho começa ~3px abaixo da caixa dele, e a caixa do nome já é só a altura das letras, então centralizar os dois deixa os topos alinhados */
+  html:not(#_) .header .brand { align-items: center !important; align-self: center; height: auto !important; }
+  html:not(#_) .header .wordmark { text-box: trim-both cap alphabetic; translate: 0 .5px; }
 }
 /* Início: palco 3D sem recorte (o canvas desenha além do palco; os pacotes/cartas ficam do mesmo tamanho) */
 html:not(#_) .rp-pack-family { overflow: visible; }
@@ -366,4 +366,58 @@ html:not(#_) .rx-all .rx-all-flipbtn { border-radius: 14px; color: #0E1020; }
   html:not(#_) .hx-copy[style*="--hx-w"] .hx-sub { max-width: none !important; width: 100%; font-size: clamp(16px, 1.45vw, 20px) !important; }
   html:not(#_) .hx-copy[style*="--hx-w"] .hx-cta { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
   html:not(#_) .hx-copy[style*="--hx-w"] .hx-cta > .btn { width: 100%; justify-content: center; }
+}
+/* painel do pacote: fundo puxado de leve para a cor do pacote (acompanha a troca, com a mesma transição do fundo da página) */
+html.rx-pd:not(#_) .pd-buy { background: linear-gradient(180deg, color-mix(in srgb, var(--rx-pd-b) 9%, #17152F), color-mix(in srgb, var(--rx-pd-b) 5%, #0F0D22)) !important;
+  box-shadow: inset 0 1px 0 #ffffff1c, 0 0 0 1.5px color-mix(in srgb, var(--rx-pd-b) 22%, #ffffff16), 0 30px 60px -20px #000, 0 8px 0 var(--h-deep), 0 0 70px -30px var(--rx-pd-b) !important; }
+html.rx-pd:not(#_) .pd-buy h1 { background: linear-gradient(180deg, color-mix(in srgb, var(--rx-pd-b) 12%, #24214A), color-mix(in srgb, var(--rx-pd-b) 10%, #1C1A3C)) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-range { background: color-mix(in srgb, var(--rx-pd-b) 10%, #1C1A3C) !important; }
+html.rx-pd:not(#_) .pd-buy .hc { background: linear-gradient(180deg, color-mix(in srgb, var(--rx-pd-b) 10%, #221F46), color-mix(in srgb, var(--rx-pd-b) 7%, #1A1836)); }
+html.rx-pd:not(#_) .pd-buy :is(.pd-demo, .pd-sub, .block) { background: color-mix(in srgb, var(--rx-pd-b) 10%, #1E1B3E) !important; }
+html.rx-pd:not(#_) .pd-buy .pd-qty { background: color-mix(in srgb, var(--rx-pd-b) 6%, #ffffff08) !important; }
+/* ---------- faixa "Maior em 24h": blocos escuros arredondados com a cor da raridade (no lugar do azul com diagonais) ---------- */
+html:not(#_) .live-drops { background: color-mix(in srgb, #4D7CFF 6%, #0A0820) !important; box-shadow: inset 0 -1px 0 #ffffff12; }
+html:not(#_) .live-drops__online { background: color-mix(in srgb, #4D7CFF 6%, #0A0820) !important; clip-path: none !important; display: grid !important; align-content: center; justify-items: center; text-align: center;
+  gap: 7px; padding: 0 14px !important; width: 124px !important; min-width: 124px; flex: none; box-sizing: border-box; position: relative; z-index: 3; box-shadow: 1px 0 0 #ffffff14; }
+html:not(#_) .live-drops__online-title, html:not(#_) .live-drops__online-value { width: auto !important; text-align: center !important; }
+html:not(#_) .live-drops__online-value { font: 400 14px/1 var(--h-label) !important; }
+html:not(#_) .live-drops__items { margin-left: 0 !important; }
+html:not(#_) .live-drops__online-title { font: 400 10px/1.2 var(--h-label) !important; white-space: nowrap; letter-spacing: .04em; text-transform: uppercase; color: var(--h-soft) !important; }
+html:not(#_) .live-drops__online-value { color: var(--h-gold) !important; }
+html:not(#_) .live-drops__item { clip-path: none !important; }
+html:not(#_) .live-drop { --rr: #C9D1EA; }
+html:not(#_) .live-drop.uncommon { --rr: #3DDC84; }
+html:not(#_) .live-drop.epic { --rr: #A46BFF; }
+html:not(#_) .live-drop.mythic { --rr: #FF4FA3; }
+html:not(#_) .live-drop.legendary { --rr: #FFD23F; }
+html:not(#_) .live-drop__overlay { inset: 7px 29px 7px 28px !important; width: auto !important; height: auto !important; border-radius: 16px; z-index: 0 !important;
+  background: radial-gradient(90% 80% at 50% 110%, color-mix(in srgb, var(--rr) 34%, transparent), transparent 70%), linear-gradient(180deg, #1C1A3A, #13112A) !important;
+  box-shadow: inset 0 1px 0 #ffffff14, inset 0 0 0 1.5px color-mix(in srgb, var(--rr) 38%, transparent); }
+html:not(#_) .live-drop .rx-card { position: relative; z-index: 1; }
+html:not(#_) .live-drop.legendary .live-drop__overlay, html:not(#_) .live-drop.mythic .live-drop__overlay { box-shadow: inset 0 1px 0 #ffffff1c, inset 0 0 0 1.5px color-mix(in srgb, var(--rr) 60%, transparent), 0 0 18px -6px var(--rr); }
+/* janela das cartas mais clara: fundos em tons médios (não quase pretos), textos mais acesos */
+html:not(#_) .rx-all { --blk: color-mix(in srgb, var(--pk) 16%, #2B2858); --blk-lo: color-mix(in srgb, var(--pk) 10%, #1B1940); --blk-hi: color-mix(in srgb, var(--pk) 26%, #3A3670); --well: color-mix(in srgb, var(--pk) 12%, #252250); --soft: #DCD8F6; }
+html:not(#_) .rx-all-panel { background: color-mix(in srgb, var(--pk) 12%, #221F48) !important; }
+html:not(#_) .rx-all .rx-all-fact { --fact: color-mix(in srgb, var(--pk) 18%, #34306A); box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -3px 0 #0003; }
+html:not(#_) .rx-all .rx-all-fact dt { color: color-mix(in srgb, var(--pk) 30%, #D4D0F2); }
+html:not(#_) .rx-all .rx-all-fact dd { color: #fff; }
+html:not(#_) .rx-all .rx-all-price { background: color-mix(in srgb, var(--pk) 32%, #3A3670); }
+html:not(#_) .rx-all :is(.rx-all-dcard, .rx-all-dinfo, .rx-all-head) { background: var(--blk) !important; }
+/* "Seu primeiro pacote…": mesmo respiro em cima e embaixo (o build não tinha espaço embaixo e o botão encostava na borda) */
+html:not(#_) .fc-box { padding: 44px 24px 54px !important; align-content: center; justify-items: center; }
+html:not(#_) .fc-box > .btn { margin-bottom: 0 !important; }
+@media (max-width: 760px) { html:not(#_) .fc-box { padding: 32px 20px 42px !important; } }
+/* "Como funciona": conteúdo com respiro dentro de cada cartão, arte centralizada e sem a linha tracejada cruzando os cartões */
+html:not(#_) .hw-step { padding: 26px 28px 30px !important; align-content: start; }
+html:not(#_) .hw-scene { place-items: end center !important; height: 240px; margin-bottom: 8px;
+  border-radius: 18px; background: radial-gradient(70% 60% at 50% 70%, #4D7CFF22, transparent 70%); }
+html:not(#_) .hw-scene::after { display: none !important; }
+html:not(#_) .hw-card { margin-left: 0 !important; }
+html:not(#_) .hw-opts { left: calc(50% + 34px) !important; }
+html:not(#_) .hw-step p { max-width: 36ch; }
+/* faixa "Maior em 24h": blocos mais próximos (item mais estreito; a faixa posiciona pelos tamanhos medidos) */
+/* o passo entre os itens vem fixo do site (121px); a fileira é comprimida para 80% e cada item volta ao tamanho normal */
+@media (min-width: 1101px) {
+  html:not(#_) .live-drops__items { transform: scaleX(.8); transform-origin: 0 50%; width: 125% !important; }
+  html:not(#_) .live-drops__item > * { transform: scaleX(1.25); }
 }

@@ -735,7 +735,7 @@ function demoOpening() {
     if (!kv?.design) return;                                   // pacote sem KV: deixa o comportamento do site
     e.preventDefault(); e.stopPropagation();
     const back = location.pathname;
-    const holo = kv.holo; const cor = holo ? getComputedStyle(document.querySelector('.pd-buy')).getPropertyValue('--tc').trim() : '';
+    const holo = kv.holo; const cor = holo ? (kv.fc || getComputedStyle(document.querySelector('.pd-buy')).getPropertyValue('--tc').trim()) : '';   // cor do pacote: o ataque de energia da abertura usa ela
     location.href = `/propostas/carta/abertura.html?pack=${encodeURIComponent(kv.design)}&nome=${encodeURIComponent(holo?.n || kv.name)}&volta=${encodeURIComponent(back)}` + (kv.url ? `&arte=${encodeURIComponent(new URL(kv.url, location.href).pathname)}` : '') + (cor ? `&cor=${encodeURIComponent(cor)}` : '');
   }, true);
 }

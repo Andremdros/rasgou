@@ -14,7 +14,7 @@ export const RARITY = {
   INCOMUM: { tier: 1, label: 'Incomum', band: ['#2FB872', '#C6FFDD', '#7BE6A6', '#1F8E54'], ink: '#05261A', inkShadow: '#1B6E40', glow: '#7CF0B0' },
   RARO:    { tier: 2, label: 'Raro',    band: ['#2E6BFF', '#C9DBFF', '#79A5FF', '#2149B8'], ink: '#06123F', inkShadow: '#1F43A0', glow: '#86B3FF' },
   'ÉPICO': { tier: 3, label: 'Épico',   band: ['#8C3DF5', '#EED9FF', '#BE88FF', '#5E24B0'], ink: '#1E0742', inkShadow: '#5320A0', glow: '#C995FF' },
-  'MÍTICO':{ tier: 4, label: 'Mítico',  band: ['#F59E0B', '#FFF5CC', '#FFD35C', '#C9700A'], ink: '#3A1A00', inkShadow: '#A85E00', glow: '#FFD36B' },
+  'MÍTICO':{ tier: 4, label: 'Lendário',  band: ['#F59E0B', '#FFF5CC', '#FFD35C', '#C9700A'], ink: '#3A1A00', inkShadow: '#A85E00', glow: '#FFD36B' },
 };
 // O prata mantém a faixa prateada de sempre, mesmo sendo Mítico.
 const SILVER_BAND = { band: ['#C9D1EA', '#FFFFFF', '#EEF1F8', '#AAB3CF'], ink: '#0A0D24', inkShadow: '#8C96B8' };
